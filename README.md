@@ -134,6 +134,47 @@ function frame(t, $) {
 }
 ```
 
+### three.js
+
+Programs can also be written with the real [three.js](https://threejs.org) API (r187, MIT) — build a scene once,
+move it by `t`, and `renderThree` draws it. Use `THREE` and the library comes with your program.
+
+```js
+function setup($) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, $.W / $.H, 0.1, 100);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.6);
+  sun.position.set(4, 6, 5); sun.castShadow = true;
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x334455, 0.8));
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.9, 0.3, 140, 18), new THREE.MeshStandardMaterial({ color: $.c.accent, roughness: 0.3 }));
+  knot.castShadow = true; scene.add(knot);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.6; floor.receiveShadow = true; scene.add(floor);
+  return { scene, camera, knot };
+}
+function frame(t, $) {
+  const S = $.state;
+  S.camera.position.set(Math.sin(t * 0.4) * 6.5, 1.4, Math.cos(t * 0.4) * 6.5);
+  S.camera.lookAt(0, 0, 0);
+  S.knot.rotation.set(t * 0.5, t * 0.8, 0);
+  return $.panel(t) + renderThree($, S.scene, S.camera);
+}
+```
+
+Two ways to draw it, same program:
+
+- **SVG (the default).** three.js runs in Volito's sandbox and every triangle is projected, lit with three.js's own
+  light maths (physical units, Lambert / Blinn-Phong / GGX), Gouraud-shaded with gradients, sorted and drawn as SVG:
+  no GPU, identical on every machine, live in `<volito-player>`. Flat floors and walls take soft shadows; pictures
+  go on meshes with `threeImage($, name)`; `threeText` extrudes the brand's faces.
+- **WebGL (`--three webgl`, or `gpu`).** The scene is handed to three.js's own `WebGLRenderer` in headless Chrome:
+  shadow maps, per-pixel PBR, `environment: "room"` lighting, anti-aliasing. `webgl` renders in software
+  (SwiftShader: the same pixels every run), `gpu` on the graphics card. `volito doctor` says whether a Chrome is
+  found (`VOLITO_CHROME`, a Puppeteer, Playwright or HyperFrames headless shell, or Chrome itself).
+
+`threeToScreen($, camera, point)` gives where a 3D point lands, for labels drawn over the scene. `volito api`
+documents all of it.
+
 Maps use Natural Earth's countries (177, packed into 30 KB): `worldMap($, { center, zoom })` projects them
 flat (Equal Earth), `worldGlobe(S, …)` puts them on a 3D globe, and `worldFind("UK")` finds one by name,
 short name or ISO number. `volito api` documents both.

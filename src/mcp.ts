@@ -15,7 +15,7 @@ import { describeCues } from "./sound.js";
 import { DIRECTIONS, EASES, HITS, IDLES, MOODS, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS } from "./kit.js";
 import { ASPECT_NAMES, CATEGORIES, type MotionItem, customItem, describeItem, parseAspect } from "./pack.js";
 import { checkItem, describeReport } from "./node/check.js";
-import { loadMedia, normalizeWords, readWords } from "./node/inputs.js";
+import { loadImage, loadMedia, normalizeWords, readWords } from "./node/inputs.js";
 import { type Library, findItem, library, searchItems } from "./node/packs.js";
 import { packageVersion } from "./node/paths.js";
 import { formatIssues, itemOfSpec, specToOptions, validateSpec } from "./node/spec.js";
@@ -27,6 +27,7 @@ const source = {
   item: z.string().optional().describe('A pack item: "essentials/lower-third", or its id "lower-third" (motion_list shows them). Give this or `code`.'),
   code: z.string().optional().describe("Your own program: plain JavaScript defining function frame(t, $) that returns SVG markup (see motion_api). Give this or `item`."),
   placement: z.enum(["overlay", "full"]).optional().describe("For `code`: overlay (transparent, over footage) or full (draws its own ground)."),
+  images: z.record(z.string(), z.string()).optional().describe("For `code`: pictures by name → file or URL (up to 8), drawn with $.image(name, …) or put on a three.js mesh with threeImage($, name)."),
   spec: z.string().optional().describe('A Graphic spec file (.json with "volito": 1; motion_validate checks one) or a .volito bundle: its item and options are the base, and anything else given here wins. Give this instead of `item` or `code`.'),
 };
 
@@ -50,6 +51,7 @@ const look = {
   mood: z.enum(MOODS).optional().describe("A choreography mood: the moves, eases and idles a seed draws from."),
   seed: z.number().optional().describe("A new choreography for every number; the same number always moves the same way. Try several."),
   speed: z.number().positive().optional().describe("Every move faster (2) or slower (0.5)."),
+  three: z.enum(["svg", "webgl", "gpu"]).optional().describe("three.js scenes (renderThree): svg (default, no GPU), webgl (WebGLRenderer in headless Chrome: shadows, textures, PBR) or gpu."),
 };
 
 type Args = {
@@ -61,6 +63,8 @@ type Args = {
   item?: string;
   code?: string;
   placement?: "overlay" | "full";
+  images?: Record<string, string>;
+  three?: "svg" | "webgl" | "gpu";
   props?: Record<string, unknown>;
   style?: string;
   colors?: Record<string, string>;
@@ -106,8 +110,16 @@ async function optionsOf(item: MotionItem, a: Args): Promise<RenderOptions> {
     ...(a.mood ? { mood: a.mood } : {}),
     ...(a.seed !== undefined ? { seed: a.seed } : {}),
     ...(a.speed ? { speed: a.speed } : {}),
-    media: await loadMedia(item, props),
+    ...(a.three ? { three: a.three } : process.env.VOLITO_THREE === "webgl" || process.env.VOLITO_THREE === "gpu" ? { three: process.env.VOLITO_THREE } : {}),
+    media: { ...(await loadMedia(item, props)), ...(await loadImages(a.images)) },
   };
+}
+
+/** Pictures given by name for a program someone wrote. */
+async function loadImages(images: Record<string, string> | undefined): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const [name, src] of Object.entries(images ?? {})) out[name] = await loadImage(src);
+  return out;
 }
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });

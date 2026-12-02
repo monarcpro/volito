@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Aspect, ASPECT_NAMES, type MotionItem } from "../pack.js";
 import { checkItem } from "./check.js";
-import { type RenderOptions, framePixels, openSession, renderSheet } from "./render.js";
+import { type RenderOptions, closeSession, framePixels, openSession, renderSheet } from "./render.js";
 
 /**
  * Where each platform's interface sits over a 9:16 video, as fractions of the frame (x, y, w, h). The same
@@ -175,7 +175,7 @@ export async function reviewItem(item: MotionItem, opts: RenderOptions & { aspec
       const changes: number[] = [0];
       let size = { width: 0, height: 0 };
       for (let i = 0; i < n; i++) {
-        const f = framePixels(s, Math.min(duration, i / FPS));
+        const f = await framePixels(s, Math.min(duration, i / FPS));
         size = { width: f.width, height: f.height };
         let any = false;
         for (let k = 3; k < f.data.length; k += 16) if (f.data[k]! > 8) {
@@ -210,12 +210,13 @@ export async function reviewItem(item: MotionItem, opts: RenderOptions & { aspec
       // Transitions cover the whole frame on purpose; the platform zones matter for what stays on screen.
       if (item.placement !== "full" && item.category !== "transition" && size.width && size.height > size.width * 1.5) {
         const mid = timing.settledAt !== null ? Math.min(duration, timing.settledAt + Math.min(0.5, timing.hold / 2)) : duration / 2;
-        const f = framePixels(s, mid);
+        const f = await framePixels(s, mid);
         zones = zoneShares(f.data, f.width, f.height);
         const worst = new Map<string, { area: string; share: number }>();
         for (const z of zones) if (z.share > (worst.get(z.platform)?.share ?? 0)) worst.set(z.platform, z);
         for (const [platform, z] of worst) if (z.share >= 0.05) issues.push({ level: "warning", message: `${Math.round(z.share * 100)}% of the graphic sits under ${platform}${platform.endsWith("s") ? "'" : "'s"} ${z.area}`, fix: "a top or centre placement, or keep it for 16:9 and 1:1" });
       }
+      await closeSession(s);
     }
 
     let sheet: string | undefined;

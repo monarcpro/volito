@@ -6,6 +6,7 @@
  * for the web, MP4 and GIF draw on a background. Frames that do not change are drawn once.
  */
 import { cullOffCanvasLayers } from "./offcanvas.js";
+import { type ThreeMode, ThreePage, drawThreeScenes, hasThreeScenes } from "./three-gl.js";
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -74,6 +75,9 @@ export interface Session {
   built: BuiltProgram;
   env: ProgramEnv;
   runner: ProgramRunner;
+  /** How three.js scenes are drawn, and the Chrome page drawing them on the WebGL route (opened on first use). */
+  three: ThreeMode;
+  threePage?: ThreePage;
   fps: number;
   /** Output size, px. */
   width: number;
@@ -99,7 +103,15 @@ export async function openSession(item: MotionItem, opts: RenderOptions = {}): P
   const p = built.program;
   const width = Math.max(16, Math.min(8192, Math.round(opts.width ?? p.width)));
   const height = Math.max(16, Math.round((width * p.height) / p.width / 2) * 2);
-  return { item, built, env, runner, fps, width: width % 2 ? width + 1 : width, height, warnings: [...built.warnings] };
+  const three: ThreeMode = opts.three ?? "svg";
+  return { item, built, env, runner, three, fps, width: width % 2 ? width + 1 : width, height, warnings: [...built.warnings] };
+}
+
+/** Let go of what a session holds outside this process (the WebGL route's Chrome page). */
+export async function closeSession(s: Session): Promise<void> {
+  const page = s.threePage;
+  s.threePage = undefined;
+  await page?.close();
 }
 
 /**
@@ -142,17 +154,21 @@ function unpremultiply(px: Buffer): Buffer {
   return px;
 }
 
-/** One frame of the session as an SVG document and its font files. */
-function frameAt(s: Session, t: number, background: string | null, timeoutMs?: number): { doc: string; fonts: string[]; frame: ProgramFrame } {
-  const frame = s.runner.frame(Math.max(0, Math.min(s.built.duration, t)), timeoutMs);
+/** One frame of the session as an SVG document and its font files (three.js scenes drawn on WebGL when asked). */
+async function frameAt(s: Session, t: number, background: string | null, timeoutMs?: number): Promise<{ doc: string; fonts: string[]; frame: ProgramFrame }> {
+  let frame = s.runner.frame(Math.max(0, Math.min(s.built.duration, t)), timeoutMs);
   for (const w of frame.warnings) if (!s.warnings.includes(w)) s.warnings.push(w);
+  if (hasThreeScenes(frame.svg)) {
+    s.threePage ??= await ThreePage.open(s.three);
+    frame = { ...frame, svg: await drawThreeScenes(s.threePage, frame.svg, s.built.media, s.width / s.built.program.width) };
+  }
   const doc = frameDocument(s.built.program, frame, s.width, s.height, { background });
   return { doc, fonts: fontFilesForDocument(doc), frame };
 }
 
 /** One frame's pixels (RGBA, no ground under it), for analysis: what a review measures timing and safe zones on. */
-export function framePixels(s: Session, t: number): { data: Uint8Array; width: number; height: number } {
-  const f = frameAt(s, t, null);
+export async function framePixels(s: Session, t: number): Promise<{ data: Uint8Array; width: number; height: number }> {
+  const f = await frameAt(s, t, null);
   try {
     const img = new Resvg(f.doc, resvgOptions(f.fonts, s.width)).render();
     return { data: img.pixels, width: img.width, height: img.height };
@@ -188,16 +204,19 @@ export async function renderStill(item: MotionItem, opts: RenderOptions & { t?: 
   const format = opts.format ?? "png";
   let data: Buffer;
   if (format === "svg") {
-    const f = frameAt(s, t, bg, opts.frameTimeoutMs);
+    const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
     data = Buffer.from(frameDocument(s.built.program, f.frame, s.width, s.height, { background: bg, css: fontFaceCss(f.frame.svg) }));
   } else {
-    const f = frameAt(s, t, bg, opts.frameTimeoutMs);
+    const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
     try {
       data = Buffer.from(new Resvg(f.doc, resvgOptions(f.fonts, s.width)).render().asPng());
     } catch (err) {
       throw parseError(err);
+    } finally {
+      await closeSession(s);
     }
   }
+  await closeSession(s);
   const result: StillResult = { format, data, width: s.width, height: s.height, t, warnings: s.warnings };
   if (opts.out) {
     const file = resolve(opts.out);
@@ -225,7 +244,7 @@ export async function renderSheet(item: MotionItem, opts: RenderOptions & { time
   const bg = backgroundOf(opts);
   const tiles: string[] = [];
   for (const t of times) {
-    const f = frameAt(s, t, bg, opts.frameTimeoutMs);
+    const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
     let png: Buffer;
     try {
       png = Buffer.from((await renderAsync(f.doc, resvgOptions(f.fonts, s.width))).asPng());
@@ -234,6 +253,7 @@ export async function renderSheet(item: MotionItem, opts: RenderOptions & { time
     }
     tiles.push(png.toString("base64"));
   }
+  await closeSession(s);
   const cols = Math.max(1, Math.min(times.length, opts.cols ?? (s.width > s.height ? 2 : 4)));
   const rows = Math.ceil(times.length / cols);
   const gap = 12, label = 26;
@@ -480,7 +500,7 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
       let job: Job;
       if (lastJob && holdAfter !== undefined && t >= holdAfter) job = lastJob;
       else {
-        const f = frameAt(s, t, bg, opts.frameTimeoutMs);
+        const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
         if (lastJob && f.doc === lastDoc) job = lastJob;
         else {
           job = rasterise(f.doc, f.fonts);
@@ -494,7 +514,9 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
       await flush(concurrency);
     }
     await flush(0);
+    await closeSession(s);
   } catch (err) {
+    await closeSession(s);
     enc?.stdin?.destroy();
     enc?.kill("SIGKILL");
     cleanSound();

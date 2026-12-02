@@ -70,9 +70,9 @@
   },
   "scripts": {
     "fonts": "node scripts/build-fonts.mjs",
-    "build": "node scripts/build-fonts.mjs && node scripts/build.mjs",
+    "build": "node scripts/build-fonts.mjs && node scripts/build-three.mjs && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node scripts/build-fonts.mjs && vitest run",
+    "test": "node scripts/build-fonts.mjs && node scripts/build-three.mjs && vitest run",
     "sync-engine": "node scripts/sync-engine.mjs",
     "prepack": "pnpm run build"
   },
@@ -124,6 +124,7 @@
     "esbuild": "0.28.2",
     "rollup": "4.64.0",
     "rollup-plugin-dts": "6.5.1",
+    "three": "0.187.0",
     "topojson-client": "3.1.0",
     "typescript": "5.9.3",
     "vitest": "5.0.0",

@@ -9,6 +9,26 @@
   rasterising, Volito now cuts such elements out (they draw nothing): bounds follow nested transforms, path curves
   and arcs, stroke, text size and length, and a filter's own region, so a shadow thrown onto the canvas keeps its
   element; anything it cannot bound (use, a nested svg, CSS transforms) is left alone.
+- **three.js in Volito.** A `three` library (three.js r187 core, MIT) comes with any program that uses `THREE`: build a
+  scene with the real three.js API in `setup($)`, move it by `t`, and `renderThree($, scene, camera, opts)` draws it.
+  By default it is drawn as SVG in the sandbox — every triangle clipped at the near plane, culled, lit with three.js's
+  own light maths (physical units; Lambert, Blinn-Phong, GGX), Gouraud-shaded with one gradient per triangle, fogged,
+  tone mapped and sorted far to near — so it renders with no GPU, the same on every machine, and plays live in
+  `<volito-player>`. Flat floors and walls are drawn first and take soft shadows from `castShadow` meshes (directional,
+  point and spot lights; `ShadowMaterial` works); InstancedMesh, multi-material groups, vertex colours, lines
+  (GridHelper, EdgesGeometry, wireframes), points and three.js's AnimationMixer (`mixer.setTime(t)`) all draw.
+  `threeText($, str, opts)` extrudes text in the brand's faces, `threeImage($, name)` puts one of the graphic's
+  pictures on a mesh (mapped per triangle, split where perspective bends it), `threeToScreen` places labels over it.
+- **The WebGL route:** `--three webgl` (or `gpu`, MCP `three`, `VOLITO_THREE`) hands each scene to three.js's own
+  `WebGLRenderer` in headless Chrome over the DevTools pipe — shadow maps, per-pixel PBR, `environment: "room"`,
+  anti-aliasing — and lays the picture into the frame where `renderThree` was called. `webgl` uses SwiftShader
+  (byte-identical frames run to run); `gpu` the graphics card. Geometry is sent once per render, then only what
+  moves. `volito doctor` reports the Chrome it found.
+- A program you write can take pictures: `--image name=path` (CLI) or `images: { name: path }` (MCP, with `code`)
+  for `$.image(name, …)` or `threeImage($, name)` — before, a bare `.js` program dropped them ("unknown prop").
+- `<volito-player>` fetches big libraries (three) from `dist/libs/` only when a program uses them; the registry
+  stays the size it was.
+
 
 ## 0.4.0 — 2026-11-08
 

@@ -25,7 +25,8 @@ import { BUILTIN_STYLES, MG_API_REFERENCE } from "./engine.js";
 import { ASPECT_NAMES, type BuildOptions, CATEGORIES, type MotionItem, MotionError, describeItem, parseAspect } from "./pack.js";
 import { DIRECTIONS, EASES, HITS, IDLES, MOODS, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, type MotionInput, parseMotionArgs } from "./kit.js";
 import { checkItem, describeReport } from "./node/check.js";
-import { loadMedia, readStyleArg, readWords } from "./node/inputs.js";
+import { THREE_MODES, type ThreeMode } from "./node/three-gl.js";
+import { loadImage, loadMedia, readStyleArg, readWords } from "./node/inputs.js";
 import { findItem, library, searchItems } from "./node/packs.js";
 import { packageVersion, packsDir } from "./node/paths.js";
 import { type LoadedSpec, formatIssues, isSpecFile, itemOfSpec, loadSpecFile, specFrom, specToOptions, validateSpec } from "./node/spec.js";
@@ -91,6 +92,9 @@ Options
   --bed <key>            a pad under it all, in a key: Dm, "F major", C#m
   --sound-level <x>      the track's level (1)
   --sound-out <file.wav> also write the track alone (for an editor's timeline, next to a ProRes overlay)
+  --three <how>          three.js scenes (renderThree): svg (default; in the sandbox, no GPU), webgl (three.js's
+                         WebGLRenderer in headless Chrome, software — same pixels everywhere) or gpu (on the
+                         graphics card); also VOLITO_THREE. "volito doctor" says whether a Chrome is found
   --packs <dir>          more packs (also VOLITO_PACKS)
   --format <f>           render: ${VIDEO_FORMATS.join(", ")} · still: png, svg
   --json                 machine-readable output
@@ -130,6 +134,7 @@ const OPTIONS = {
   bed: { type: "string" },
   "sound-level": { type: "string" },
   "sound-out": { type: "string" },
+  three: { type: "string" },
   format: { type: "string" },
   out: { type: "string" },
   t: { type: "string" },
@@ -197,7 +202,13 @@ async function buildOptions(v: Values, item: MotionItem, base: RenderOptions = {
     }
   }
   for (const [k, val] of pairs(v.prop, "prop")) props[k] = val;
-  for (const [k, val] of pairs(v.image, "image")) props[k] = val;
+  // A picture named like one of the item's image props fills it; any other name (a program you wrote has
+  // no props) becomes one of the graphic's pictures by that name, for $.image(name) or threeImage($, name).
+  const loose: Array<[string, string]> = [];
+  for (const [k, val] of pairs(v.image, "image")) {
+    if (item.props[k]) props[k] = val;
+    else loose.push([k, val]);
+  }
   const beats: Record<string, number> = { ...(base.beats ?? {}) };
   for (const [k, val] of pairs(v.beat, "beat")) beats[k] = num(val, "beat")!;
   const colors: BuildOptions["colors"] = { ...(base.colors ?? {}) };
@@ -225,9 +236,18 @@ async function buildOptions(v: Values, item: MotionItem, base: RenderOptions = {
     ...(v.sound || v.bed || v["sound-level"] || v["sound-out"] ? { sound: v["sound-level"] ? { level: num(v["sound-level"], "sound-level") } : true } : {}),
     ...(v.bed ? { bed: v.bed } : {}),
     ...(v["sound-out"] ? { soundOut: v["sound-out"] } : {}),
+    ...threeOption(v.three ?? process.env.VOLITO_THREE),
   };
   opts.media = await loadMedia(item, props);
+  for (const [k, val] of loose) opts.media[k] = await loadImage(val);
   return opts;
+}
+
+/** --three svg | webgl | gpu (or VOLITO_THREE): how three.js scenes are drawn. */
+function threeOption(value: string | undefined): { three?: ThreeMode } {
+  if (!value) return {};
+  if (!(THREE_MODES as readonly string[]).includes(value)) throw new MotionError(`--three takes ${THREE_MODES.join(", ")} (got "${value}")`);
+  return { three: value as ThreeMode };
 }
 
 function warn(list: string[], quiet?: boolean): void {

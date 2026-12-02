@@ -28,6 +28,7 @@ The references in `references/` are the craft behind the commands. Load only wha
 | Before handing over any render | `references/self-review.md` |
 | "Make it look like this" with a screenshot or clip | `references/matching-a-reference.md` |
 | No item fits and you write one | `references/writing-items.md` |
+| Real 3D with the three.js API (any geometry, materials, lights, a camera move) | `references/three.md` |
 | Picking formats, alpha, sound, batches from data | `references/delivery.md` |
 
 ## The loop
@@ -110,7 +111,7 @@ the biggest moment, a hit when it lands, ticks for small things, silence between
 
 `volito api` prints the whole runtime (timing, springs, text, cards, charts, icons, brand colours and faces)
 and the libraries: layout helpers, `scene3d` for real 3D (extruded text, cards, boxes, spheres, a camera
-and light) and `worldMap` / `worldGlobe` for maps.
+and light), three.js itself (`THREE` + `renderThree`, see `references/three.md`) and `worldMap` / `worldGlobe` for maps.
 Write `function frame(t, $) { … return svg; }` in a `.js` file and use it anywhere an item goes:
 `volito check my.js`, `volito sheet my.js`, `volito render my.js --duration 4 --out my.mov`. Draw elements through the
 motion kit (`const M = motion($, t); M.part("card", { at, in: "pop", box }, markup)`, `M.text(...)`) and

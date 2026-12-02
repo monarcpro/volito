@@ -7,6 +7,7 @@
  * global, it prints the one command to run. Planning is pure (planInit) and separate from writing
  * (applyInit), so --dry-run shows exactly what would change.
  */
+import { findChrome } from "./three-gl.js";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { probeFfmpeg, ffmpegPath } from "./ffmpeg.js";
@@ -179,6 +180,9 @@ export function runDoctor(cwd: string, onPath: (bin: string) => boolean = binOnP
     checks.push({ name: "Formats", ok: missing.length === 0, detail: missing.length ? `missing encoders for ${missing.join(", ")}` : "MOV, MP4, WebM and their sound", fix: missing.length ? "install an FFmpeg built with libvpx, libopus and libx264" : undefined });
     checks.push({ name: "HEVC with alpha", ok: hevc, detail: hevc ? "available" : "needs VideoToolbox (macOS) or libx265", fix: hevc ? undefined : "optional: render ProRes 4444 or WebM for alpha instead" });
   }
+
+  const chrome = findChrome();
+  checks.push({ name: "three.js on WebGL", ok: !!chrome, detail: chrome ? `Chrome at ${chrome} (--three webgl | gpu)` : "no Chrome — three.js scenes draw as SVG (--three svg, the default)", fix: chrome ? undefined : "optional: npx @puppeteer/browsers install chrome-headless-shell@stable, or set VOLITO_CHROME" });
 
   const fonts = join(packageRoot(), "fonts");
   const faces = existsSync(fonts) ? readdirSync(fonts).filter((f) => f.endsWith(".ttf")).length : 0;

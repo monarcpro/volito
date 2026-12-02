@@ -12,7 +12,7 @@
  * package's fonts/ and dist/registry.json yourself and pass their folder to keep it offline.
  */
 import { MG_STD_DEFS, type ProgramEnv, type TitleProgram, parseFontSpec, programEnv, programWorkerSource } from "../engine.js";
-import { type BuildOptions, type BuiltProgram, type MotionItem, type MotionPack, MotionError, buildProgram, customItem, glyphFaces, registerLibrary, resolveStyle } from "../pack.js";
+import { type BuildOptions, type BuiltProgram, type MotionItem, type MotionPack, MotionError, buildProgram, customItem, glyphFaces, libraryCode, registerLibrary, resolveStyle } from "../pack.js";
 import { TrueTypeFace, glyphFaceFile, glyphTable, setGlyphSource } from "../glyphs.js";
 import { type Face, type FontPayload, facesFor, fontWants, wideCodepoints } from "./fonts.js";
 
@@ -36,9 +36,35 @@ export interface Registry {
   packs: MotionPack[];
   /** Libraries that ship as files ("world"): name → code. */
   libs?: Record<string, string>;
+  /** Big libraries ("three"): name → path under the base, fetched when a program uses them. */
+  libFiles?: Record<string, string>;
 }
 
 const registries = new Map<string, Promise<Registry>>();
+
+const libraryFiles = new Map<string, string>();
+const libraryLoads = new Map<string, Promise<void>>();
+
+/** Fetch the big libraries an item's program uses (three) before it is built; small ones came with the registry. */
+async function preloadLibraries(item: MotionItem, base: string): Promise<void> {
+  await Promise.all(
+    item.libs
+      .filter((name) => libraryCode(name) === undefined)
+      .map((name) => {
+        let p = libraryLoads.get(name);
+        if (!p) {
+          const url = libraryFiles.get(name) ?? new URL(`dist/libs/${name}.js`, base).href;
+          p = fetch(url).then(async (r) => {
+            if (!r.ok) throw new MotionError(`${url}: HTTP ${r.status}`);
+            registerLibrary(name, await r.text());
+          });
+          libraryLoads.set(name, p);
+          p.catch(() => libraryLoads.delete(name));
+        }
+        return p.catch(() => undefined);
+      }),
+  );
+}
 
 /** Every pack's items and code (dist/registry.json under `base`). */
 export function loadRegistry(base = CDN_BASE): Promise<Registry> {
@@ -49,6 +75,7 @@ export function loadRegistry(base = CDN_BASE): Promise<Registry> {
       if (!r.ok) throw new MotionError(`${url}: HTTP ${r.status}`);
       const reg = (await r.json()) as Registry;
       for (const [name, code] of Object.entries(reg.libs ?? {})) registerLibrary(name, code);
+      for (const [name, path] of Object.entries(reg.libFiles ?? {})) libraryFiles.set(name, new URL(path, base).href);
       return reg;
     });
     registries.set(url, p);
@@ -358,7 +385,7 @@ export class MotionPlayer {
     const old = this.worker;
     this.worker = null;
     old?.stop();
-    await preloadGlyphs(this.item, this.opts, this.base);
+    await Promise.all([preloadGlyphs(this.item, this.opts, this.base), preloadLibraries(this.item, this.base)]);
     this.built = buildProgram(this.item, this.opts);
     this.env = programEnv(this.built.program, this.built.duration, this.opts.fps ?? 30, this.built.media);
     this.all = await facesAt(this.base);

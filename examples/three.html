@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>three.js in volito-player</title>
+<!-- base="../" makes the player load fonts/, dist/registry.json and dist/libs/three.js from this package. -->
+<script type="module" src="../dist/player.js"></script>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f4f1ea; color: #15140f; font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 96px; }
+  h1 { font-size: 40px; line-height: 1.05; margin: 0 0 8px; }
+  p { margin: 0 0 14px; color: #3f3b33; }
+  pre { overflow-x: auto; padding: 12px 14px; border: 1.5px solid #15140f; border-radius: 12px; background: #fff; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 12px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>three.js in Volito</h1>
+  <p>A program written with the ordinary three.js API — a scene, a camera, lights, meshes, the animation mixer — drawn by
+  Volito's <code>renderThree</code> as SVG, live in the page. The same code renders to video with <code>volito render</code>.</p>
+  <volito-player id="knot" base="../" brand="cobalt" aspects="16:9,9:16,1:1" controls autoplay loop></volito-player>
+  <div class="row"><label for="brand">Brand</label>
+    <select id="brand"><option>cobalt</option><option>cream</option><option>ember</option><option>neon</option><option>swiss</option></select></div>
+  <pre id="src"></pre>
+</main>
+<script type="module">
+const program = `// Built once in setup, moved by t in frame, drawn with renderThree.
+function setup($) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, $.W / $.H, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.8));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.6);
+  sun.position.set(4, 6, 5); sun.castShadow = true; scene.add(sun);
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.9, 0.3, 140, 18), new THREE.MeshStandardMaterial({ color: $.c.accent, roughness: 0.3 }));
+  knot.castShadow = true; scene.add(knot);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.6; floor.receiveShadow = true; scene.add(floor);
+  const word = new THREE.Mesh(threeText($, "Volito", { size: 0.62, depth: 0.16 }), new THREE.MeshStandardMaterial({ color: $.c.fg, roughness: 0.5 }));
+  word.position.set(0, 1.75, -1.4); word.castShadow = true; scene.add(word);
+  return { scene, camera, knot, word };
+}
+function frame(t, $) {
+  const S = $.state;
+  S.camera.position.set(Math.sin(t * 0.4) * 6.5, 1.4, Math.cos(t * 0.4) * 6.5);
+  S.camera.lookAt(0, 0, 0);
+  S.knot.rotation.set(t * 0.5, t * 0.8, 0);
+  S.word.rotation.y = Math.sin(t) * 0.3;
+  return $.panel(t) + renderThree($, S.scene, S.camera);
+}`;
+const el = document.getElementById("knot");
+el.setAttribute("duration", "8");
+el.program = program;
+document.getElementById("src").textContent = program;
+document.getElementById("brand").onchange = (e) => el.setAttribute("brand", e.target.value);
+</script>
+</body>
+</html>

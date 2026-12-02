@@ -144,6 +144,9 @@ importers:
       rollup-plugin-dts:
         specifier: 6.5.1
         version: 6.5.1(rollup@4.64.0)(typescript@5.9.3)
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
       topojson-client:
         specifier: 3.1.0
         version: 3.1.0
@@ -1322,6 +1325,9 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
 
@@ -2470,6 +2476,8 @@ snapshots:
   statuses@2.0.2: {}
 
   std-env@4.3.0: {}
+
+  three@0.187.0: {}
 
   tiny-inflate@1.0.3: {}
 

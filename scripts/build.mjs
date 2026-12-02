@@ -67,14 +67,26 @@ rmSync(types, { recursive: true, force: true });
 // The registry: what a browser needs to list and play every item without the filesystem.
 const { library, packageVersion } = await import(join(dist, "index.js"));
 const lib = library();
+// Small libraries ride in the registry; big ones (three, 400 KB) are their own file, fetched only by a
+// program that uses them.
 const libs = {};
-for (const f of readdirSync(join(root, "libs")).filter((f) => f.endsWith(".js"))) libs[f.replace(/\.js$/, "")] = readFileSync(join(root, "libs", f), "utf8");
+const libFiles = {};
+mkdirSync(join(dist, "libs"), { recursive: true });
+for (const f of readdirSync(join(root, "libs")).filter((f) => f.endsWith(".js"))) {
+  const code = readFileSync(join(root, "libs", f), "utf8"), name = f.replace(/\.js$/, "");
+  if (code.length <= 100_000) libs[name] = code;
+  else {
+    writeFileSync(join(dist, "libs", f), code);
+    libFiles[name] = `dist/libs/${f}`;
+  }
+}
 const registry = {
   format: 1,
   package: pkg.name,
   version: packageVersion(),
   packs: lib.packs.map(({ entries, ...p }) => ({ ...p, entries })),
   libs,
+  libFiles,
 };
 writeFileSync(join(dist, "registry.json"), JSON.stringify(registry));
 

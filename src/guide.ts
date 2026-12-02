@@ -34,7 +34,7 @@ In your own code the same kit is there: const M = motion($, t);
 Give every part a box when you can: wipes, iris, shutter and blinds need it, and moods pick from more moves.`;
 
 /** The libraries and helpers every program can use besides the $ runtime. */
-export const LIBRARY_GUIDE = `Libraries: layout, patterns, 3D and maps
+export const LIBRARY_GUIDE = `Libraries: layout, patterns, 3D, three.js and maps
 
 Layout (always there)
   safeArea($) → {x, y, w, h, tall, square, wide}: the title-safe box (on 9:16 it clears the platforms' buttons)
@@ -63,6 +63,23 @@ Faces: Inter, Space Grotesk, Space Mono, Poppins, Playfair Display, Montserrat, 
   Also: S.line(points3d, {stroke, width}) · S.at(point3d, (x, y, scale) => markup) flat labels at 3D points · S.project(p) → {x, y, z, s}
         S.measure(str, {face, size}) · S.clip(poly, normal, point)
   Finish with: return S.render();   3D text uses the brand's display face (an item lists others in "faces3d").
+
+three.js (r187) — write the scene with the real three.js API; use THREE and the library comes with your program.
+  Build it once in setup($) (scene, camera, lights, meshes; return them), move things by t in frame, then draw:
+  renderThree($, scene, camera, { box, background, shadows, shading: "smooth" | "flat", toneMapping: "aces" | "neutral", exposure, environment: "room", lineWidth })
+    → markup; the camera's aspect follows the box (the whole frame by default), so one scene fits every aspect.
+  Everything in three.js core is there (geometries incl. TorusKnot/Extrude/Lathe/Tube, Edges, Instanced meshes, Basic/Lambert/Phong/
+  Standard/Physical/Normal/Toon/Shadow materials, every light, Fog, groups, curves, maths, AnimationMixer — sample it with mixer.setTime(t)).
+  No loaders that fetch (no network), no custom shaders.
+  threeText($, "WORD", { face: $.font("display"), size, depth, bevel, anchor }) → ExtrudeGeometry in the brand's faces (centred)
+  threeImage($, name) → a texture of one of the graphic's pictures (an image prop, or --image name=path) for material.map
+  threeToScreen($, camera, point) → {x, y, depth, visible}: draw labels and callouts over the 3D with $.text, M.part, …
+  Colours: new THREE.Color($.c.accent). Shadows: light.castShadow + mesh.castShadow, onto a flat mesh with receiveShadow
+  (a floor or wall; ShadowMaterial for a shadow on its own). Light units are three.js's (DirectionalLight 2–3, AmbientLight 0.4–1).
+  How it is drawn: as SVG in the sandbox (default: smooth-shaded triangles, no GPU, same pixels everywhere), or with
+  three.js's WebGLRenderer in headless Chrome when rendered with --three webgl (shadow maps, per-pixel PBR, environment light).
+  WebGL only: shadowType: "vsm" (soft, light.shadow.radius) and post: { ao: { radius, intensity }, dof: { focus, aperture, maxblur },
+  bloom: { strength, radius, threshold } } — film passes (GTAO, bokeh, bloom); put the backdrop in the scene (scene.background) when you use them.
 
 Maps (Natural Earth, 177 countries). Call one and the library comes with your program:
   worldFind("India" | "UK" | "USA" | 356) → {name, id, c: [lon, lat], rings}

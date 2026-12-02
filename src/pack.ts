@@ -11,6 +11,7 @@ import {
   type ProgramStyle,
   type TitleProgram,
   BUILTIN_STYLES,
+  PROGRAM_LIMITS,
   findStyle,
   normalizeProgram,
   normalizeProgramStyle,
@@ -189,11 +190,15 @@ export function makeItem(pack: string, manifest: ItemManifest, frameCode: string
 // Libraries: code that ships with the package and is added to a program when it is built
 // ---------------------------------------------------------------------------------------------
 
-export const LIBRARY_NAMES = ["3d", "world"] as const;
+export const LIBRARY_NAMES = ["3d", "world", "three"] as const;
 export type LibraryName = (typeof LIBRARY_NAMES)[number];
 
 /** What code calls when it needs a library — so a program someone writes gets it without asking. */
-const LIBRARY_USE: Record<LibraryName, RegExp> = { "3d": /\bscene3d\s*\(/, world: /\b(worldMap|worldShapes|MM_WORLD)\b/ };
+const LIBRARY_USE: Record<LibraryName, RegExp> = {
+  "3d": /\bscene3d\s*\(/,
+  world: /\b(worldMap|worldShapes|MM_WORLD)\b/,
+  three: /\b(THREE\s*\.|renderThree\s*\(|threeText\s*\(|threeImage\s*\(|threeToScreen\s*\()/,
+};
 
 export function librariesUsed(code: string): LibraryName[] {
   return LIBRARY_NAMES.filter((n) => LIBRARY_USE[n].test(code));
@@ -219,8 +224,9 @@ export function libraryCode(name: string): string | undefined {
 
 /** The faces an item's 3D text is built from, under a style: "Inter:900", … */
 export function glyphFaces(item: Pick<MotionItem, "libs" | "faces3d">, style: ProgramStyle): string[] {
-  if (!item.libs.includes("3d")) return [];
-  const roles = item.faces3d?.length ? item.faces3d : ["display"];
+  if (!item.libs.includes("3d") && !item.libs.includes("three")) return [];
+  // three.js text (threeText) is often set in the text face too, so a three program gets both.
+  const roles = item.faces3d?.length ? item.faces3d : item.libs.includes("three") ? ["display", "text"] : ["display"];
   const fonts: Record<string, string | undefined> = { ...style.fonts };
   return [...new Set(roles.map((r) => fonts[r] ?? r))];
 }
@@ -429,6 +435,12 @@ export interface BuildOptions {
   seed?: number;
   /** Plays every move faster (2) or slower (0.5). */
   speed?: number;
+  /**
+   * How three.js scenes (renderThree) are drawn: "svg" (the default — in the sandbox, as SVG, no GPU),
+   * "webgl" (three.js's WebGLRenderer in headless Chrome, in software: identical everywhere) or "gpu"
+   * (the same on the machine's graphics card). The host draws the WebGL ones; see src/node/three-gl.ts.
+   */
+  three?: "svg" | "webgl" | "gpu";
 }
 
 export interface BuiltProgram {
@@ -500,6 +512,9 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
     if (url) media[name] = url;
     else warnings.push(`${name}: no picture loaded for "${String(props[name])}"`);
   }
+  // Pictures given by name that are not props (a program someone wrote has none) pass through as they are.
+  for (const [name, url] of Object.entries(opts.media ?? {})) if (!(name in item.props) && url) media[name] = url;
+  if (Object.keys(media).length > PROGRAM_LIMITS.media) warnings.push(`${Object.keys(media).length} pictures: a graphic takes ${PROGRAM_LIMITS.media}, the rest are dropped`);
   const program = normalizeProgram(
     {
       code: item.code,
@@ -522,8 +537,10 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
   if (!program) throw new MotionError(`${item.ref} has no code`);
   // The kit, then each library (3D text brings the glyphs of its faces), then the item's own code.
   const prefix: string[] = [MOTION_KIT_CODE];
+  let glyphsAdded = false;
   for (const lib of item.libs) {
-    if (lib === "3d") {
+    if ((lib === "3d" || lib === "three") && !glyphsAdded) {
+      glyphsAdded = true;
       const chars = Object.keys(item.props).length ? charsOf(props) : GLYPH_CHARS;
       const tables: GlyphTable[] = [];
       for (const face of glyphFaces(item, style)) {
@@ -533,6 +550,8 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
       }
       prefix.push(glyphLibrary(tables));
     }
+    // The GPU route: renderThree hands its scenes to the host instead of drawing them.
+    if (lib === "three" && opts.three && opts.three !== "svg") prefix.push('var VOLITO_THREE_MODE = "gl";');
     const code = libraryCode(lib);
     if (code) prefix.push(code);
     else warnings.push(`library "${lib}" is not available here`);
