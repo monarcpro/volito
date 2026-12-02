@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fix: a render no longer dies when a faded, clipped, masked, filtered or blended part of a graphic leaves the frame.
+  resvg 2.6.2 (and the 2.7 alphas) abort the whole process — "fatal runtime error: failed to initiate panic" —
+  on an element that needs a layer of its own (opacity below 1, clip-path, mask, filter, mix-blend-mode,
+  isolation) and lies wholly off the canvas; confetti fading as it falls out of the frame was enough. Before
+  rasterising, Volito now cuts such elements out (they draw nothing): bounds follow nested transforms, path curves
+  and arcs, stroke, text size and length, and a filter's own region, so a shadow thrown onto the canvas keeps its
+  element; anything it cannot bound (use, a nested svg, CSS transforms) is left alone.
+
 ## 0.4.0 — 2026-11-08
 
 - A captions pack, timed to the voice from a transcript (`--words`, Whisper JSON or `[{w, s, e}]`):

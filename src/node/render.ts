@@ -5,6 +5,7 @@
  * alpha (overlays drop straight onto footage in Premiere, Resolve, Final Cut), WebM VP9 keeps it
  * for the web, MP4 and GIF draw on a background. Frames that do not change are drawn once.
  */
+import { cullOffCanvasLayers } from "./offcanvas.js";
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -107,8 +108,10 @@ export async function openSession(item: MotionItem, opts: RenderOptions = {}): P
  * for browsers) the faces are embedded instead and the text left as written.
  */
 export function frameDocument(program: TitleProgram, frame: Pick<ProgramFrame, "svg" | "defs">, width: number, height: number, opts: { background?: string | null; css?: string } = {}): string {
-  let body = opts.css ? frame.svg : resolvePathLength(outlineText(frame.svg));
+  // For resvg: text beyond a face's cut as outlines, path lengths resolved, and layer-making elements that lie wholly
+  // off the canvas cut out (resvg aborts the process on those).
   let defs = MG_STD_DEFS + frame.defs;
+  let body = opts.css ? frame.svg : cullOffCanvasLayers(resolvePathLength(outlineText(frame.svg)), program.width, program.height, defs);
   if (program.region) {
     const r = program.region;
     defs += `<clipPath id="__mm_region"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/></clipPath>`;
