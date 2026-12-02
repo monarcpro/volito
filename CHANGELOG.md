@@ -1,14 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-02
 
-- Fix: a render no longer dies when a faded, clipped, masked, filtered or blended part of a graphic leaves the frame.
-  resvg 2.6.2 (and the 2.7 alphas) abort the whole process — "fatal runtime error: failed to initiate panic" —
-  on an element that needs a layer of its own (opacity below 1, clip-path, mask, filter, mix-blend-mode,
-  isolation) and lies wholly off the canvas; confetti fading as it falls out of the frame was enough. Before
-  rasterising, Volito now cuts such elements out (they draw nothing): bounds follow nested transforms, path curves
-  and arcs, stroke, text size and length, and a filter's own region, so a shadow thrown onto the canvas keeps its
-  element; anything it cannot bound (use, a nested svg, CSS transforms) is left alone.
 - **three.js in Volito.** A `three` library (three.js r187 core, MIT) comes with any program that uses `THREE`: build a
   scene with the real three.js API in `setup($)`, move it by `t`, and `renderThree($, scene, camera, opts)` draws it.
   By default it is drawn as SVG in the sandbox — every triangle clipped at the near plane, culled, lit with three.js's
@@ -23,11 +16,34 @@
   `WebGLRenderer` in headless Chrome over the DevTools pipe — shadow maps, per-pixel PBR, `environment: "room"`,
   anti-aliasing — and lays the picture into the frame where `renderThree` was called. `webgl` uses SwiftShader
   (byte-identical frames run to run); `gpu` the graphics card. Geometry is sent once per render, then only what
-  moves. `volito doctor` reports the Chrome it found.
+  moves. `volito doctor` reports the Chrome it found. Film passes for that route: `shadowType: "vsm"` (soft
+  shadows, `light.shadow.radius`) and `post: { ao, dof, bloom }` (three.js's GTAO, bokeh depth of field and bloom,
+  each `true` or its own settings); put the backdrop in `scene.background` when you use them.
 - A program you write can take pictures: `--image name=path` (CLI) or `images: { name: path }` (MCP, with `code`)
   for `$.image(name, …)` or `threeImage($, name)` — before, a bare `.js` program dropped them ("unknown prop").
 - `<volito-player>` fetches big libraries (three) from `dist/libs/` only when a program uses them; the registry
   stays the size it was.
+- Caption looks for editors. An editor that keeps captions as a track of cues (each cue's words, edited and
+  translated there) can now draw that track with a captions item: build it with the words and `cues`
+  (`[{ s, e }]`, clip seconds; Node and browser API) and the item shows one cue at a time, on screen exactly while
+  the cue is, never putting words of two cues together; a cue longer than the look holds is shown in parts, and
+  words said in no cue are not captioned. Without `cues` nothing changes.
+- 62 of the 67 captions items are marked `captionLook: true` in their manifest (and `describeItem` says so). Left
+  out: `stacked`, `lyrics`, `messages` and `crawl`, which show several cues at once by design, and
+  `camera-follow`, which costs about 80 ms a frame at 1080 × 1920.
+- `CAPTION_FRAME_MS` (25 ms): the speed budget a caption look keeps, a 1080 × 1920 frame (its program and resvg)
+  on one core; `captionFrameCost(item, opts)` measures it. The captions tests hold every caption look to it
+  (skipped on CI, whose shared machines are not the measure). Measured on an M-series Mac: medians 1–23 ms.
+- `cueData` and `MAX_CUES` (400): the cues as the pack's helpers read them (`$.data.__cues`), valid, in order, bounded.
+- `MOTION_KIT_CODE` is exported (Node and browser): the kit's source, for a host that runs items in its own sandbox
+  (MONARC PRO puts it in front of a caption look's code).
+- Fix: a render no longer dies when a faded, clipped, masked, filtered or blended part of a graphic leaves the frame.
+  resvg 2.6.2 (and the 2.7 alphas) abort the whole process — "fatal runtime error: failed to initiate panic" —
+  on an element that needs a layer of its own (opacity below 1, clip-path, mask, filter, mix-blend-mode,
+  isolation) and lies wholly off the canvas; confetti fading as it falls out of the frame was enough. Before
+  rasterising, Volito now cuts such elements out (they draw nothing): bounds follow nested transforms, path curves
+  and arcs, stroke, text size and length, and a filter's own region, so a shadow thrown onto the canvas keeps its
+  element; anything it cannot bound (use, a nested svg, CSS transforms) is left alone.
 
 
 ## 0.4.0 — 2026-11-08

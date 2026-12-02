@@ -13,6 +13,7 @@
     "broadcast"
   ],
   "placement": "overlay",
+  "captionLook": true,
   "duration": {
     "default": 8,
     "min": 1.5,

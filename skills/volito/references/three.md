@@ -46,7 +46,7 @@ function frame(t, $) {                  // set EVERY moving property from t (fra
 | | `--three svg` (default) | `--three webgl` / `gpu` |
 |---|---|---|
 | Needs | nothing | a Chrome (`volito doctor`) |
-| Looks | smooth Gouraud shading, soft projected shadows, pictures mapped per triangle | per-pixel PBR, shadow maps, `environment: "room"`, MSAA |
+| Looks | smooth Gouraud shading, soft projected shadows, pictures mapped per triangle | per-pixel PBR, shadow maps, `environment: "room"`, MSAA; film passes `shadowType: "vsm"`, `post: { ao, dof, bloom }` (backdrop in `scene.background`) |
 | Same pixels everywhere | yes | `webgl` yes (software); `gpu` to the eye |
 | Live in `<volito-player>` | yes | renders only |
 

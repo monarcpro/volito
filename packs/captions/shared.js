@@ -43,28 +43,70 @@ function captionWords($, p, start) {
       : marked.map(function (m, i) { return start + i * Math.max(0.05, Number(p.pace) || 0.3); });
     ws = marked.map(function (m, i) { return { w: m.word, s: times[i], e: NaN, accent: m.marked }; });
   } else return [];
+  // An editor's caption cues (`cues` when the graphic is built): each word belongs to the cue it is said in, and a
+  // word said in no cue is not captioned. A cue's last word ends with its cue, not when the next cue starts.
+  const cues = captionCues(p);
+  if (cues) {
+    ws = ws.filter(function (w) {
+      w.c = cueOf(cues, w.s);
+      return w.c >= 0;
+    });
+  }
   return ws.map(function (w, i) {
     const next = ws[i + 1];
-    const e = next ? Math.max(w.s + 0.05, next.s) : isFinite(w.e) && w.e > w.s ? w.e : w.s + Math.max(0.35, Number(p.pace) || 0.3);
-    return { w: inCase($, w.w, p.case), s: w.s, e: e, end: isFinite(w.e) ? w.e : e, accent: w.accent || accents.indexOf(plainWord(w.w)) >= 0, i: i };
+    const cue = cues ? cues[w.c] : null;
+    let e;
+    if (next && (!cue || next.c === w.c)) e = Math.max(w.s + 0.05, next.s);
+    else {
+      e = isFinite(w.e) && w.e > w.s ? w.e : w.s + Math.max(0.35, Number(p.pace) || 0.3);
+      if (cue) e = Math.max(w.s + 0.05, Math.min(e, cue[1]));
+    }
+    const out = { w: inCase($, w.w, p.case), s: w.s, e: e, end: isFinite(w.e) ? w.e : e, accent: w.accent || accents.indexOf(plainWord(w.w)) >= 0, i: i };
+    if (cue) {
+      out.c = w.c;
+      out.cs = cue[0];
+      out.ce = cue[1];
+    }
+    return out;
   });
+}
+
+/** The editor's caption cues, [[start, end], …] in clip seconds and in order; null when the words are not cut into cues. */
+function captionCues(p) {
+  const raw = p && p.__cues;
+  if (!Array.isArray(raw) || !raw.length) return null;
+  const out = [];
+  raw.forEach(function (c) {
+    if (Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) && c[1] > c[0]) out.push([Number(c[0]), Number(c[1])]);
+  });
+  return out.length ? out : null;
+}
+
+/** The cue a moment is in (a word said a hair before its cue starts still counts), -1 when none. */
+function cueOf(cues, t) {
+  for (let k = 0; k < cues.length; k++) if (t >= cues[k][0] - 0.02 && t < cues[k][1]) return k;
+  return -1;
 }
 
 /**
  * Words grouped the way captions read: at most `maxChars` characters and `maxWords` words a group, a new group
- * after a sentence ends or at a pause in the voice.
+ * after a sentence ends or at a pause in the voice. Words cut into an editor's cues are grouped by cue: a group
+ * never holds words of two cues, and a cue longer than the look holds is shown in parts.
  */
 function phrases(ws, maxChars, maxWords) {
   const out = [];
   let cur = [], len = 0;
   ws.forEach(function (w, i) {
     const prev = ws[i - 1];
-    const pause = prev && w.s - prev.end > 0.45;
-    const ended = prev && /[.!?…]["”’)]*$/.test(prev.w);
+    const byCue = w.c !== undefined;
+    const newCue = byCue && prev && prev.c !== w.c;
+    // Inside a cue the editor already chose where to break: only the look's own size limit splits it further.
+    const pause = !byCue && prev && w.s - prev.end > 0.45;
+    const ended = !byCue && prev && /[.!?…]["”’)]*$/.test(prev.w);
     // A sentence's last word stays with the words before it when it nearly fits, rather than standing alone.
-    const lastOfSentence = /[.!?…]["”’)]*$/.test(w.w) || !ws[i + 1];
+    const lastOfSentence = /[.!?…]["”’)]*$/.test(w.w) || !ws[i + 1] || (byCue && ws[i + 1].c !== w.c);
     const full = len + 1 + w.w.length > maxChars * (lastOfSentence ? 1.3 : 1) || cur.length >= maxWords + (lastOfSentence ? 1 : 0);
-    if (cur.length && (full || pause || ended)) {
+    if (cur.length && (newCue || full || pause || ended)) {
       out.push(cur);
       cur = [];
       len = 0;
@@ -78,14 +120,18 @@ function phrases(ws, maxChars, maxWords) {
 
 /**
  * The group on screen at t: { words, start, end, k } — on from just before its first word until the next group
- * starts (or `hold` seconds after its last word ends), k its index.
+ * starts (or `hold` seconds after its last word ends), k its index. Grouped by an editor's cues, a cue's first
+ * group comes on when the cue starts and its last goes when the cue ends, so the caption is on screen exactly
+ * while its cue is.
  */
 function groupAt(groups, t, hold) {
   for (let k = groups.length - 1; k >= 0; k--) {
-    const g = groups[k], start = g[0].s - 0.06;
+    const g = groups[k], first = g[0], last = g[g.length - 1];
+    const prev = groups[k - 1], next = groups[k + 1];
+    const byCue = first.c !== undefined;
+    const start = byCue && (!prev || prev[0].c !== first.c) ? first.cs : first.s - 0.06;
     if (t < start) continue;
-    const next = groups[k + 1];
-    const end = next ? next[0].s - 0.06 : g[g.length - 1].end + (hold || 0.6);
+    const end = byCue && (!next || next[0].c !== last.c) ? last.ce : next ? next[0].s - 0.06 : last.end + (hold || 0.6);
     return t < end ? { words: g, start: start, end: end, k: k } : null;
   }
   return null;

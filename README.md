@@ -168,7 +168,8 @@ Two ways to draw it, same program:
   no GPU, identical on every machine, live in `<volito-player>`. Flat floors and walls take soft shadows; pictures
   go on meshes with `threeImage($, name)`; `threeText` extrudes the brand's faces.
 - **WebGL (`--three webgl`, or `gpu`).** The scene is handed to three.js's own `WebGLRenderer` in headless Chrome:
-  shadow maps, per-pixel PBR, `environment: "room"` lighting, anti-aliasing. `webgl` renders in software
+  shadow maps, per-pixel PBR, `environment: "room"` lighting, anti-aliasing, and film passes when you ask for them
+  (`shadowType: "vsm"`, `post: { ao, dof, bloom }`: ambient occlusion, depth of field, bloom). `webgl` renders in software
   (SwiftShader: the same pixels every run), `gpu` on the graphics card. `volito doctor` says whether a Chrome is
   found (`VOLITO_CHROME`, a Puppeteer, Playwright or HyperFrames headless shell, or Chrome itself).
 
@@ -195,6 +196,24 @@ volito render captions/tape-bars --words talk.json --style cobalt --prop palette
 *Starred* words in `text`, or the words listed in `accents`, are key words; the lockup styles build each
 phrase around its key word (the longest one when none is marked). Styles with colours of their own take
 `palette: brand` to use the brand's accents instead. Over footage, render ProRes 4444 or WebM with alpha.
+
+### As the look of an editor's caption track
+
+An editor that keeps captions as cues (each one edited, split and translated there) can draw the track with
+any item marked `captionLook` — 62 of the 67. Pass the cues with the words, and the item shows one cue at a time,
+on screen exactly while the cue is, never mixing words of two cues:
+
+```js
+import { buildProgram, findItem } from "volito";
+const built = buildProgram(findItem("captions/karaoke"), {
+  aspect: "9:16", duration: 30, props: { text: "" },
+  words,                                   // [{ w, s, e }], the cue's edited words
+  cues: [{ s: 0, e: 1.4 }, { s: 1.4, e: 2.9 }], // when each cue comes on and goes, clip seconds
+});
+```
+
+A caption look keeps a speed budget, `CAPTION_FRAME_MS` (25 ms for a 1080 × 1920 frame on one core), because an
+editor draws it on every frame of the track; `captionFrameCost(item, opts)` measures one.
 
 ## Sound design
 

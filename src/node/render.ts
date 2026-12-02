@@ -133,7 +133,8 @@ export function frameDocument(program: TitleProgram, frame: Pick<ProgramFrame, "
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${program.width} ${program.height}">${opts.css ? `<style>${opts.css}</style>` : ""}<defs>${defs}</defs>${bg}${body}</svg>`;
 }
 
-const resvgOptions = (fontFiles: string[], width: number) => ({
+/** How Volito draws a frame document with resvg: its own faces only, fitted to the output width. */
+export const resvgOptions = (fontFiles: string[], width: number) => ({
   font: { fontFiles, loadSystemFonts: false, defaultFontFamily: "Inter" },
   fitTo: { mode: "width" as const, value: width },
   imageRendering: 0 as const,

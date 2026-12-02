@@ -19,11 +19,11 @@ import { type Face, type FontPayload, facesFor, fontWants, wideCodepoints } from
 declare const __MOTION_VERSION__: string;
 declare const __MOTION_NAME__: string;
 
-export { ASPECTS, ASPECT_NAMES, CATEGORIES, MotionError, buildProgram, customItem, describeItem, parseAspect, resolveProps, resolveStyle } from "../pack.js";
-export type { Aspect, BuildOptions, ItemManifest, MotionItem, MotionPack, PropSpec } from "../pack.js";
+export { ASPECTS, ASPECT_NAMES, CATEGORIES, MAX_CUES, MotionError, buildProgram, cueData, customItem, describeItem, parseAspect, resolveProps, resolveStyle } from "../pack.js";
+export type { Aspect, BuildOptions, CaptionCue, ItemManifest, MotionItem, MotionPack, PropSpec } from "../pack.js";
 export { BUILTIN_STYLES, MG_API_REFERENCE } from "../engine.js";
 export { PATTERN_NAMES } from "../patterns.js";
-export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, parseMotionArgs } from "../kit.js";
+export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOTION_KIT_CODE, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, parseMotionArgs } from "../kit.js";
 
 export const VERSION = __MOTION_VERSION__;
 /** Where fonts/ and dist/registry.json are fetched from unless told otherwise. */
