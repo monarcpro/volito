@@ -58,4 +58,7 @@ meshes that cut through each other can show the far one in front).
 
 `volito sheet my.js --three webgl` shows the GPU look; compare it with the default sheet when the scene has
 metals, glass or interpenetrating meshes. Keep triangle counts sensible on the SVG route (a few thousand visible
-triangles render at ~100 ms a frame at 1080p).
+triangles render at ~100 ms a frame at 1080p). On the SVG route light, fog and colour are worked out at each
+triangle's corners and blended across it, so give big flat surfaces segments — a 40-unit floor as
+`PlaneGeometry(40, 40, 32, 32)`, not two triangles — or a fogged or point-lit floor shades as two flat halves. The
+WebGL route lights every pixel and does not need it.

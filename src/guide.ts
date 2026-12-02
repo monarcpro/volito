@@ -76,6 +76,7 @@ three.js (r187) — write the scene with the real three.js API; use THREE and th
   threeToScreen($, camera, point) → {x, y, depth, visible}: draw labels and callouts over the 3D with $.text, M.part, …
   Colours: new THREE.Color($.c.accent). Shadows: light.castShadow + mesh.castShadow, onto a flat mesh with receiveShadow
   (a floor or wall; ShadowMaterial for a shadow on its own). Light units are three.js's (DirectionalLight 2–3, AmbientLight 0.4–1).
+  SVG route: light and fog are worked out at triangle corners, so give big planes segments (PlaneGeometry(40, 40, 32, 32)).
   How it is drawn: as SVG in the sandbox (default: smooth-shaded triangles, no GPU, same pixels everywhere), or with
   three.js's WebGLRenderer in headless Chrome when rendered with --three webgl (shadow maps, per-pixel PBR, environment light).
   WebGL only: shadowType: "vsm" (soft, light.shadow.radius) and post: { ao: { radius, intensity }, dof: { focus, aperture, maxblur },
