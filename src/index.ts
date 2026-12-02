@@ -10,6 +10,7 @@ export {
   type Aspect,
   type BuildOptions,
   type BuiltProgram,
+  type CaptionCue,
   type Category,
   type ItemManifest,
   type MotionItem,
@@ -23,10 +24,13 @@ export {
   ASPECTS,
   ASPECT_NAMES,
   CATEGORIES,
+  CAPTION_FRAME_MS,
+  MAX_CUES,
   MOTION_FORMAT,
   MotionError,
   buildProgram,
   canvasFor,
+  cueData,
   customItem,
   describeItem,
   makeItem,
@@ -58,7 +62,7 @@ export {
   renderVideo,
   sheetTimes,
 } from "./node/render.js";
-export { type AspectReport, type CheckReport, checkItem, describeReport } from "./node/check.js";
+export { type AspectReport, type CaptionCost, type CheckReport, captionFrameCost, checkItem, describeReport } from "./node/check.js";
 export { ProgramError, ProgramRunner, soundHookAvailable } from "./node/sandbox.js";
 export { loadImage, loadMedia, normalizeWords, readStyleArg, readWords } from "./node/inputs.js";
 export { FfmpegMissing, probeFfmpeg } from "./node/ffmpeg.js";
@@ -67,4 +71,4 @@ export { BUILTIN_STYLES, EDITOR_STYLES, MG_API_REFERENCE, MG_ICON_NAMES, MG_SPRI
 export { PATTERN_NAMES, PATTERN_WORDS, type PatternName } from "./patterns.js";
 export { AUTHORING_GUIDE, LIBRARY_GUIDE, MOTION_GUIDE, SOUND_GUIDE } from "./guide.js";
 export { type RenderedSound, type SoundBed, type SoundCue, type SoundKind, type SoundSpec, type TraceMark, SOUND_KINDS, SOUND_NOTES, bedOf, cuesFromMarks, describeCues, normalizeSoundSpec, noteHz, parseKey, renderSound, wavEncode } from "./sound.js";
-export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, normalizeMotion, parseMotionArgs } from "./kit.js";
+export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOTION_KIT_CODE, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, normalizeMotion, parseMotionArgs } from "./kit.js";

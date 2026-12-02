@@ -15,6 +15,7 @@
     "tiktok"
   ],
   "placement": "overlay",
+  "captionLook": true,
   "duration": {
     "default": 7,
     "min": 1.5,

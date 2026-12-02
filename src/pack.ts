@@ -83,6 +83,11 @@ export interface ItemManifest {
   style?: string;
   /** The picture stops changing after this many seconds before the end (renders hold the last frame). */
   holdFromEnd?: number;
+  /**
+   * An editor can use it as the look of a caption track: it draws the words it is given one cue at a time (the
+   * `cues` build option), fits any cue, and draws a frame within the caption speed budget (CAPTION_FRAME_MS).
+   */
+  captionLook?: boolean;
   /** The parts a creator can animate on their own (name → what it is): the names motion overrides use. */
   parts?: Record<string, string>;
   /** Libraries the code uses besides the motion kit: "3d" (scene3d), "world" (country shapes). */
@@ -417,6 +422,12 @@ export interface BuildOptions {
   duration?: number;
   /** Words spoken over the graphic (clip seconds) — items land their text on them. */
   words?: GraphicWord[];
+  /**
+   * An editor's caption cues over those words (clip seconds, in order): a caption look shows one cue at a time,
+   * on screen exactly while the cue is, and never puts words of two cues together. Words said in no cue are not
+   * captioned. Items that are not caption looks ignore them.
+   */
+  cues?: CaptionCue[];
   /** Named moments, overriding the item's. */
   beats?: Record<string, number>;
   /** Image props as data: URLs, by prop name (the caller loads the files). */
@@ -429,6 +440,32 @@ export interface BuildOptions {
   seed?: number;
   /** Plays every move faster (2) or slower (0.5). */
   speed?: number;
+}
+
+/** One caption cue: when it comes on and goes, clip seconds. */
+export interface CaptionCue {
+  s: number;
+  e: number;
+}
+
+/**
+ * The caption speed budget: a caption look draws a 1080 × 1920 frame (its program and resvg) in at most this many
+ * ms on one core. An editor runs it on every frame of a caption track, so a slow look slows every export.
+ */
+export const CAPTION_FRAME_MS = 25;
+
+/** At most this many cues ride with a graphic (with the words, its data stays well inside the program's limit). */
+export const MAX_CUES = 400;
+
+/** Cues as the pack's helpers read them ($.data.__cues): [[start, end], …], valid, in order, at most MAX_CUES. */
+export function cueData(cues: readonly CaptionCue[] | undefined, warnings: string[] = []): Array<[number, number]> | undefined {
+  if (!cues?.length) return undefined;
+  const r3 = (n: number) => Math.round(n * 1000) / 1000;
+  const ok = cues.filter((c) => Number.isFinite(c?.s) && Number.isFinite(c?.e) && c.e > c.s).map((c) => [r3(Math.max(0, c.s)), r3(c.e)] as [number, number]);
+  ok.sort((a, b) => a[0] - b[0]);
+  if (ok.length < cues.length) warnings.push(`${cues.length - ok.length} cue${cues.length - ok.length === 1 ? "" : "s"} without a start before its end left out`);
+  if (ok.length > MAX_CUES) warnings.push(`only the first ${MAX_CUES} of ${ok.length} cues are used — split a long transcript over several graphics`);
+  return ok.length ? ok.slice(0, MAX_CUES) : undefined;
 }
 
 export interface BuiltProgram {
@@ -491,6 +528,7 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
   const mo = normalizeMotion({ parts: opts.motion, mood: opts.mood, seed: opts.seed, speed: opts.speed }, Object.keys(item.parts ?? {}));
   warnings.push(...mo.warnings);
   const style = resolveStyle(opts.style ?? item.style, opts.colors);
+  const cues = cueData(opts.cues, warnings);
   const beats: Record<string, number> = {};
   for (const [k, v] of Object.entries({ ...(item.beats ?? {}), ...(opts.beats ?? {}) })) if (Number.isFinite(v)) beats[k] = Math.max(0, Math.min(duration, v < 0 ? duration + v : v));
   const media: Record<string, string> = {};
@@ -508,7 +546,7 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
       fonts: item.fonts ?? [],
       style,
       palette: stylePalette(style),
-      data: Object.keys(mo.motion).length ? { ...props, __motion: mo.motion } : props,
+      data: { ...props, ...(Object.keys(mo.motion).length ? { __motion: mo.motion } : {}), ...(cues ? { __cues: cues } : {}) },
       ...(opts.words?.length ? { words: opts.words } : {}),
       ...(Object.keys(beats).length ? { beats } : {}),
       ...(Object.keys(media).length ? { media: Object.keys(media) } : {}),
@@ -586,5 +624,6 @@ export function describeItem(item: MotionItem): string {
     `duration ${d.default} s${d.min !== undefined || d.max !== undefined ? ` (${d.min ?? "…"}–${d.max ?? "…"} s)` : ""} · aspects ${(item.aspects ?? ASPECT_NAMES).join(", ")}`,
     props.length ? `props:\n${props.join("\n")}` : "props: none",
     parts.length ? `parts (animate each with motion — see moves):\n${parts.join("\n")}` : "",
+    item.captionLook ? "caption look: an editor can draw a caption track with it — build it with words and cues, and it shows one cue at a time" : "",
   ].filter(Boolean).join("\n");
 }

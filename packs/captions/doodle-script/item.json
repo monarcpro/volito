@@ -12,6 +12,7 @@
     "reels"
   ],
   "placement": "overlay",
+  "captionLook": true,
   "duration": {
     "default": 6,
     "min": 1,

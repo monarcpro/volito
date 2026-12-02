@@ -7,7 +7,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { type Aspect, ASPECT_NAMES, type BuildOptions, type MotionItem } from "../pack.js";
 import { fontFilesForDocument } from "./fonts.js";
-import { frameDocument, openSession } from "./render.js";
+import { frameDocument, openSession, resvgOptions } from "./render.js";
 
 export interface AspectReport {
   aspect: string;
@@ -77,4 +77,36 @@ export function describeReport(rep: CheckReport): string {
     for (const w of a.warnings) lines.push(`    warning: ${w}`);
   }
   return lines.join("\n");
+}
+
+export interface CaptionCost {
+  ref: string;
+  /** The middle of the sampled frames' times (program + resvg), ms. */
+  medianMs: number;
+  /** The slowest sampled frame, ms. */
+  slowestMs: number;
+  frames: number;
+}
+
+/**
+ * What a caption look costs per frame where an editor uses it: `frames` frames spread over the words, each run and
+ * drawn by resvg at 1080 × 1920 on this core. Compare `medianMs` with CAPTION_FRAME_MS.
+ */
+export async function captionFrameCost(item: MotionItem, opts: BuildOptions & { frames?: number } = {}): Promise<CaptionCost> {
+  const s = await openSession(item, { aspect: "9:16", ...opts, width: 1080 });
+  const n = Math.max(3, opts.frames ?? 12);
+  const words = s.built.program.words ?? [];
+  const from = words.length ? words[0]!.s : 0;
+  const to = words.length ? Math.min(s.built.duration, words[words.length - 1]!.e) : s.built.duration;
+  const times: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const t = from + ((to - from) * (i + 0.5)) / n;
+    const a = performance.now();
+    const f = s.runner.frame(t);
+    const doc = frameDocument(s.built.program, f, s.width, s.height, { background: null });
+    new Resvg(doc, resvgOptions(fontFilesForDocument(doc), s.width)).render();
+    times.push(performance.now() - a);
+  }
+  times.sort((a, b) => a - b);
+  return { ref: item.ref, medianMs: times[Math.floor(times.length / 2)]!, slowestMs: times[times.length - 1]!, frames: n };
 }

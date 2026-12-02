@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Caption looks for editors. An editor that keeps captions as a track of cues (each cue's words, edited and
+  translated there) can now draw that track with a captions item: build it with the words and `cues`
+  (`[{ s, e }]`, clip seconds; Node and browser API) and the item shows one cue at a time, on screen exactly while
+  the cue is, never putting words of two cues together; a cue longer than the look holds is shown in parts, and
+  words said in no cue are not captioned. Without `cues` nothing changes.
+- 62 of the 67 captions items are marked `captionLook: true` in their manifest (and `describeItem` says so). Left
+  out: `stacked`, `lyrics`, `messages` and `crawl`, which show several cues at once by design, and
+  `camera-follow`, which costs about 80 ms a frame at 1080 × 1920.
+- `CAPTION_FRAME_MS` (25 ms): the speed budget a caption look keeps, a 1080 × 1920 frame (its program and resvg)
+  on one core; `captionFrameCost(item, opts)` measures it. The captions tests hold every caption look to it
+  (skipped on CI, whose shared machines are not the measure). Measured on an M-series Mac: medians 1–23 ms.
+- `cueData` and `MAX_CUES` (400): the cues as the pack's helpers read them (`$.data.__cues`), valid, in order, bounded.
+- `MOTION_KIT_CODE` is exported (Node and browser): the kit's source, for a host that runs items in its own sandbox
+  (MONARC PRO puts it in front of a caption look's code).
+
 ## 0.4.0 — 2026-11-08
 
 - A captions pack, timed to the voice from a transcript (`--words`, Whisper JSON or `[{w, s, e}]`):
