@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-06
 
 - **Moments: a library of film passages.** A sixteenth pack, `moments`, with 24 composed full-frame scenes that
   each do one job in a launch film — 6 hooks (`question-typed`, `stat-punch`, `three-word-cut`, `headline-reveal`,
