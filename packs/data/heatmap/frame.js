@@ -55,12 +55,12 @@ function frame(t, $) {
   const df = Object.assign({}, $.font("mono"), { size: Math.min(20 * k, cell * 0.55), fill: c.mute });
   let side = "";
   if (turn) ["M", "T", "W", "T", "F", "S", "S"].forEach(function (dn, i) { side += $.text(dn, Object.assign({}, df, { x: ox + i * step + cell / 2, y: gy - dayH, anchor: "middle" })); });
-  else ["Mon", "Wed", "Fri"].forEach(function (dn, i) { side += $.text(dn, Object.assign({}, df, { x: A.x, y: gy + (1 + i * 2) * step + (cell - df.size) / 2 })); });
+  else ["Mon", "Wed", "Fri"].forEach(function (dn, i) { side += $.text(dn, Object.assign({}, df, { x: A.x, y: midY($, df, gy + (1 + i * 2) * step + cell / 2) })); });
   const ky = gy + (turn ? weeks : 7) * step + 24 * k, kc = Math.min(cell, 26 * k);
   const kx = ox + gridW - cell * 0.18 - 5 * kc * 1.25 - $.measure("More", df) - 12 * k;
-  side += $.text("Less", Object.assign({}, df, { x: kx - 12 * k, y: ky + (kc - df.size) / 2, anchor: "end" }));
+  side += $.text("Less", Object.assign({}, df, { x: kx - 12 * k, y: midY($, df, ky + kc / 2), anchor: "end" }));
   levels.forEach(function (col, i) { side += $.rect(kx + i * kc * 1.25, ky, kc, kc, { r: kc * 0.22, fill: col }); });
-  side += $.text("More", Object.assign({}, df, { x: kx + 5 * kc * 1.25 + 4 * k, y: ky + (kc - df.size) / 2 }));
+  side += $.text("More", Object.assign({}, df, { x: kx + 5 * kc * 1.25 + 4 * k, y: midY($, df, ky + kc / 2) }));
   s += M.part("key", { at: tin + 0.6, in: "fade", dur: 0.5, out: "fade" }, side);
   return s;
 }

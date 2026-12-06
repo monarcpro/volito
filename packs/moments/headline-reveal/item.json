@@ -1,0 +1,26 @@
+{
+  "id": "headline-reveal",
+  "name": "The headline, unmasked",
+  "description": "A big headline rises line by line from behind its own edge, a small label over it and a marker drawing under the accent words once it has landed.",
+  "category": "scene",
+  "tags": ["hook", "headline", "title", "reveal", "mask", "statement", "claim", "opener", "typography"],
+  "placement": "full",
+  "duration": { "default": 4.2, "min": 2.5, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "eyebrow": { "type": "text", "label": "Label above", "default": "New this week", "maxLength": 28, "description": "empty for none" },
+    "headline": { "type": "text", "label": "Headline", "default": "Your first cut, *before* your coffee.", "maxLength": 64, "description": "*stars* mark the accent words" },
+    "sub": { "type": "text", "label": "Line under", "default": "Drop the footage in. Get an edit back.", "maxLength": 64, "description": "empty for none" }
+  },
+  "parts": { "ground": "the lit stage", "eyebrow": "the label above", "headline": "the headline's lines", "sub": "the line under" },
+  "beats": { "in": 0.15, "out": 600 },
+  "moment": {
+    "role": "hook",
+    "position": "opener",
+    "mechanics": ["mask-reveal", "word-stagger", "line-draw"],
+    "slots": { "headline": "text", "sub": "text", "eyebrow": "text" },
+    "why": "A claim stated plainly, at a size nobody can miss, is the cheapest hook there is; the mask gives it one second of arrival so it reads as an event, not a slide.",
+    "labels": { "in": "the label fades in and the first line starts to rise" },
+    "notes": ["Seven words or fewer read in one look; past ten it becomes a paragraph", "Star the words that carry the promise, not the product's name"]
+  }
+}

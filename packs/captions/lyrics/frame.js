@@ -1,6 +1,6 @@
 // Lyrics: the line being sung sits big in the middle, the ones before and after small and dim around it, and the view scrolls as the song moves on.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -31,6 +31,6 @@ function frame(t, $) {
       s += $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: j === g.k && sung && u.accent ? c.accent : "#FFFFFF", op: op * wop }));
     });
   }
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.25, outDur: 0.22, vary: false }, s);
 }

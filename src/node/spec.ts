@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
-import { BUILTIN_STYLES } from "../engine.js";
+import { ALL_STYLES, BUILTIN_STYLES } from "../engine.js";
 import { normalizeMotion } from "../kit.js";
 import { type MotionItem, MotionError, customItem, parseAspect, resolveProps } from "../pack.js";
 import { type GraphicSpec, SPEC_VERSION, type SpecIssue, parseSpec } from "../spec.js";
@@ -60,7 +60,13 @@ export function itemOfSpec(loaded: LoadedSpec, lib: Library = library()): Motion
     if (statSync(p).isDirectory()) return findItem(p, lib);
     return customItem(readFileSync(p, "utf8"), { placement: spec.placement, duration: spec.duration, id: idFrom(basename(p).replace(/\.[^.]+$/, "")) });
   }
-  return findItem(spec.item!, lib);
+  // An item folder (or a program file) named by path sits beside the spec, not where the command runs.
+  const ref = spec.item!;
+  if (/[\\/]/.test(ref) && !lib.items.some((i) => i.ref === ref.trim())) {
+    const p = at(dir, ref.trim());
+    if (existsSync(p)) return findItem(p, lib);
+  }
+  return findItem(ref, lib);
 }
 
 const idFrom = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "graphic";
@@ -123,7 +129,7 @@ export function validateSpec(input: unknown, opts: { dir?: string; lib?: Library
 
   if (spec.style && /\.(md|markdown|txt)$/i.test(spec.style)) {
     if (!existsSync(at(dir, spec.style))) errs.push({ path: "style", message: `no DESIGN.md at ${spec.style} (relative to the spec)` });
-  } else if (spec.style && !BUILTIN_STYLES.some((s) => s.name === spec.style)) {
+  } else if (spec.style && !ALL_STYLES.some((s) => s.name === spec.style)) {
     errs.push({ path: "style", message: `no built-in style "${spec.style}" — use one of ${BUILTIN_STYLES.map((s) => s.name).join(", ")}, or a path to a DESIGN.md` });
   }
   if (typeof spec.words === "string" && !existsSync(at(dir, spec.words))) errs.push({ path: "words", message: `no transcript at ${spec.words} (relative to the spec)` });

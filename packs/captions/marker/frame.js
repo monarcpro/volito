@@ -1,6 +1,6 @@
 // A highlighter swipes under each word as it is said and stays lit, so the line fills with colour as it is spoken.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -21,7 +21,7 @@ function frame(t, $) {
     const on = since >= 0 && p.style !== "underline";
     words += $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: on ? $.on(ink) : "#FFFFFF", op: since >= 0 ? 1 : 0.55 }));
   });
-  const s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, marks + words));
+  const s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, marks + words));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

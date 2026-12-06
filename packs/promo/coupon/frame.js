@@ -23,7 +23,7 @@ function frame(t, $) {
   const lit = t >= copyAt;
   let cd = $.text("Use code", Object.assign({}, lf, { x: rx, y: by - lf.size * 1.6, anchor: "middle", fill: c.mute }));
   cd += $.rect(rx - bw / 2, by, bw, bh, { r: 12 * k, fill: lit ? $.rgba(c.accent, 0.14) : "none", stroke: c.accent, sw: 4 * k, dash: 14 * k + " " + 9 * k });
-  cd += $.text(code, Object.assign({}, cf, { x: rx, y: by + (bh - cf.size) / 2 - cf.size * 0.06, anchor: "middle", fill: c.fg }));
+  cd += $.text(code, Object.assign({}, cf, { x: rx, y: midY($, cf, by + bh / 2), anchor: "middle", fill: c.fg }));
   const glide = $.E.inOut3($.seg(t, copyAt - 0.7, copyAt - 0.05));
   cd += $.cursor($.lerp(x + tw + 60 * k, rx + bw * 0.2, glide), $.lerp(y + th + 80 * k, by + bh * 0.6, glide), { press: $.bump(t, copyAt, 0.05, 0.2), ripple: $.seg(t, copyAt, copyAt + 0.5) });
   s += M.part("code", { at: tin + 0.4, in: "fade" }, cd);

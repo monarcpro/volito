@@ -10,7 +10,9 @@ import {
   type GraphicWord,
   type ProgramStyle,
   type TitleProgram,
+  ALL_STYLES,
   BUILTIN_STYLES,
+  DEFAULT_STYLE,
   PROGRAM_LIMITS,
   findStyle,
   normalizeProgram,
@@ -102,6 +104,96 @@ export interface ItemManifest {
   states?: Record<string, StateDef>;
   /** The page events that switch states by default: "pointerenter(idle): hover; click: press". */
   on?: string;
+  /** Makes the item a Moment: a timed passage of a film with a job in it (see MomentInfo). */
+  moment?: MomentInfo;
+  /**
+   * What the layout audit should not report for this item, because it is the design: a ticker that runs text off
+   * the frame allows "text_off_frame", a stack of words that overlap allows "text_overlap" (codes in layout.ts).
+   */
+  audit?: { allow?: string[] };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moments: timed passages of a film — a hook, a turn, a proof, a call to action
+// ---------------------------------------------------------------------------------------------
+
+/** The job a passage does in a film: stop the scroll, bring the product in, show it is true, say what to do. */
+export const MOMENT_ROLES = ["hook", "turn", "proof", "cta"] as const;
+export type MomentRole = (typeof MOMENT_ROLES)[number];
+
+/** Where it can sit: only first, only last, or anywhere. */
+export const MOMENT_POSITIONS = ["opener", "floating", "closer"] as const;
+export type MomentPosition = (typeof MOMENT_POSITIONS)[number];
+
+/** What a proof shows. */
+export const MOMENT_PROOFS = ["demo", "feature-list", "output", "number", "social-proof"] as const;
+export type MomentProof = (typeof MOMENT_PROOFS)[number];
+
+/** How a passage moves: the words a search and a film plan use. */
+export const MOMENT_MECHANICS = [
+  // type
+  "kinetic-type", "typewriter", "word-stagger", "text-morph", "static-caption", "counter",
+  // reveals
+  "mask-reveal", "wipe-reveal", "logo-reveal", "light-sweep", "line-draw", "scale-pop", "stagger",
+  // camera
+  "camera-push", "camera-pull", "camera-pan", "whip-pan", "focus-pull", "parallax", "orbit",
+  // cuts
+  "hard-cut", "flash-cut", "montage", "split-screen", "color-flood",
+  // interface
+  "ui-transition", "cursor-click", "cursor-drag", "scroll", "layout-motion",
+  // weight
+  "squash-stretch", "shape-morph", "stepped-motion",
+] as const;
+export type MomentMechanic = (typeof MOMENT_MECHANICS)[number];
+
+/**
+ * What a slot stands for. Every slot is the creator's own subject: a film that leaves one on its example
+ * shows somebody else's name or number, so a film check reports it.
+ */
+export const SLOT_KINDS = ["text", "name", "tagline", "stat", "list", "logo", "screenshot", "quote", "person", "url"] as const;
+export type SlotKind = (typeof SLOT_KINDS)[number];
+
+export interface MomentInfo {
+  role: MomentRole;
+  /** Default "floating". */
+  position?: MomentPosition;
+  /** Proofs only: what the evidence is. */
+  proof?: MomentProof;
+  /** How it moves, the strongest first. */
+  mechanics: MomentMechanic[];
+  /** The props that carry the creator's subject: prop name → what it stands for. */
+  slots: Record<string, SlotKind>;
+  /** What the passage buys in a film, in a sentence or two. */
+  why: string;
+  /** What each of its beats is ("click": "the cursor presses the button"): the labels a creator moves with --beat. */
+  labels?: Record<string, string>;
+  /** Limits worth knowing before using it ("needs a real number: never invent one"). */
+  notes?: string[];
+}
+
+/** Problems with a moment block (empty when it is usable). */
+export function momentProblems(m: Partial<ItemManifest>): string[] {
+  const out: string[] = [];
+  const mo = m.moment as Partial<MomentInfo> | undefined;
+  if (mo === undefined) return out;
+  if (!mo || typeof mo !== "object" || Array.isArray(mo)) return ["moment must be an object: { role, mechanics, slots, why }"];
+  if (!mo.role || !(MOMENT_ROLES as readonly string[]).includes(mo.role)) out.push(`moment.role must be one of ${MOMENT_ROLES.join(", ")}`);
+  if (mo.position !== undefined && !(MOMENT_POSITIONS as readonly string[]).includes(mo.position)) out.push(`moment.position must be one of ${MOMENT_POSITIONS.join(", ")}`);
+  if (mo.proof !== undefined && !(MOMENT_PROOFS as readonly string[]).includes(mo.proof)) out.push(`moment.proof must be one of ${MOMENT_PROOFS.join(", ")}`);
+  if (mo.proof !== undefined && mo.role !== "proof") out.push("moment.proof is for a moment whose role is proof");
+  if (!Array.isArray(mo.mechanics) || !mo.mechanics.length) out.push("moment.mechanics needs at least one mechanic");
+  else for (const k of mo.mechanics) if (!(MOMENT_MECHANICS as readonly string[]).includes(k)) out.push(`moment mechanic "${k}" is not one of ${MOMENT_MECHANICS.join(", ")}`);
+  if (!mo.slots || typeof mo.slots !== "object" || Array.isArray(mo.slots)) out.push("moment.slots must map prop names to what they stand for (it may be empty)");
+  else
+    for (const [prop, kind] of Object.entries(mo.slots)) {
+      if (!(prop in (m.props ?? {}))) out.push(`moment slot "${prop}" is not one of the item's props`);
+      if (!(SLOT_KINDS as readonly string[]).includes(kind)) out.push(`moment slot "${prop}" must be one of ${SLOT_KINDS.join(", ")}`);
+    }
+  if (!mo.why?.trim()) out.push("moment.why is missing: say what the passage buys in a film");
+  else if (mo.why.length > 400) out.push("moment.why is over 400 characters");
+  for (const name of Object.keys(mo.labels ?? {})) if (!(name in (m.beats ?? {}))) out.push(`moment label "${name}" is not one of the item's beats`);
+  if (mo.notes !== undefined && (!Array.isArray(mo.notes) || mo.notes.some((n) => typeof n !== "string"))) out.push("moment.notes must be a list of sentences");
+  return out;
 }
 
 export interface PackManifest {
@@ -177,6 +269,7 @@ export function manifestProblems(m: Partial<ItemManifest>): string[] {
       out.push((e as Error).message);
     }
   }
+  out.push(...momentProblems(m));
   return out;
 }
 
@@ -382,11 +475,11 @@ export interface StyleOverrides {
 }
 
 /** The style tokens a program carries, from a name, DESIGN.md text or tokens, with overrides on top. */
-export function resolveStyle(input: StyleInput, overrides: StyleOverrides = {}, fallback = "ember"): ProgramStyle {
+export function resolveStyle(input: StyleInput, overrides: StyleOverrides = {}, fallback = DEFAULT_STYLE): ProgramStyle {
   let base: ProgramStyle | null = null;
   if (typeof input === "string" && input.trim()) {
     const s = input.trim();
-    const named = /^[a-z0-9-]{1,64}$/i.test(s) ? findStyle(s.toLowerCase(), BUILTIN_STYLES) : null;
+    const named = /^[a-z0-9-]{1,64}$/i.test(s) ? findStyle(s.toLowerCase(), ALL_STYLES) : null;
     if (named) base = programStyleOf(named);
     else if (/\n/.test(s) || /^---/.test(s) || /^#/.test(s)) base = programStyleOf(parseDesignMd(s, { fallbackName: "custom" }));
     else throw new MotionError(`unknown style "${s}" — built-in styles: ${BUILTIN_STYLES.map((b) => b.name).join(", ")}, or pass a DESIGN.md`);
@@ -394,7 +487,7 @@ export function resolveStyle(input: StyleInput, overrides: StyleOverrides = {}, 
     base = normalizeProgramStyle(input);
     if (!base) throw new MotionError("the style object needs colors.accent, colors.ink and colors.paper as hex colours");
   }
-  base ??= programStyleOf(findStyle(fallback, BUILTIN_STYLES) ?? BUILTIN_STYLES[0]!);
+  base ??= programStyleOf(findStyle(fallback, ALL_STYLES) ?? BUILTIN_STYLES[0]!);
   const o = overrides;
   const merged = {
     ...base,
@@ -579,7 +672,7 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
   for (const lib of item.libs) {
     if ((lib === "3d" || lib === "three") && !glyphsAdded) {
       glyphsAdded = true;
-      const chars = Object.keys(item.props).length ? charsOf(props) : GLYPH_CHARS;
+      const chars = Object.keys(item.props).length ? charsOf(props, item.code) : GLYPH_CHARS;
       const tables: GlyphTable[] = [];
       for (const face of glyphFaces(item, style)) {
         const t = glyphsFor(face);
@@ -599,10 +692,15 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
   return { program, codeOffset: head.split("\n").length - 1, duration, props, style, media, warnings };
 }
 
-/** The characters a program's props can put on screen, both cases, plus digits and common signs. */
-function charsOf(props: Record<string, unknown>): string {
+/**
+ * The characters a program can put on screen as 3D text: all of printable ASCII (words written in the code
+ * itself, not only in props, must keep every letter), the props in both cases, common signs, and any
+ * character beyond ASCII the code names.
+ */
+function charsOf(props: Record<string, unknown>, code = ""): string {
   const s = JSON.stringify(props) + GLYPH_EXTRAS;
-  return [...new Set(Array.from(s + s.toUpperCase() + s.toLowerCase()))].join("");
+  const beyond = Array.from(code).filter((ch) => (ch.codePointAt(0) ?? 0) > 126).join("");
+  return [...new Set(Array.from(GLYPH_CHARS.slice(0, 95) + s + s.toUpperCase() + s.toLowerCase() + beyond))].join("");
 }
 
 function subsetGlyphs(t: GlyphTable, chars: string): GlyphTable {

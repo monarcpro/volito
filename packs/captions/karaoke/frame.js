@@ -1,5 +1,5 @@
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const tin = $.beat("in", 0.05);
   const ws = captionWords($, p, tin);
@@ -19,7 +19,9 @@ function frame(t, $) {
   lay.words.forEach(function (u, j) { if (t >= u.s - 0.02) ci = j; });
   const ink = "#FFFFFF";
   const padX = font.size * 0.2, padY = font.size * 0.1;
-  const box = function (u) { return { x: u.x - padX, y: u.y - padY, w: u.ww + padX * 2, h: font.size + padY * 2 }; };
+  // The highlight is centred on the word's capitals, whatever the face.
+  const capMid = font.size * (0.8 - faceMetrics($, font.family).cap / 2);
+  const box = function (u) { return { x: u.x - padX, y: u.y + capMid - (font.size + padY * 2) / 2, w: u.ww + padX * 2, h: font.size + padY * 2 }; };
   let s = "";
   if (p.ground === "box") {
     lay.widths.forEach(function (w, li) {
@@ -54,7 +56,7 @@ function frame(t, $) {
   // Each group rises in as it starts; words over footage get a soft shadow to read on anything.
   const ein = $.E.out3($.clamp((t - g.start) / 0.16));
   s = $.g({ op: $.clamp((t - g.start) / 0.08), transform: $.tf({ y: (1 - ein) * 14 * k }) }, s);
-  if (p.ground !== "box") s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  if (p.ground !== "box") s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

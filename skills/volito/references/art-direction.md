@@ -27,10 +27,11 @@ Ask (or infer from the request) three things before `volito list`:
 
 | The video is… | Styles that fit | Mood | Avoid |
 |---|---|---|---|
-| Talking head, interview, podcast | ember, cream, studio, mono | elegant, minimal | slams, glitch, confetti |
+| Talking head, interview, podcast | premiere, cream, studio, mono | elegant, minimal | slams, glitch, confetti |
 | Tutorial, explainer, product demo | studio, swiss, blueprint, mint | minimal, kinetic | heavy textures behind text |
 | Creator, social, Reels/Shorts | cobalt, tomato, candy, pop, lime | energetic, playful | small type, long holds |
-| News, sport, live | sport, mono, ember | punchy defaults, kinetic | soft pastel styles |
+| News, sport, live | sport, mono, premiere | punchy defaults, kinetic | soft pastel styles |
+| Product launch, SaaS, a film of several scenes | premiere (dark), matinee (light) | cinematic, minimal | a different style per scene |
 | Luxury, fashion, film | luxe, editorial, forest | cinematic, elegant | bouncy springs |
 | Gaming, tech, retro | terminal, scifi, vapor, pixel, retro | glitchy, retro | serif editorial faces |
 
@@ -42,8 +43,8 @@ When the person has a brand, never pick a built-in style over it: write or reuse
 Show options before rendering video. Two or three takes are enough:
 
 ```bash
-volito sheet lower-third --prop name="Priya Sharma" --prop role="Product designer" --style ember --mood elegant --seed 3 --out a.png
-volito sheet lower-third --prop name="Priya Sharma" --prop role="Product designer" --style ember --mood elegant --seed 11 --out b.png
+volito sheet lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --mood elegant --seed 3 --out a.png
+volito sheet lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --mood elegant --seed 11 --out b.png
 volito sheet lower-third --prop name="Priya Sharma" --prop role="Product designer" --style cream --out c.png
 ```
 

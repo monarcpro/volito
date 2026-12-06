@@ -1,6 +1,6 @@
 // Words as stickers: bold letters in a thick white die-cut border, slapped on at a tilt as they are said.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -20,7 +20,7 @@ function frame(t, $) {
     s += $.g({ op: $.clamp(since / 0.04), transform: $.tf({ s: 1 + 0.55 * (1 - e), r: (1 - e) * (j % 2 ? 9 : -9), ox: cx, oy: cy }) }, word);
   });
   s = $.g({ transform: $.tf({ r: groupTilt, ox: $.W / 2, oy: captionY($, A, p.position) }) }, s);
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
 

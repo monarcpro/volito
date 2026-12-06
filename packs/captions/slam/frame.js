@@ -1,6 +1,6 @@
 // One word at a time, as big as the frame allows, slammed in from alternating sides with a smear of motion blur.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W, H = $.H;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W, H = $.H;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -27,7 +27,7 @@ function frame(t, $) {
   });
   s = $.g({ transform: $.tf({ x: dx, y: dy, s: punch, ox: W / 2, oy: cy }) }, s);
   if (blur) s = $.g({ extra: blur }, s);
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.18, outDur: 0.16, vary: false }, s);
 }
 

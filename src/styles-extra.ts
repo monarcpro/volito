@@ -319,6 +319,36 @@ const SOURCES: Source[] = [
     radius: 2,
     rules: ["Black on white; red once per frame", "Didone headlines, sentence case", "Rules and columns, not boxes"],
   },
+  // Film styles: clean grounds a scene lights itself (the Moments pack is shown in them), a heavy grotesk and one
+  // serif italic word for the accent.
+  {
+    name: "premiere",
+    title: "Premiere",
+    description: "Launch film, night: a near-black stage lit from one side, white type, electric blue for the one thing that matters, a lime marker, one serif italic word",
+    mode: "dark",
+    colors: { accent: "#4270FF", accent2: "#C9FF4D", ink: "#07080D", paper: "#F4F5F8", surface: "#141722", positive: "#3DDC97", negative: "#FF5C6C" },
+    fonts: { display: "Inter:800", text: "Inter:500", mono: "Space Mono:400", accent: "Instrument Serif:400i" },
+    case: "sentence",
+    motion: "smooth",
+    surface: "soft",
+    texture: "none",
+    radius: 26,
+    rules: ["The ground is lit, never flat: one soft light behind the subject", "One accent word per headline, in the serif italic", "Type and interface land and hold still; only what is live keeps moving", "Blue marks the one thing to look at; lime only as a marker"],
+  },
+  {
+    name: "matinee",
+    title: "Matinee",
+    description: "Launch film, day: a warm white stage, ink type, cobalt for the one thing that matters, an orange marker, one serif italic word",
+    mode: "light",
+    colors: { accent: "#2740F5", accent2: "#FF7A45", ink: "#13141A", paper: "#F7F5F0", surface: "#FFFFFF", positive: "#1F9D6B", negative: "#E5484D" },
+    fonts: { display: "Inter:800", text: "Inter:500", mono: "Space Mono:400", accent: "Instrument Serif:400i" },
+    case: "sentence",
+    motion: "smooth",
+    surface: "soft",
+    texture: "none",
+    radius: 26,
+    rules: ["White space is the ground: cards float on it with a soft shadow", "One accent word per headline, in the serif italic", "Type and interface land and hold still; only what is live keeps moving", "Cobalt marks the one thing to look at; orange only as a marker"],
+  },
 ];
 
 /** A style's prose, with words for the package's patterns (the engine only knows its own textures). */

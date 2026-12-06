@@ -1,0 +1,26 @@
+{
+  "id": "product-reveal",
+  "name": "The product arrives",
+  "description": "The stage's light comes up as the product's mark pops into it with a ring; its name rises letter by letter and the tagline follows with one accent word.",
+  "category": "scene",
+  "tags": ["turn", "reveal", "product", "logo", "name", "introducing", "meet", "launch", "brand"],
+  "placement": "full",
+  "duration": { "default": 4.5, "min": 2.5, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "kicker": { "type": "text", "label": "Label above", "default": "Introducing", "maxLength": 22, "description": "empty for none" },
+    "name": { "type": "text", "label": "Product name", "default": "Tempo", "maxLength": 18 },
+    "tagline": { "type": "text", "label": "Tagline", "default": "The edit that *finishes itself*.", "maxLength": 52, "description": "*stars* mark the accent words; empty for none" },
+    "logo": { "type": "image", "label": "Logo", "default": "", "description": "your mark (a PNG or SVG with a clear ground); a monogram of the name stands in without one" }
+  },
+  "parts": { "ground": "the lit stage", "kicker": "the label above", "mark": "the logo or monogram", "name": "the name", "tagline": "the tagline" },
+  "beats": { "in": 0.1, "pop": 0.65, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["logo-reveal", "scale-pop", "light-sweep", "word-stagger"],
+    "slots": { "name": "name", "tagline": "tagline", "logo": "logo" },
+    "why": "After the problem, the film needs one clean beat where the answer has a name and a face: the light coming up says something has changed before a word is read.",
+    "labels": { "in": "the label fades in", "pop": "the mark pops and the light comes up; the name follows 0.2 s later" },
+    "notes": ["Give it your own logo: the monogram is a stand-in, not a brand", "The tagline says what changes for the viewer, not what the product is"]
+  }
+}

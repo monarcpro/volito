@@ -25,7 +25,7 @@ function frame(t, $) {
   let s = M.part("bar", Object.assign({ at: tin + 0.18, in: "wipe", from: "left", dur: 0.45, box: { x: hx, y: yH, w: bw, h: bh + th } }, leave),
     $.rect(hx, yH, bw, bh, { fill: c.surface, shadow: "md" }),
     hasTicker ? $.rect(hx, yH + bh, bw, th, { fill: c.ink }) : "");
-  s += $.clip(hx, yH, bw, bh, 0, M.text("headline", Object.assign({ at: tin + 0.35, in: "rise", distance: 24 }, leave, hf, { x: hx + 30 * k, y: yH + (bh - hf.size) / 2 - hf.size * 0.04, within: { x: hx, y: yH, w: bw, h: bh } }), $.case(p.headline)));
+  s += $.clip(hx, yH, bw, bh, 0, M.text("headline", Object.assign({ at: tin + 0.35, in: "rise", distance: 24 }, leave, hf, { x: hx + 30 * k, y: midY($, hf, yH + bh / 2), within: { x: hx, y: yH, w: bw, h: bh } }), $.case(p.headline)));
   if (hasTicker) {
     const items = String(p.ticker).replace(/\s+/g, " ").trim();
     const loop = items + "   ·   ";
@@ -34,13 +34,13 @@ function frame(t, $) {
     let run = "";
     for (let i = 0; i < Math.ceil((w + lw2) / lw2) + 1; i++) run += loop;
     s += $.clip(hx, yH + bh, bw, th, 0, M.part("ticker", Object.assign({ at: tin + 0.55, in: "fade", dur: 0.3, box: { x: hx, y: yH + bh, w: bw, h: th } }, leave),
-      $.text(run, Object.assign({}, tf, { x: hx + 30 * k - off, y: yH + bh + (th - tf.size) / 2 - tf.size * 0.06, fill: "#FFFFFF", within: { x: -1e6, y: 0, w: 2e6, h: H } }))));
+      $.text(run, Object.assign({}, tf, { x: hx + 30 * k - off, y: midY($, tf, yH + bh + th / 2), fill: "#FFFFFF", within: { x: -1e6, y: 0, w: 2e6, h: H } }))));
   }
   // The label block slams in with a jolt.
   const lh = stack ? 70 * k : bh;
   let lb = $.rect(x, yL, lw, lh, { fill: c.accent, shadow: "md" });
   if (p.live) lb += $.circle(x + 30 * k, yL + lh / 2, 9 * k, { fill: $.on(c.accent), op: 0.55 + 0.45 * $.wave(t, 1.1) });
-  lb += $.text(label, Object.assign({}, lf, { x: x + (p.live ? 52 * k : 23 * k), y: yL + (lh - lf.size) / 2 - lf.size * 0.03, fill: $.on(c.accent) }));
+  lb += $.text(label, Object.assign({}, lf, { x: x + (p.live ? 52 * k : 23 * k), y: midY($, lf, yL + lh / 2), fill: $.on(c.accent) }));
   s += M.part("label", Object.assign({ at: tin, in: "slam", intensity: 0.12, emphasis: [{ fx: "shake", at: tin + 0.08 }], box: { x: x, y: yL, w: lw, h: lh }, origin: "left" }, leave), lb);
   return s;
 }

@@ -1,6 +1,6 @@
 // A chat thread: each phrase arrives as a message bubble at the bottom, taking turns left and right, and the thread slides up to make room.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W, H = $.H;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W, H = $.H;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -41,7 +41,7 @@ function frame(t, $) {
     const pop = a === 0 ? settle((t - g.start) / 0.26) : 1;
     s += $.g({ op: op, transform: $.tf({ s: Math.max(0.01, pop), ox: right ? bx + b.w : bx, oy: top + b.h }) }, m);
   });
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

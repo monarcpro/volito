@@ -21,8 +21,8 @@ function frame(t, $) {
   const off = run % loopW;
   let row = "";
   const x0 = lw + 30 * k - off;
-  for (let i = 0; x0 + i * loopW < W + loopW && i < 40; i++) row += $.text(loop, { ...tf, x: x0 + i * loopW, y: y + (bh - tf.size) / 2 - tf.size * 0.04, fill: "#FFFFFF", within: { x: -1e6, y: 0, w: 2e6, h: H } });
+  for (let i = 0; x0 + i * loopW < W + loopW && i < 40; i++) row += $.text(loop, { ...tf, x: x0 + i * loopW, y: midY($, tf, y + bh / 2), fill: "#FFFFFF", within: { x: -1e6, y: 0, w: 2e6, h: H } });
   s += $.clip(lw, y, W - lw, bh, 0, M.part("items", Object.assign({ at: tin + 0.3, in: "fade", dur: 0.4 }, leave), row));
-  if (label) s += M.part("label", Object.assign({ at: tin + 0.1, in: "wipe", from: "left", dur: 0.4, ease: "expo", box: { x: 0, y: y, w: lw, h: bh } }, leave), $.rect(0, y, lw, bh, { fill: c.accent }), $.text(label, { ...lf, x: lw / 2, y: y + (bh - lf.size) / 2 - lf.size * 0.03, anchor: "middle", fill: $.on(c.accent) }));
+  if (label) s += M.part("label", Object.assign({ at: tin + 0.1, in: "wipe", from: "left", dur: 0.4, ease: "expo", box: { x: 0, y: y, w: lw, h: bh } }, leave), $.rect(0, y, lw, bh, { fill: c.accent }), $.text(label, { ...lf, x: lw / 2, y: midY($, lf, y + bh / 2), anchor: "middle", fill: $.on(c.accent) }));
   return s;
 }

@@ -79,8 +79,8 @@ function frame(t, $) {
     if (a <= 0) return;
     const on = q.i === lit;
     lab += $.g({ op: a }, $.line(q.x + 10 * k, q.y, lx - 16 * k, q.y, { stroke: on ? c.accent : c.line, sw: 2 * k }) + $.circle(lx - 16 * k, q.y, 5 * k, { fill: on ? c.accent : c.mute }) +
-      $.text((q.i + 1 < 10 ? "0" : "") + (q.i + 1), Object.assign({}, nf, { x: lx, y: q.y - nf.size * 0.55, fill: on ? c.accent : c.mute })) +
-      $.text(layers[q.i], Object.assign({}, lf, { x: lx + nf.size * 2.2, y: q.y - lf.size * 0.56, fill: c.fg })));
+      $.text((q.i + 1 < 10 ? "0" : "") + (q.i + 1), Object.assign({}, nf, { x: lx, y: midY($, nf, q.y), fill: on ? c.accent : c.mute })) +
+      $.text(layers[q.i], Object.assign({}, lf, { x: lx + nf.size * 2.2, y: midY($, lf, q.y), fill: c.fg })));
   });
   s += M.part("labels", { at: tin + 0.9, in: "none", out: "fade" }, lab);
   return s;

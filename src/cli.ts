@@ -32,6 +32,12 @@ import { packageVersion, packsDir } from "./node/paths.js";
 import { type LoadedSpec, formatIssues, isSpecFile, itemOfSpec, loadSpecFile, specFrom, specToOptions, validateSpec } from "./node/spec.js";
 import { specJsonSchema } from "./spec.js";
 import { bundleSpec, isBundleFile, loadBundleFile } from "./node/bundle.js";
+import { MIX_KINDS, MIX_NOTES, filmJsonSchema, timelineText } from "./film.js";
+import { checkFilm, closeFilm, describeFilmCheck, filmFrom, isFilmFile, loadFilmFile, openFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm } from "./node/film.js";
+import { describeMoment, isMoment, momentLine, queryMoments } from "./moments.js";
+import { exportMoments, libraryManifest, momentSpec } from "./node/moments.js";
+import { MOMENT_MECHANICS, MOMENT_ROLES, SLOT_KINDS } from "./pack.js";
+import { rankItems } from "./search.js";
 import { FORMAT_NOTES, type RenderOptions, VIDEO_FORMATS, type VideoFormat, renderSheet, renderSoundFile, renderStill, renderVideo } from "./node/render.js";
 
 const HELP = `Volito ${packageVersion()} — brand-aware, voice-synced motion graphics as code
@@ -49,6 +55,14 @@ Commands
                                                   images) in one file any command takes
   validate <spec.json> [--strict] [--json]        check a spec against its item before rendering
   schema                                          the Graphic spec's JSON Schema
+  moments [words] [--role r] [--mechanic m]       the Moments library: timed passages of a film (hooks, turns, proofs,
+          [--slot s] [--json] [--export dir]      calls to action); --export writes a clip, a still and a sheet for each
+                                                  with manifest.json
+  moment <id> [--json] [--code]                   one moment's written spec: why it works, what is yours to fill, its
+                                                  timeline measured from its own frames
+  film <item> <item> … [--out film.json]          start a film from moments or items, in order (then edit the file)
+  timeline <film.json>                            a film's scenes as bars on a timeline
+  search <words> [--json]                         the closest graphics and moments to what you describe, best first
   list [--search words] [--category c] [--json]   the graphics in the packs
   info <item> [--json] [--code]                   what an item is and every prop it takes
   styles [--json]                                 the built-in brand styles
@@ -59,13 +73,17 @@ Commands
   sound <item> [--out track.wav]                  its sound alone, as a WAV, with the cue list
   check <item|file.js> [--aspect a]               run it at every aspect and report problems
   add <item> [--dir ./motion]                     copy an item's source into your project to edit
-  new <id> [--dir ./motion]                       start a new item from a template
+  new <id> [--moment] [--dir ./motion]            start a new item from a template (--moment: a film passage with
+                                                  its moment block, laid out by measurement)
   api                                             the program API (for writing your own graphics)
   guide                                           how items and packs are written
   mcp                                             run the MCP server on stdio
 
 An item is "pack/id" (essentials/lower-third), its id alone (lower-third), an item folder, a .js program, or a
 Graphic spec (.json with "volito": 1); options given on the command line win over the spec's.
+A film (.json with "volito": 1 and "scenes") goes where an item goes for render, still, sheet, check and
+validate: several graphics on one timeline with transitions (${MIX_KINDS.join(", ")}, or a transitions item)
+and one sound track. "volito schema film" prints its format.
 
 Options
   --prop name=value      set a prop (repeat it); lists take "a; b; c" or JSON
@@ -92,6 +110,10 @@ Options
   --bed <key>            a pad under it all, in a key: Dm, "F major", C#m
   --sound-level <x>      the track's level (1)
   --sound-out <file.wav> also write the track alone (for an editor's timeline, next to a ProRes overlay)
+  --motion-blur          a camera's shutter: fast movers streak along their path, what holds still stays sharp
+  --shutter <deg>        how long it stays open, in degrees of a frame (180) · --blur-samples <n> moments a frame (12)
+  --from <s> --to <s>    render only this stretch
+  --no-layout            check: skip the layout audit · --strict-layout: its warnings fail the check
   --three <how>          three.js scenes (renderThree): svg (default; in the sandbox, no GPU), webgl (three.js's
                          WebGLRenderer in headless Chrome, software — same pixels everywhere) or gpu (on the
                          graphics card); also VOLITO_THREE. "volito doctor" says whether a Chrome is found
@@ -135,6 +157,19 @@ const OPTIONS = {
   "sound-level": { type: "string" },
   "sound-out": { type: "string" },
   three: { type: "string" },
+  "motion-blur": { type: "boolean" },
+  shutter: { type: "string" },
+  "blur-samples": { type: "string" },
+  from: { type: "string" },
+  to: { type: "string" },
+  "no-layout": { type: "boolean" },
+  "strict-layout": { type: "boolean" },
+  role: { type: "string" },
+  mechanic: { type: "string" },
+  slot: { type: "string" },
+  export: { type: "string" },
+  transition: { type: "string" },
+  moment: { type: "boolean" },
   format: { type: "string" },
   out: { type: "string" },
   t: { type: "string" },
@@ -236,11 +271,20 @@ async function buildOptions(v: Values, item: MotionItem, base: RenderOptions = {
     ...(v.sound || v.bed || v["sound-level"] || v["sound-out"] ? { sound: v["sound-level"] ? { level: num(v["sound-level"], "sound-level") } : true } : {}),
     ...(v.bed ? { bed: v.bed } : {}),
     ...(v["sound-out"] ? { soundOut: v["sound-out"] } : {}),
+    ...blurOption(v),
+    ...(v.from ? { from: num(v.from, "from") } : {}),
+    ...(v.to ? { to: num(v.to, "to") } : {}),
     ...threeOption(v.three ?? process.env.VOLITO_THREE),
   };
   opts.media = await loadMedia(item, props);
   for (const [k, val] of loose) opts.media[k] = await loadImage(val);
   return opts;
+}
+
+/** --motion-blur [--shutter deg] [--blur-samples n]. */
+function blurOption(v: Values): { motionBlur?: RenderOptions["motionBlur"] } {
+  if (!v["motion-blur"] && !v.shutter && !v["blur-samples"]) return {};
+  return { motionBlur: { ...(v.shutter ? { shutter: num(v.shutter, "shutter") } : {}), ...(v["blur-samples"] ? { samples: num(v["blur-samples"], "blur-samples") } : {}) } };
 }
 
 /** --three svg | webgl | gpu (or VOLITO_THREE): how three.js scenes are drawn. */
@@ -271,6 +315,82 @@ function progress(quiet?: boolean): ((done: number, total: number) => void) | un
   };
 }
 
+/** render, still, sheet, check, validate and timeline for a film file. */
+/** A film with the command line's options over the file's: the frame, the look, the default transition, the bed. */
+function filmWith(loaded: ReturnType<typeof loadFilmFile>, v: Values): ReturnType<typeof loadFilmFile> {
+  const film = { ...loaded.film };
+  if (v.aspect) film.aspect = v.aspect;
+  // A DESIGN.md named on the command line is relative to where the command runs, not to the film's folder.
+  if (v.style) film.style = existsSync(v.style) ? resolve(v.style) : v.style;
+  const colors: Record<string, string> = {};
+  for (const k of ["accent", "accent2", "ink", "paper", "surface", "mode", "display", "text", "mono"] as const) if (v[k]) colors[k] = v[k]!;
+  if (Object.keys(colors).length) film.colors = { ...(film.colors ?? {}), ...colors } as typeof film.colors;
+  if (v.bg && v.bg !== "transparent") film.background = v.bg;
+  if (v.transition) film.transition = v.transition as typeof film.transition;
+  if (v.fps) film.fps = num(v.fps, "fps");
+  if (v.bed) film.sound = { ...(typeof film.sound === "object" && film.sound ? film.sound : {}), bed: v.bed } as typeof film.sound;
+  return { ...loaded, film };
+}
+
+async function filmCommand(cmd: string, file: string, v: Values, lib: ReturnType<typeof library>): Promise<number> {
+  const loaded = filmWith(loadFilmFile(file), v);
+  switch (cmd) {
+    case "validate":
+    case "timeline": {
+      const rep = validateFilm(loaded.film, { dir: loaded.dir, lib });
+      const ok = rep.ok && !(v.strict && rep.warnings.length);
+      process.stdout.write(v.json ? `${JSON.stringify({ ...rep, ok }, null, 2)}\n` : `${cmd === "timeline" && rep.timeline ? rep.timeline : `${ok ? "✓" : "✗"} ${file}\n${describeFilmCheck(rep)}`}\n`);
+      return ok ? 0 : 1;
+    }
+    case "check": {
+      const rep = await checkFilm(loaded, lib);
+      process.stdout.write(v.json ? `${JSON.stringify(rep, null, 2)}\n` : `${file}: ${describeFilmCheck(rep)}\n`);
+      return rep.ok && !(v["strict-layout"] && rep.scenes.some((s) => s.layout.some((f) => f.level === "warning"))) ? 0 : 1;
+    }
+    case "still": {
+      const fs = await openFilm(loaded, lib, { ...(v.width ? { width: num(v.width, "width") } : {}) });
+      try {
+        const t = v.t ? num(v.t, "t")! : fs.duration / 2;
+        const r = await renderFilmStill(fs, t, v.out ?? "film.png");
+        warn(fs.warnings, v.quiet);
+        process.stdout.write(v.json ? `${JSON.stringify({ file: r.file, width: r.width, height: r.height, t: r.t }, null, 2)}\n` : `${r.file}\n  ${r.width}×${r.height} at ${r.t.toFixed(2)} s of ${fs.duration.toFixed(2)} s\n`);
+      } finally {
+        await closeFilm(fs);
+      }
+      return 0;
+    }
+    case "sheet": {
+      const times = v.times ? v.times.split(",").map((s) => num(s.trim(), "times")!) : undefined;
+      const r = await renderFilmSheet(loaded, lib, { ...(times ? { times } : {}), ...(v.cols ? { cols: num(v.cols, "cols") } : {}) });
+      const out = resolve(v.out ?? "film-sheet.png");
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, r.png);
+      warn(r.warnings, v.quiet);
+      process.stdout.write(v.json ? `${JSON.stringify({ file: out, times: r.times }, null, 2)}\n` : `${out}\n  ${r.times.length} frames at ${r.times.map((t) => t.toFixed(2)).join(", ")} s\n`);
+      return 0;
+    }
+    default: {
+      if (v.format && !(VIDEO_FORMATS as readonly string[]).includes(v.format)) throw new MotionError(`--format is one of ${VIDEO_FORMATS.join(", ")}`);
+      const r = await renderFilm(loaded, lib, {
+        ...(v.format ? { format: v.format as VideoFormat } : {}),
+        ...(v.out ? { out: v.out } : {}),
+        ...(v.fps ? { fps: num(v.fps, "fps") } : {}),
+        ...(v.width ? { width: num(v.width, "width") } : {}),
+        ...(v.sound ? { sound: true } : {}),
+        ...(v["sound-out"] ? { soundOut: v["sound-out"] } : {}),
+        ...blurOption(v),
+        ...(v.from ? { from: num(v.from, "from") } : {}),
+        ...(v.to ? { to: num(v.to, "to") } : {}),
+        onProgress: progress(v.quiet),
+      });
+      warn(r.warnings, v.quiet);
+      if (v.json) process.stdout.write(`${JSON.stringify(r, null, 2)}\n`);
+      else process.stdout.write(`${r.file}\n  ${r.format} · ${r.scenes} scenes · ${r.width}×${r.height} · ${r.fps} fps · ${r.duration.toFixed(2)} s · ${r.frames} frames (${r.drawn} drawn)${r.bytes ? ` · ${bytes(r.bytes)}` : ""}${r.sound ? ` · sound: ${r.sound.cues.length} cues${r.sound.bed ? ` on a ${r.sound.bed.key} ${r.sound.bed.mode} bed` : ""}` : ""} · ${(r.ms / 1000).toFixed(1)} s\n`);
+      return 0;
+    }
+  }
+}
+
 async function main(argv: string[]): Promise<number> {
   const { values: v, positionals } = parseArgs({ args: argv, options: OPTIONS, allowPositionals: true, strict: true });
   const [cmd, target, ...rest] = positionals;
@@ -282,8 +402,11 @@ async function main(argv: string[]): Promise<number> {
     process.stdout.write(HELP);
     return 0;
   }
-  if (rest.length) throw new MotionError(`unexpected "${rest.join(" ")}" — options start with --`);
+  if (rest.length && cmd !== "film" && cmd !== "moments" && cmd !== "search") throw new MotionError(`unexpected "${rest.join(" ")}" — options start with --`);
   const lib = library(v.packs ?? []);
+  // A film file goes where an item goes: render, still, sheet, check, validate and timeline take it whole.
+  const film = target && ["render", "still", "sheet", "check", "validate", "timeline"].includes(cmd) && isFilmFile(target) ? target : null;
+  if (film) return filmCommand(cmd, film, v, lib);
   // A spec file stands in for an item: its options are the base the command line adds to.
   const loaded: LoadedSpec | null = target && cmd !== "validate" && cmd !== "bundle" ? (isBundleFile(target) ? loadBundleFile(target) : isSpecFile(target) ? loadSpecFile(target) : null) : null;
   const need = () => {
@@ -366,8 +489,73 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     case "schema":
-      process.stdout.write(`${JSON.stringify(specJsonSchema(), null, 2)}\n`);
+      process.stdout.write(`${JSON.stringify(target === "film" ? filmJsonSchema() : specJsonSchema(), null, 2)}\n`);
       return 0;
+    case "timeline":
+      throw new MotionError("timeline needs a film file (.json with \"volito\": 1 and \"scenes\") — start one with: volito film <item> <item> …");
+    case "moments": {
+      const words = [target, ...rest].filter(Boolean).join(" ") || v.search;
+      if (v.role && !(MOMENT_ROLES as readonly string[]).includes(v.role)) throw new MotionError(`--role is one of ${MOMENT_ROLES.join(", ")}`);
+      if (v.mechanic && !(MOMENT_MECHANICS as readonly string[]).includes(v.mechanic)) throw new MotionError(`--mechanic is one of ${MOMENT_MECHANICS.join(", ")}`);
+      if (v.slot && !(SLOT_KINDS as readonly string[]).includes(v.slot)) throw new MotionError(`--slot is one of ${SLOT_KINDS.join(", ")}`);
+      const hits = queryMoments(lib.items, { search: words, role: v.role as never, mechanic: v.mechanic as never, slot: v.slot as never });
+      if (v.export) {
+        const r = await exportMoments(lib, { outDir: v.export, only: words || v.role || v.mechanic || v.slot ? hits.map((h) => h.item.ref) : undefined, ...(v.aspect ? { aspect: parseAspect(v.aspect) } : {}), ...(v.style ? { style: readStyleArg(v.style) } : {}), ...(v.width ? { width: num(v.width, "width") } : {}), ...(v.format ? { format: v.format as VideoFormat } : {}), onMoment: v.quiet ? undefined : (ref, done, total) => process.stderr.write(`  ${done}/${total} ${ref}\n`) });
+        warn(r.warnings, v.quiet);
+        process.stdout.write(`${join(r.dir, "manifest.json")}\n  ${r.manifest.count} moments · ${Object.entries(r.manifest.roles).map(([k, n]) => `${n} ${k}`).join(" · ")}\n`);
+        return 0;
+      }
+      if (v.json) {
+        const all = libraryManifest(lib);
+        const keep = new Set(hits.map((h) => h.item.ref));
+        process.stdout.write(`${JSON.stringify(words || v.role || v.mechanic || v.slot ? { ...all, count: keep.size, moments: hits.map((h) => all.moments.find((m) => m.ref === h.item.ref)!) } : all, null, 2)}\n`);
+        return 0;
+      }
+      if (!hits.length) {
+        process.stdout.write("no moments match\n");
+        return 0;
+      }
+      if (words) for (const h of hits.slice(0, 12)) process.stdout.write(`${momentLine(h.item)}\n    ${h.item.moment.why}\n`);
+      else
+        for (const role of MOMENT_ROLES) {
+          const mine = hits.filter((h) => h.item.moment.role === role);
+          if (!mine.length) continue;
+          process.stdout.write(`\n${role.toUpperCase()} (${mine.length})\n`);
+          const w = Math.max(...mine.map((h) => h.item.id.length));
+          for (const h of mine) process.stdout.write(`  ${h.item.id.padEnd(w)}  ${String(h.item.duration.default).padStart(4)}s  ${h.item.name} — ${h.item.moment.mechanics.slice(0, 3).join(", ")}\n`);
+        }
+      process.stdout.write(words ? "" : `\n${hits.length} moments · volito moment <id> for one's spec · volito film <id> <id> … to start a film\n`);
+      return 0;
+    }
+    case "moment": {
+      const item = need();
+      if (!isMoment(item)) throw new MotionError(`${item.ref} is a graphic, not a moment (see: volito moments)`);
+      const spec = await momentSpec(item, { ...(v.aspect ? { aspect: parseAspect(v.aspect) } : {}), ...(v.style ? { style: readStyleArg(v.style) } : {}) });
+      process.stdout.write(v.json ? `${JSON.stringify(v.code ? { ...spec, code: item.code } : spec, null, 2)}\n` : `${describeMoment(spec)}${v.code ? `\n\ncode:\n${item.code}` : ""}\n`);
+      return 0;
+    }
+    case "search": {
+      const words = [target, ...rest].filter(Boolean).join(" ");
+      if (!words) throw new MotionError("search needs words: volito search a number that counts up");
+      const hits = rankItems(lib.items, words, { limit: 12 });
+      if (v.json) process.stdout.write(`${JSON.stringify(hits.map((h) => ({ ref: h.item.ref, name: h.item.name, description: h.item.description, moment: h.item.moment?.role ?? null, score: Math.round(h.score * 100) / 100, matched: h.matched })), null, 2)}\n`);
+      else if (!hits.length) process.stdout.write("nothing close — try other words, or volito list\n");
+      else for (const h of hits) process.stdout.write(`  ${h.item.ref.padEnd(30)} ${h.item.moment ? `${h.item.moment.role} moment` : h.item.placement === "overlay" ? "overlay" : "full"} · ${h.item.name} — ${h.item.description.slice(0, 90)}\n`);
+      return 0;
+    }
+    case "film": {
+      const refs = [target, ...rest].filter(Boolean) as string[];
+      if (!refs.length) throw new MotionError("film needs moments or items, in order: volito film question-typed product-reveal browser-demo cta-button");
+      if (v.transition && !(MIX_KINDS as readonly string[]).includes(v.transition)) throw new MotionError(`--transition is one of ${MIX_KINDS.map((k) => `${k} (${MIX_NOTES[k]})`).join("; ")}`);
+      const spec = filmFrom(refs, lib, { aspect: v.aspect, style: v.style, transition: v.transition });
+      const out = resolve(v.out ?? "film.json");
+      if (existsSync(out) && !v.force) throw new MotionError(`${out} already exists (--force writes over it)`);
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, `${JSON.stringify(spec, null, 2)}\n`);
+      const rep = validateFilm(spec, { dir: dirname(out), lib });
+      process.stdout.write(`${out}\n${rep.timeline ?? ""}\n  fill each scene's props with your own, then: volito check ${JSON.stringify(v.out ?? "film.json")} · volito sheet … · volito render …\n`);
+      return 0;
+    }
     case "init": {
       const { applyInit, describeInit, parseAgents, planInit } = await import("./node/init.js");
       let agents;
@@ -403,7 +591,11 @@ async function main(argv: string[]): Promise<number> {
         const w = Math.max(...mine.map((i) => i.id.length));
         for (const i of mine) process.stdout.write(`  ${i.id.padEnd(w)}  ${i.placement === "overlay" ? "overlay" : "full   "}  ${i.duration.default}s  ${i.name} — ${i.description}\n`);
       }
-      if (!items.length) process.stdout.write("no items match\n");
+      if (!items.length) {
+        // Nothing holds every word: the closest ones, ranked.
+        const near = v.search ?? target ? rankItems(lib.items, String(v.search ?? target), { limit: 8 }) : [];
+        process.stdout.write(near.length ? `no item has every word — the closest:\n${near.map((h) => `  ${h.item.ref.padEnd(30)} ${h.item.name} — ${h.item.description.slice(0, 80)}`).join("\n")}\n` : "no items match\n");
+      }
       process.stdout.write("\n");
       return 0;
     }
@@ -474,7 +666,7 @@ async function main(argv: string[]): Promise<number> {
     case "check": {
       const item = need();
       const opts = await optionsFor(item);
-      const rep = await checkItem(item, { ...opts, ...(v.aspect ? { aspects: [parseAspect(v.aspect)] } : {}) });
+      const rep = await checkItem(item, { ...opts, ...(v.aspect ? { aspects: [parseAspect(v.aspect)] } : {}), layout: !v["no-layout"], strictLayout: !!v["strict-layout"] });
       process.stdout.write(v.json ? `${JSON.stringify(rep, null, 2)}\n` : `${describeReport(rep)}\n`);
       return rep.ok ? 0 : 1;
     }
@@ -493,12 +685,12 @@ async function main(argv: string[]): Promise<number> {
       if (!target || !/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(target)) throw new MotionError("new needs an id: lowercase words joined by hyphens");
       const dir = resolve(v.dir ?? "motion", target);
       if (existsSync(dir)) throw new MotionError(`${dir} already exists`);
-      cpSync(join(packsDir(), "..", "templates", "item"), dir, { recursive: true });
+      cpSync(join(packsDir(), "..", "templates", v.moment ? "moment" : "item"), dir, { recursive: true });
       const manifest = JSON.parse(readFileSync(join(dir, "item.json"), "utf8")) as Record<string, unknown>;
       manifest.id = target;
       manifest.name = target.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
       writeFileSync(join(dir, "item.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-      process.stdout.write(`${dir}\n  edit item.json and frame.js, then: volito sheet ${JSON.stringify(dir)}\n`);
+      process.stdout.write(`${dir}\n  edit item.json and frame.js, then: volito check ${JSON.stringify(dir)} · volito sheet ${JSON.stringify(dir)}${v.moment ? ` · volito moment ${JSON.stringify(dir)}` : ""}\n`);
       return 0;
     }
     case "sound": {

@@ -22,10 +22,10 @@ function frame(t, $) {
   const leave = { out: "wipe", outFrom: side, outDur: 0.35 };
   let s = M.part("scrim", { at: tin - 0.1, in: "fade", dur: 0.4, out: "fade", vary: false }, $.scrim(0, y - 240 * k, W, H - y + 240 * k, { to: "bottom", a: 0.4 }));
   s += M.part("nameBar", Object.assign({ at: tin, in: "wipe", from: side, dur: 0.45, ease: "expo", box: { x: x, y: y, w: nw, h: nh } }, leave), $.rect(x, y, nw, nh, { fill: c.surface, shadow: "md" }));
-  s += $.clip(x, y, nw, nh, 0, M.text("name", Object.assign({ at: tName + 0.18, in: "rise", distance: 40 }, leave, nf, { x: right ? x + nw - pad : x + pad, y: y + (nh - nf.size) / 2 - nf.size * 0.02, anchor: right ? "end" : "start", fill: c.fg }), name));
+  s += $.clip(x, y, nw, nh, 0, M.text("name", Object.assign({ at: tName + 0.18, in: "rise", distance: 40 }, leave, nf, { x: right ? x + nw - pad : x + pad, y: midY($, nf, y + nh / 2), anchor: right ? "end" : "start", fill: c.fg }), name));
   if (role) {
     s += M.part("roleBar", Object.assign({ at: tRole, in: "wipe", from: other, dur: 0.4, ease: "expo", box: { x: rx, y: y + nh, w: rw, h: rh } }, leave), $.rect(rx, y + nh, rw, rh, { fill: c.accent }));
-    s += $.clip(rx, y + nh, rw, rh, 0, M.text("role", Object.assign({ at: tRole + 0.15, in: "rise", distance: 24 }, leave, rf, { x: rx + rw / 2, y: y + nh + (rh - rf.size) / 2 - rf.size * 0.05, anchor: "middle", fill: $.on(c.accent) }), role));
+    s += $.clip(rx, y + nh, rw, rh, 0, M.text("role", Object.assign({ at: tRole + 0.15, in: "rise", distance: 24 }, leave, rf, { x: rx + rw / 2, y: midY($, rf, y + nh + rh / 2), anchor: "middle", fill: $.on(c.accent) }), role));
   }
   return s;
 }

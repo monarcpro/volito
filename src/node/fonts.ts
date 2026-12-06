@@ -200,6 +200,54 @@ export function measureText(font: string, text: string): number {
   return width;
 }
 
+export interface InkExtent {
+  /** Advance width, px. */
+  width: number;
+  /** How far the ink rises above the baseline and falls below it, px (both positive). */
+  above: number;
+  below: number;
+  /** The face's capital height, px. */
+  cap: number;
+}
+
+/**
+ * Where the ink of `text` really is when set in a family at a weight and size: its advance width and how far its
+ * glyphs reach above and below the baseline. Each character is set in the face the renderer would use.
+ */
+export function inkExtent(family: string, weight: number, italic: boolean, size: number, text: string, letterSpacing = 0): InkExtent {
+  const fam = allFaces().some((f) => f.family === family) ? family : "Inter";
+  let width = 0, above = 0, below = 0, n = 0;
+  let run = "";
+  let runFont: fontkit.Font | null = null;
+  const flush = () => {
+    if (run && runFont) {
+      const lay = runFont.layout(run), k = size / runFont.unitsPerEm;
+      width += lay.advanceWidth * k;
+      for (const g of lay.glyphs) {
+        const b = g.bbox;
+        if (!b || !Number.isFinite(b.maxY) || b.maxY === b.minY) continue;
+        above = Math.max(above, b.maxY * k);
+        below = Math.max(below, -b.minY * k);
+      }
+    }
+    run = "";
+  };
+  for (const ch of text) {
+    n++;
+    const f: fontkit.Font | null = /\s/.test(ch) && runFont ? runFont : fontForChar(fam, weight, italic, ch.codePointAt(0)!);
+    if (f !== runFont) {
+      flush();
+      runFont = f;
+    }
+    run += ch;
+  }
+  flush();
+  const base = fontForChar(fam, weight, italic, 72);
+  const H = base?.glyphForCodePoint(72);
+  const cap = base && H?.bbox && Number.isFinite(H.bbox.maxY) ? (H.bbox.maxY * size) / base.unitsPerEm : size * 0.72;
+  return { width: width + letterSpacing * Math.max(0, n - 1), above, below, cap };
+}
+
 /** @font-face rules embedding the faces a document's text uses, for browsers (family + unicode-range). */
 export function fontFaceCss(doc: string): string {
   const fams = new Set(["Inter"]);

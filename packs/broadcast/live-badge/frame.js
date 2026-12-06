@@ -29,15 +29,15 @@ function frame(t, $) {
   let s = M.part("live", Object.assign({ at: tin, in: "pop", origin: right ? "right" : "left", box: { x: x, y: y, w: liveW, h: h } }, leave),
     $.rect(x, y, liveW, h, { r: 10 * k, fill: c.red, shadow: "md" }),
     $.circle(x + h * 0.42, y + h / 2, 9 * k, { fill: "#FFFFFF", op: 0.45 + 0.55 * $.wave(t, 1.1) }),
-    $.text(label, { ...lf, x: x + h * 0.66, y: y + (h - lf.size) / 2 - lf.size * 0.03, fill: "#FFFFFF" }));
+    $.text(label, { ...lf, x: x + h * 0.66, y: midY($, lf, y + h / 2), fill: "#FFFFFF" }));
   x += liveW + gap;
   s += M.part("viewers", Object.assign({ at: tin + 0.15, in: "slide", from: right ? "right" : "left", distance: 16, box: { x: x, y: y, w: vw, h: h } }, leave),
     $.rect(x, y, vw, h, { r: 10 * k, fill: "rgba(10,12,16,0.72)" }),
     $.icon("users", x + 18 * k, y + (h - 30 * k) / 2, 30 * k, { color: "#FFFFFF", sw: 2.2 }),
-    $.text(vText, { ...nf, x: x + h * 0.85, y: y + (h - nf.size) / 2 - nf.size * 0.05, fill: "#FFFFFF" }));
+    $.text(vText, { ...nf, x: x + h * 0.85, y: midY($, nf, y + h / 2), fill: "#FFFFFF" }));
   x += vw + gap;
   if (p.clock) s += M.part("clock", Object.assign({ at: tin + 0.3, in: "slide", from: right ? "right" : "left", distance: 16, box: { x: x, y: y, w: cw, h: h } }, leave),
     $.rect(x, y, cw, h, { r: 10 * k, fill: "rgba(10,12,16,0.72)" }),
-    $.text(cText, { ...nf, x: x + cw / 2, y: y + (h - nf.size) / 2 - nf.size * 0.05, anchor: "middle", fill: "#FFFFFF" }));
+    $.text(cText, { ...nf, x: x + cw / 2, y: midY($, nf, y + h / 2), anchor: "middle", fill: "#FFFFFF" }));
   return s;
 }

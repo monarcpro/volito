@@ -24,8 +24,8 @@ function frame(t, $) {
       const y = my + padY + i * rowH;
       const lit = hover && i === pick;
       if (lit) m += $.rect(mx + 8 * k, y + 4 * k, mw - 16 * k, rowH - 8 * k, { r: 10 * k, fill: t > choose ? c.accent : $.rgba(c.accent, 0.16) });
-      m += $.text(r.label, Object.assign({}, f, { x: mx + 28 * k, y: y + (rowH - f.size) / 2 - 1 * k, fill: lit && t > choose ? $.on(c.accent) : /delete|remove/i.test(r.label) ? c.red : c.fg }));
-      if (r.keys) m += $.text(r.keys, Object.assign({}, kf, { x: mx + mw - 28 * k, y: y + (rowH - kf.size) / 2, anchor: "end", fill: lit && t > choose ? $.on(c.accent) : c.mute }));
+      m += $.text(r.label, Object.assign({}, f, { x: mx + 28 * k, y: midY($, f, y + rowH / 2), fill: lit && t > choose ? $.on(c.accent) : /delete|remove/i.test(r.label) ? c.red : c.fg }));
+      if (r.keys) m += $.text(r.keys, Object.assign({}, kf, { x: mx + mw - 28 * k, y: midY($, kf, y + rowH / 2), anchor: "end", fill: lit && t > choose ? $.on(c.accent) : c.mute }));
       if (i < items.length - 1 && /copy|paste/i.test(r.label) && !/copy|paste/i.test(items[i + 1].label)) m += $.line(mx + 16 * k, y + rowH, mx + mw - 16 * k, y + rowH, { stroke: c.line, sw: 1.5 * k });
     });
     s += $.g({ op: Math.max(0, fade), transform: $.tf({ s: 0.85 + 0.15 * pop, ox: pt[0], oy: pt[1] }) }, m);

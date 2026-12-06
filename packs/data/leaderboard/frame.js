@@ -23,13 +23,13 @@ function frame(t, $) {
     const at = tin + 0.3 + i * 0.12, y = top + i * rh, mid = y + rh / 2;
     const lead = i === 0;
     let m = $.rect(A.x, y + rh * 0.08, A.w, rh * 0.84, { r: rh * 0.2, fill: lead ? $.rgba(c.accent, 0.12) : $.rgba(c.fg, 0.04) });
-    m += $.text(String(i + 1), Object.assign({}, rf, { x: A.x + rh * 0.42, y: mid - rf.size * 0.55, anchor: "middle", fill: lead ? c.accent : c.mute }));
+    m += $.text(String(i + 1), Object.assign({}, rf, { x: A.x + rh * 0.42, y: midY($, rf, mid), anchor: "middle", fill: lead ? readable($, c.accent, c.bg) : c.mute }));
     const ar = rh * 0.28, ax = A.x + rh * 0.95;
     m += $.circle(ax, mid, ar, { fill: seriesColor($, i) });
-    m += $.text(initials(String(r.name)), Object.assign({}, $.font("text"), { size: ar * 0.8, weight: 700, x: ax, y: mid - ar * 0.45, anchor: "middle", fill: $.on(seriesColor($, i)) }));
+    m += $.text(initials(String(r.name)), Object.assign({}, $.font("text"), { size: ar * 0.8, weight: 700, x: ax, y: midY($, { family: $.font("text").family, size: ar * 0.8 }, mid), anchor: "middle", fill: $.on(seriesColor($, i)) }));
     if (lead) m += $.icon("crown", ax - ar * 0.6, mid - ar * 2.05, ar * 1.2, { color: c.accent, fill: true });
     const nx = ax + ar + 22 * k;
-    m += $.text(String(r.name), Object.assign({}, nf, { x: nx, y: mid - nf.size * 0.55, fill: c.fg, maxW: nameW }));
+    m += $.text(String(r.name), Object.assign({}, nf, { x: nx, y: midY($, nf, mid), fill: c.fg, maxW: nameW }));
     // The score bar and number, counting up together.
     const sc = Number(r.score) || 0, f = $.E.out3($.seg(t, at + 0.15, at + 1.1));
     const valW = $.measure(fmtNum(maxS, 0, "", p.suffix ? " " + p.suffix : ""), rf) + 24 * k;
@@ -37,7 +37,7 @@ function frame(t, $) {
     const bx = nx + nameW + 20 * k, bw = Math.max(0, A.x + A.w - valW - chW - 30 * k - bx);
     m += $.rect(bx, mid - rh * 0.07, bw, rh * 0.14, { r: rh * 0.07, fill: $.rgba(c.fg, 0.08) });
     m += $.rect(bx, mid - rh * 0.07, bw * (sc / maxS) * f, rh * 0.14, { r: rh * 0.07, fill: lead ? c.accent : $.mix(c.bg, c.accent, 0.55) });
-    m += $.text(fmtNum(Math.round(sc * f), 0, "", p.suffix ? " " + p.suffix : ""), Object.assign({}, rf, { x: bx + bw + valW, y: mid - rf.size * 0.55, anchor: "end", fill: c.fg }));
+    m += $.text(fmtNum(Math.round(sc * f), 0, "", p.suffix ? " " + p.suffix : ""), Object.assign({}, rf, { x: bx + bw + valW, y: midY($, rf, mid), anchor: "end", fill: c.fg }));
     // Places moved since last time.
     const mv = Number(r.change) || 0;
     if (mv) {

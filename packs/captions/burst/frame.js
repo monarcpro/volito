@@ -1,6 +1,6 @@
 // Words pop in on their time; the key words go off with a burst of particles in the brand's colours.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -19,7 +19,7 @@ function frame(t, $) {
     const sc = 1 + (key ? 0.5 : 0.3) * (1 - settle(since / 0.22));
     front += $.g({ transform: $.tf({ s: sc, ox: cx, oy: cy }) }, $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: key ? c.accent : "#FFFFFF", op: $.clamp(since / 0.05) })));
   });
-  const s = back + $.g({ extra: 'filter="url(#mg-sm)"' }, front);
+  const s = back + $.g({ extra: capShadow($) }, front);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
 

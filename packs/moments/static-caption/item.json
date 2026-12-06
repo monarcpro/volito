@@ -1,0 +1,25 @@
+{
+  "id": "static-caption",
+  "name": "The caption that stops the scroll",
+  "description": "Two or three short lines in solid boxes, set like a caption pinned to a post: they land together and hold still while the camera drifts in.",
+  "category": "scene",
+  "tags": ["hook", "caption", "static", "text", "boxes", "social", "pov", "statement", "opener"],
+  "placement": "full",
+  "duration": { "default": 3.5, "min": 2, "max": 10 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "lines": { "type": "list", "label": "Lines", "default": ["POV: the edit is done", "before the client", "asks for it"], "minItems": 1, "maxItems": 4, "description": "one box each; keep them short" },
+    "accentLine": { "type": "number", "label": "Line in the accent", "default": 1, "min": 0, "max": 4, "step": 1, "description": "which line takes the accent colour (0 for none)" }
+  },
+  "parts": { "ground": "the lit stage", "caption": "the boxed lines" },
+  "beats": { "in": 0.12, "out": 600 },
+  "moment": {
+    "role": "hook",
+    "position": "opener",
+    "mechanics": ["static-caption", "camera-push", "scale-pop"],
+    "slots": { "lines": "list" },
+    "why": "It looks like something a person posted, not something a brand produced, and nothing moves to distract from reading it — the plainest openers hold viewers longest.",
+    "labels": { "in": "the boxes land together" },
+    "notes": ["Write it as a sentence someone would say out loud; it is not a headline", "Three lines at most on 16:9; four only on 9:16"]
+  }
+}

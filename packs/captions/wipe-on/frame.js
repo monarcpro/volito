@@ -1,6 +1,6 @@
 // Each word is wiped on from the left as it is said, an accent edge leading the reveal.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -20,6 +20,6 @@ function frame(t, $) {
     s += $.clip(u.x - pad, u.y - f.size * 0.25, w, f.size * 1.5, 0, $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: fill })));
     if (e < 1) s += $.rect(u.x - pad + w - f.size * 0.03, u.y - f.size * 0.06, f.size * 0.07, f.size * 1.12, { r: f.size * 0.03, fill: c.accent });
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }

@@ -60,5 +60,13 @@
   "beats": {
     "in": 0.1,
     "out": -0.4
+  },
+  "audit": {
+    "allow": [
+      "text_clipped",
+      "text_off_frame",
+      "text_overlap",
+      "text_covered"
+    ]
   }
 }

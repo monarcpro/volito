@@ -33,7 +33,7 @@ function frame(t, $) {
   let s = M.part("header", { at: tin, in: "drop", distance: 30, out: "fade", vary: false, box: { x: x, y: A.y, w: w, h: hh } },
     $.rect(x, A.y, w, hh, { r: 24 * k, fill: c.surface, stroke: c.line, sw: 1.5 * k, shadow: "md" }),
     avatar($, null, x + 30 * k + 28 * k, A.y + hh / 2, 28 * k, { name: p.contact, fill: c.accent }),
-    $.text(String(p.contact), { ...$.font("display"), size: 30 * k, x: x + 30 * k + 72 * k, y: A.y + hh / 2 - 17 * k, fill: c.fg }));
+    $.text(String(p.contact), { ...$.font("display"), size: 30 * k, x: x + 30 * k + 72 * k, y: midY($, { family: $.font("display").family, size: 30 * k }, A.y + hh / 2), fill: c.fg }));
   let y = top - scroll;
   let body = "";
   bubbles.forEach(function (b, i) {
@@ -46,7 +46,9 @@ function frame(t, $) {
     if (t < b.at) return;
     const bx = b.mine ? x + w - b.w : x;
     let bub = $.rect(bx, y, b.w, b.h, { r: 28 * k, fill: b.mine ? c.accent : c.surface, stroke: b.mine ? "none" : c.line, sw: 1.5 * k });
-    b.lines.forEach(function (l, j) { bub += $.text(l, { ...tf, x: bx + bp, y: y + bp * 0.7 + j * tf.size * 1.28, fill: b.mine ? $.on(c.accent) : c.fg }); });
+    // The lines as one block, its capitals centred in the bubble.
+    const ty0 = capTopY($, tf, y + (b.h - ((b.lines.length - 1) * tf.size * 1.28 + capSize($, tf))) / 2);
+    b.lines.forEach(function (l, j) { bub += $.text(l, { ...tf, x: bx + bp, y: ty0 + j * tf.size * 1.28, fill: b.mine ? $.on(c.accent) : c.fg }); });
     body += M.part("messages", { at: b.at, in: "pop", origin: b.mine ? "bottom-right" : "bottom-left", ease: "bouncy", out: "fade", box: { x: bx, y: y, w: b.w, h: b.h } }, bub);
     y += b.h + gap;
   });

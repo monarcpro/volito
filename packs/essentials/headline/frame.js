@@ -34,7 +34,7 @@ function frame(t, $) {
     s += M.part("marker", { at: (at[j] || tin) + 0.08, in: "grow-x", origin: "left", ease: "out", dur: 0.32, box: box }, $.rect(box.x, box.y, box.w, box.h, { r: fit.size * 0.14, fill: c.accent, transform: $.tf({ r: -1.2, ox: box.x, oy: box.y + box.h / 2 }) }));
     i = j + 1;
   }
-  s += M.text("words", Object.assign({ split: "words", in: "rise", distance: fit.size * 0.4 / k, ease: "spring(2.4, 7.5)", unitAt: function (u) { return at[u.index] != null ? at[u.index] : tin; }, fillFor: function () { return onFootage ? "#FFFFFF" : c.fg; } }, font), plain);
+  s += M.text("words", Object.assign({ split: "words", in: "rise", distance: fit.size * 0.4 / k, ease: "spring(2.4, 7.5)", unitAt: function (u) { return at[u.index] != null ? at[u.index] : tin; }, fillFor: function (u) { return hl[u.index] ? $.on(c.accent) : onFootage ? "#FFFFFF" : c.fg; } }, font), plain);
   if (p.ground === "none") s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
   return s;
 }

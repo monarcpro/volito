@@ -1,0 +1,29 @@
+{
+  "id": "window-pullback",
+  "name": "Pull back to the product",
+  "description": "The film opens close on one figure of the product's screen, then the camera pulls back until the whole window is in frame and a line names what the viewer is looking at.",
+  "category": "scene",
+  "tags": ["turn", "reveal", "product", "window", "dashboard", "screen", "camera", "pull back", "app", "ui"],
+  "placement": "full",
+  "duration": { "default": 5, "min": 3, "max": 14 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "line": { "type": "text", "label": "Line", "default": "Meet your new *editing room*.", "maxLength": 44, "description": "*stars* mark the accent words; empty for none" },
+    "url": { "type": "text", "label": "Address", "default": "app.tempo.video", "maxLength": 32, "description": "shown in the window's bar" },
+    "title": { "type": "text", "label": "Screen title", "default": "This week", "maxLength": 24 },
+    "metrics": { "type": "list", "label": "Figures", "of": { "label": "text", "value": "number" }, "default": [{ "label": "Hours saved", "value": 128 }, { "label": "Videos shipped", "value": 46 }, { "label": "On time, %", "value": 98 }], "maxItems": 3 },
+    "screenshot": { "type": "image", "label": "Screenshot", "default": "", "description": "your real screen, drawn in the window in place of the built-in one" },
+    "focusX": { "type": "number", "label": "Start on (x %)", "default": 34, "min": 0, "max": 100, "description": "where on the screen the camera starts" },
+    "focusY": { "type": "number", "label": "Start on (y %)", "default": 36, "min": 0, "max": 100 }
+  },
+  "parts": { "ground": "the lit stage", "window": "the product's window", "line": "the line" },
+  "beats": { "in": 0, "pull": 0.9, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["camera-pull", "ui-transition", "counter"],
+    "slots": { "line": "text", "url": "url", "title": "text", "metrics": "list", "screenshot": "screenshot" },
+    "why": "Starting on a detail and pulling back turns 'here is our product' into a discovery: the viewer first reads one true number, then finds the whole tool around it.",
+    "labels": { "in": "close on the first figure as it counts", "pull": "the camera starts back; the line lands as it settles" },
+    "notes": ["Give it a screenshot of your real product when you have one", "The figures are your own: leave the built-in ones and the film claims someone else's numbers"]
+  }
+}

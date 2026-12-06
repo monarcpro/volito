@@ -56,6 +56,7 @@
     }
   },
   "parts": {
+    "scrim": "the dark fall at the top and bottom",
     "segments": "the progress segments",
     "poster": "the badge, name and time",
     "sticker": "the caption sticker",

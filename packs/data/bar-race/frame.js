@@ -34,9 +34,9 @@ function frame(t, $) {
     const v = valAt(r), w = Math.max(bh * 0.3, (v / maxNow) * bw);
     const col = seriesColor($, r.i);
     bars += $.rect(bx, y, w, bh, { r: bh * 0.18, fill: col });
-    if (A.wide) bars += $.text(r.label, { ...lf, x: bx - 18 * k, y: y + (bh - lf.size) / 2 - lf.size * 0.04, anchor: "end", fill: c.fg });
+    if (A.wide) bars += $.text(r.label, { ...lf, x: bx - 18 * k, y: midY($, lf, y + bh / 2), anchor: "end", fill: c.fg });
     else bars += $.text(r.label, { ...lf, x: bx, y: y - lf.size * 1.25, fill: c.fg });
-    bars += $.text(fmtNum(v, p.decimals, p.prefix, p.suffix), { ...vf, x: bx + w + 14 * k, y: y + (bh - vf.size) / 2 - vf.size * 0.05, fill: c.fg });
+    bars += $.text(fmtNum(v, p.decimals, p.prefix, p.suffix), { ...vf, x: bx + w + 14 * k, y: midY($, vf, y + bh / 2), fill: c.fg });
   });
   s += M.part("bars", { at: tin + 0.3, in: "fade", dur: 0.4, out: "fade" }, bars);
   const pf = { ...$.font("display"), size: Math.min(A.h * 0.18, 200 * k) };

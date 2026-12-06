@@ -23,8 +23,8 @@ function frame(t, $) {
   else m += $.icon(p.icon || "download", icx + ic * 0.22, icy + ic * 0.22, ic * 0.56, { color: $.on(c.accent), sw: 2.6 });
   const tx = icx + ic + 24 * k;
   const label = done && p.done ? String(p.done) : String(p.label || "");
-  m += $.text(label, Object.assign({}, lf, { x: tx, y: icy + (ic - lf.size) / 2 - 2 * k, fill: c.fg, maxW: w - (tx - x) - pad - 120 * k }));
-  m += $.text(Math.round(f * 100) + "%", Object.assign({}, mf, { x: x + w - pad, y: icy + (ic - mf.size) / 2, anchor: "end", fill: done ? c.green : c.accent }));
+  m += $.text(label, Object.assign({}, lf, { x: tx, y: midY($, lf, icy + ic / 2), fill: c.fg, maxW: w - (tx - x) - pad - 120 * k }));
+  m += $.text(Math.round(f * 100) + "%", Object.assign({}, mf, { x: x + w - pad, y: midY($, mf, icy + ic / 2), anchor: "end", fill: done ? c.green : c.accent }));
   const bx = x + pad, by = y + h - pad - barH, bw = w - pad * 2;
   m += $.rect(bx, by, bw, barH, { r: barH / 2, fill: $.rgba(c.fg, 0.1) });
   if (f > 0) {

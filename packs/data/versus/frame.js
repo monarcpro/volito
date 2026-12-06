@@ -20,7 +20,7 @@ function frame(t, $) {
     const num = vfmt(value * $.E.out3($.seg(t, tin + 0.5, tin + 1.6)));
     return M.part(name, { at: tin + 0.25 + i * 0.15, in: "rise", distance: 30, out: "fade", box: { x: bx, y: by, w: half.w, h: half.h } },
       $.text($.case(label), { ...lf, x: cx, y: cy - nf.size * 0.62 - lf.size * 1.4, anchor: "middle", fill: c.mute }),
-      $.text(num, { ...nf, x: cx, y: cy - nf.size * 0.55, anchor: "middle", fill: col }));
+      $.text(num, { ...nf, x: cx, y: midY($, nf, cy), anchor: "middle", fill: col }));
   };
   s += side("left", p.left, p.leftValue, c.fg, 0);
   s += side("right", p.right, p.rightValue, c.accent, 1);
@@ -28,7 +28,7 @@ function frame(t, $) {
   const br = 54 * k;
   s += M.part("badge", { at: tin + 0.7, in: "slam", intensity: 0.5, out: "fade", box: { x: bcx - br, y: bcy - br, w: 2 * br, h: 2 * br } },
     stack ? "" : $.line(bcx, room.y + 40 * k, bcx, room.y + room.h - 40 * k, { stroke: $.rgba(c.fg, 0.14), sw: 3 * k }),
-    $.circle(bcx, bcy, br, { fill: c.accent2 }), $.text("VS", { ...$.font("display"), size: br * 0.78, x: bcx, y: bcy - br * 0.45, anchor: "middle", fill: $.on(c.accent2) }));
+    $.circle(bcx, bcy, br, { fill: c.accent2 }), $.text("VS", { ...$.font("display"), size: br * 0.78, x: bcx, y: midY($, { family: $.font("display").family, size: br * 0.78 }, bcy), anchor: "middle", fill: $.on(c.accent2) }));
   // The split bar: 50/50, then the true ratio.
   const tot = (p.leftValue + p.rightValue) || 1;
   const f = 0.5 + (p.leftValue / tot - 0.5) * $.E.inOut3($.seg(t, tin + 1.1, tin + 2.1));

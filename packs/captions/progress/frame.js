@@ -1,6 +1,6 @@
 // The phrase on screen with a thin bar under it that fills with the voice; the words light up as they are said.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -18,6 +18,6 @@ function frame(t, $) {
     const said = t >= u.s - 0.03;
     s += $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: said && u.accent ? c.accent : "#FFFFFF", op: said ? 1 : 0.4 }));
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }

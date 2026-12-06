@@ -45,7 +45,10 @@ describe("new items", () => {
   });
 
   it("numbers land where they should", async () => {
-    expect(await svgAt("data/kpi-grid", 5.5)).toContain("1,240,000");
+    // A tile's figure is short enough to read at a glance: millions abbreviated, smaller numbers in full.
+    const tiles = await svgAt("data/kpi-grid", 5.5);
+    expect(tiles).toContain("1.24M");
+    expect(tiles).toContain("48,200");
     expect(await svgAt("type/slot", 2.8)).toMatch(/>stories</i);
     const board = await svgAt("data/leaderboard", 5.5);
     expect(board.indexOf("Ana Ruiz")).toBeLessThan(board.indexOf("Kenji Mori"));

@@ -1,0 +1,26 @@
+{
+  "id": "word-swap",
+  "name": "One word changes",
+  "description": "A sentence holds still while the word that matters is struck out and rolls away; the new word rolls into its place and the pill round it takes the accent.",
+  "category": "scene",
+  "tags": ["turn", "swap", "word", "replace", "morph", "hours", "minutes", "change", "sentence", "typography"],
+  "placement": "full",
+  "duration": { "default": 4.2, "min": 2.5, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "lead": { "type": "text", "label": "Sentence start", "default": "Edits that take", "maxLength": 28 },
+    "from": { "type": "text", "label": "The old word", "default": "all week", "maxLength": 16 },
+    "to": { "type": "text", "label": "The new word", "default": "four minutes", "maxLength": 16 },
+    "sub": { "type": "text", "label": "Line under", "default": "Same footage. Same you.", "maxLength": 48, "description": "empty for none" }
+  },
+  "parts": { "ground": "the lit stage", "lead": "the sentence start", "word": "the word that changes", "sub": "the line under" },
+  "beats": { "in": 0.1, "swap": 1.7, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["text-morph", "mask-reveal", "kinetic-type", "line-draw"],
+    "slots": { "lead": "text", "from": "text", "to": "text" },
+    "why": "Holding the sentence still and changing one word puts the whole difference in the place the eye already is: the viewer reads the improvement, not a new slide.",
+    "labels": { "in": "the sentence arrives with the old word", "swap": "the old word is struck out and the new one rolls in" },
+    "notes": ["The two words must be the same kind of thing: a time for a time, a price for a price", "Use true figures: this moment is a claim"]
+  }
+}

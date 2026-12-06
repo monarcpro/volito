@@ -1,6 +1,6 @@
 // Two-tone: each word cut through the middle, its top half in white and its bottom half in the accent, the halves sliding together as it is said.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -19,6 +19,6 @@ function frame(t, $) {
     s += $.clip(u.x - pad - f.size, top, u.ww + pad * 2 + f.size * 2, mid - top, 0, word(u.accent ? lower : upper, slide));
     s += $.clip(u.x - pad - f.size, mid, u.ww + pad * 2 + f.size * 2, bottom - mid, 0, word(u.accent ? upper : lower, -slide));
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }

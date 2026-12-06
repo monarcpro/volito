@@ -72,7 +72,7 @@ function frame(t, $) {
       ring,
       $.circle(q[0], q[1], pr, { fill: landed >= 1 ? c.accent : c.bg, stroke: c.accent, sw: 4 * k }),
       landed > 0 && landed < 1 ? $.circle(q[0], q[1], pr * landed, { fill: c.accent }) : "",
-      $.text($.case(String(name)), { ...nf, x: q[0] + (right ? 1 : -1) * 26 * k, y: q[1] - nf.size * 0.55, anchor: right ? "start" : "end", fill: c.fg, shadow: "sm" }));
+      $.text($.case(String(name)), { ...nf, x: q[0] + (right ? 1 : -1) * 26 * k, y: midY($, nf, q[1]), anchor: right ? "start" : "end", fill: c.fg, shadow: "sm" }));
   };
   const ra = P[0], rb = P[P.length - 1];
   // Names face inward, toward the middle of the frame.

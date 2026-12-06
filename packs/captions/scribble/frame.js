@@ -1,6 +1,6 @@
 // Handwritten captions: each word written on in a marker hand as it is said, the key words underlined or circled with a quick scribble.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -26,6 +26,6 @@ function frame(t, $) {
       : "M" + x0 + " " + (base + wob(1)) + " Q" + (x0 + x1) / 2 + " " + (base + f.size * 0.12 + wob(2)) + " " + x1 + " " + (base + wob(3)) + " M" + (x0 + f.size * 0.15) + " " + (base + f.size * 0.16 + wob(4)) + " Q" + (x0 + x1) / 2 + " " + (base + f.size * 0.24 + wob(5)) + " " + (x1 - f.size * 0.1) + " " + (base + f.size * 0.13 + wob(6));
     marks += $.path(path, { stroke: c.accent2, sw: f.size * 0.07, draw: d });
   });
-  const s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, marks + ink));
+  const s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, marks + ink));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }

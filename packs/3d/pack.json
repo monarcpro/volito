@@ -7,7 +7,7 @@
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/3d",
-  "style": "ember",
+  "style": "premiere",
   "shared": "shared.js",
   "items": [
     "logo-3d",

@@ -12,7 +12,7 @@ function frame(t, $) {
     const y = (i - (n - 1) / 2) * bandH * 1.12, solid = i % 2 === 0;
     const dir = i % 2 ? -1 : 1, off = (((t * 140 * k * p.speed * dir) % unit) + unit) % unit;
     let row = "";
-    for (let x = -D / 2 - unit + off; x < D / 2 + unit; x += unit) row += $.text(str + sep, Object.assign({}, f, { within: { x: -1e5, y: -1e5, w: 2e5, h: 2e5 }, x: x, y: y - f.size * 0.56, fill: solid ? $.on(c.accent) : "none", stroke: solid ? undefined : c.fg, sw: solid ? undefined : 2.6 * k }));
+    for (let x = -D / 2 - unit + off; x < D / 2 + unit; x += unit) row += $.text(str + sep, Object.assign({}, f, { within: { x: -1e5, y: -1e5, w: 2e5, h: 2e5 }, x: x, y: midY($, f, y), fill: solid ? $.on(c.accent) : "none", stroke: solid ? undefined : c.fg, sw: solid ? undefined : 2.6 * k }));
     const band = (solid ? $.rect(-D / 2, y - bandH / 2, D, bandH, { fill: c.accent }) : "") + row;
     out += M.part("bands", { at: tin + i * 0.12, in: "slide", from: i % 2 ? "right" : "left", distance: 160, box: { x: -D / 2, y: y - bandH / 2, w: D, h: bandH } }, band);
   }

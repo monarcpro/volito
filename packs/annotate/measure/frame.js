@@ -24,7 +24,7 @@ function frame(t, $) {
   if (p.label) {
     const lf = Object.assign({}, $.font("mono"), { size: 40 * k, weight: 700 });
     const txt = String(p.label), tw = $.measure(txt, lf) + 36 * k, th = lf.size * 1.6;
-    const pill = $.rect(mid[0] - tw / 2, mid[1] - th / 2, tw, th, { r: th / 2, fill: col }) + $.text(txt, Object.assign({}, lf, { x: mid[0], y: mid[1] - lf.size * 0.56, anchor: "middle", fill: $.on(col) }));
+    const pill = $.rect(mid[0] - tw / 2, mid[1] - th / 2, tw, th, { r: th / 2, fill: col }) + $.text(txt, Object.assign({}, lf, { x: mid[0], y: midY($, lf, mid[1]), anchor: "middle", fill: $.on(col) }));
     out += M.part("label", { at: tin + 0.4, in: "pop", out: "fade", box: { x: mid[0] - tw / 2, y: mid[1] - th / 2, w: tw, h: th } }, pill);
   }
   return out;

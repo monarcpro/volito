@@ -1,0 +1,28 @@
+{
+  "id": "cta-button",
+  "name": "The ask, pressed",
+  "description": "A last line, then the one button to press: a pointer crosses to it and presses, it answers with its done state, and the address sits under it.",
+  "category": "scene",
+  "tags": ["cta", "button", "call to action", "sign up", "try", "start", "click", "close", "end", "link"],
+  "placement": "full",
+  "duration": { "default": 4.5, "min": 3, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "headline": { "type": "text", "label": "Last line", "default": "Your next edit takes *four minutes*.", "maxLength": 52, "description": "*stars* mark the accent words" },
+    "button": { "type": "text", "label": "Button", "default": "Start free", "maxLength": 20 },
+    "done": { "type": "text", "label": "After the press", "default": "You're in", "maxLength": 20, "description": "empty to keep the button's words" },
+    "icon": { "type": "icon", "label": "Button icon", "default": "arrowRight" },
+    "url": { "type": "text", "label": "Address", "default": "tempo.video", "maxLength": 36, "description": "empty for none" }
+  },
+  "parts": { "ground": "the lit stage", "headline": "the last line", "button": "the button", "cursor": "the pointer", "url": "the address" },
+  "beats": { "in": 0.1, "press": 2.4, "out": 600 },
+  "moment": {
+    "role": "cta",
+    "position": "closer",
+    "mechanics": ["cursor-click", "scale-pop", "word-stagger"],
+    "slots": { "headline": "text", "button": "text", "url": "url" },
+    "why": "The film ends by doing the thing it asks for: the viewer has just watched the button pressed, so pressing it themselves is the natural next frame.",
+    "labels": { "in": "the last line, then the button and the address", "press": "the pointer presses the button" },
+    "notes": ["One ask. A second button halves the clicks on both", "The address exactly as someone would type it"]
+  }
+}

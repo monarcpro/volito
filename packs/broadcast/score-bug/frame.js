@@ -27,9 +27,9 @@ function frame(t, $) {
   const row = function (name, team, score, col, ry, hit) {
     return M.part(name, Object.assign({ at: tin + (name === "home" ? 0.2 : 0.3), in: "slide", from: "left", distance: 20, box: { x: x, y: ry, w: w, h: rowH } }, leave),
       $.rect(x, ry, sw, rowH, { fill: col }),
-      $.text(String(team).toUpperCase(), { ...nf, x: x + sw + 16 * k, y: ry + (rowH - nf.size) / 2 - nf.size * 0.03, fill: "#FFFFFF" }),
+      $.text(String(team).toUpperCase(), { ...nf, x: x + sw + 16 * k, y: midY($, nf, ry + rowH / 2), fill: "#FFFFFF" }),
       hit > 0.01 ? $.rect(x + sw + teamW, ry, scoreW, rowH, { fill: col, op: hit * 0.9 }) : "",
-      $.g({ transform: $.tf({ s: 1 + 0.35 * hit, ox: x + sw + teamW + scoreW / 2, oy: ry + rowH / 2 }) }, $.text(String(score), { ...sf, x: x + sw + teamW + scoreW / 2, y: ry + (rowH - sf.size) / 2 - sf.size * 0.05, anchor: "middle", fill: "#FFFFFF" })));
+      $.g({ transform: $.tf({ s: 1 + 0.35 * hit, ox: x + sw + teamW + scoreW / 2, oy: ry + rowH / 2 }) }, $.text(String(score), { ...sf, x: x + sw + teamW + scoreW / 2, y: midY($, sf, ry + rowH / 2), anchor: "middle", fill: "#FFFFFF" })));
   };
   s += row("home", p.home, hs, p.homeColor, y, p.goal === "home" ? flash : 0);
   s += row("away", p.away, as, p.awayColor, y + rowH, p.goal === "away" ? flash : 0);

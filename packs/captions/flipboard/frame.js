@@ -2,7 +2,7 @@
 const FLAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -16,10 +16,12 @@ function frame(t, $) {
     const since = t - (u.s - 0.06);
     if (since < 0) return;
     const chars = Array.from(u.w);
-    const ink = u.accent ? c.accent : "#FFFFFF";
+    // The accent word in the first of the brand's accents that reads on the dark tiles.
+    const ink = u.accent ? pickReadable([c.accent, c.accent2, "#FFFFFF"], "#16181C", 3) : "#FFFFFF";
     const x0 = u.x;
     chars.forEach(function (ch, i) {
-      const x = x0 + i * tw, y = u.y - (th - f.size) / 2;
+      // The tile is centred on the letter's capitals, whatever the face.
+      const x = x0 + i * tw, y = u.y + f.size * (0.8 - faceMetrics($, f.family).cap / 2) - th / 2;
       const done = since >= 0.08 + i * 0.05;
       const flap = done ? ch : FLAPS.charAt(Math.floor($.hash(Math.floor(fr / 2) * 3.1 + i * 7.7 + j * 1.3) * FLAPS.length));
       const sy = done ? 1 : Math.max(0.15, Math.abs(Math.cos(Math.PI * ((t * 14 + i * 0.3) % 1))));
@@ -28,7 +30,7 @@ function frame(t, $) {
       s += $.rect(x + adv * 0.04, y + th / 2 - 1, tw - adv * 0.08, 2, { fill: "#000000", op: 0.7 });
     });
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

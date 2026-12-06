@@ -33,7 +33,7 @@ function frame(t, $) {
   $.def('<filter id="' + frost + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + f2(L * 0.14) + '"/></filter>');
   var sweep = $.seg(t, tin + 0.4, tin + 1.6);
   $.def('<linearGradient id="' + edge + '" x1="0" y1="0" x2="1" y2="1"><stop offset="' + f2(Math.max(0, sweep - 0.25)) + '" stop-color="#FFFFFF" stop-opacity="0.15"/><stop offset="' + f2(sweep) + '" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="' + f2(Math.min(1, sweep + 0.25)) + '" stop-color="#FFFFFF" stop-opacity="0.15"/></linearGradient>');
-  var glass = '<g clip-path="url(#' + clip + ')"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + c.bg + '"/><g filter="url(#' + frost + ')">' + blobs + '</g><rect x="' + f2(cx) + '" y="' + f2(cy) + '" width="' + f2(cw) + '" height="' + f2(ch) + '" fill="#FFFFFF" fill-opacity="0.16"/></g>';
+  var glass = '<g clip-path="url(#' + clip + ')"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + c.bg + '"/><g filter="url(#' + frost + ')">' + blobs + '</g><rect x="' + f2(cx) + '" y="' + f2(cy) + '" width="' + f2(cw) + '" height="' + f2(ch) + '" fill="' + c.bg + '" fill-opacity="0.5"/><rect x="' + f2(cx) + '" y="' + f2(cy) + '" width="' + f2(cw) + '" height="' + f2(ch) + '" fill="#FFFFFF" fill-opacity="0.07"/></g>';
   glass += '<rect x="' + f2(cx) + '" y="' + f2(cy) + '" width="' + f2(cw) + '" height="' + f2(ch) + '" rx="' + f2(r) + '" fill="none" stroke="url(#' + edge + ')" stroke-width="' + f2(2.5 * k) + '"/>';
   var ty = cy + ch / 2 - (sub ? tf.size * 0.85 : tf.size * 0.56) + (kick ? tf.size * 0.35 : 0);
   if (kick) glass += $.chip(kick, W / 2, cy + tf.size * 0.35, { size: tf.size * 0.26, anchor: "middle", fill: c.accent, color: $.on(c.accent) });

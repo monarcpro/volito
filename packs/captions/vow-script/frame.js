@@ -1,6 +1,6 @@
 // Fine lowercase script in white with the key word in gold, each word coming up out of a soft blur, and a hairline rule with a small diamond drawn out beneath.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05)).map(function (w) { return Object.assign({}, w, { w: String(w.w).toLowerCase() }); });
   if (!ws.length) return "";
@@ -28,5 +28,5 @@ function frame(t, $) {
     s += $.line(cx - dm * 2, bottom, cx - dm * 2 - (half - dm * 2) * e, bottom, { stroke: gold, sw: sw }) + $.line(cx + dm * 2, bottom, cx + dm * 2 + (half - dm * 2) * e, bottom, { stroke: gold, sw: sw });
   }
   if (dm > 0) s += $.path("M" + W / 2 + " " + (bottom - dm) + " L" + (W / 2 + dm) + " " + bottom + " L" + W / 2 + " " + (bottom + dm) + " L" + (W / 2 - dm) + " " + bottom + " Z", { fill: gold });
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($) }, s)));
 }

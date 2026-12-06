@@ -1,14 +1,16 @@
 /**
  * Review sheets for a pack: each item's frames across its time, one row per item, written to
  * out/review-<aspect>-<style>.png — what a designer (or an agent) looks at before shipping.
- *   node scripts/review.mjs [aspect=16:9] [style=ember] [items=a,b,c | pack:<id>] [times=.18,.4,.7,.93]
+ *   node scripts/review.mjs [aspect=16:9] [style=own (each item's own) | <name>] [items=a,b,c | pack:<id>] [times=.18,.4,.7,.93]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { findItem, fontsDir, library, parseAspect, renderSheet } from "../dist/index.js";
 
-const [aspect = "16:9", style = "ember", only, at] = process.argv.slice(2);
+const [aspect = "16:9", styleArg = "own", only, at] = process.argv.slice(2);
+// "own": each item in its pack's style.
+const style = styleArg === "own" ? undefined : styleArg;
 const items = !only ? library().items : only.startsWith("pack:") ? library().items.filter((i) => i.pack === only.slice(5)) : only.split(",").map((i) => findItem(i));
 const fractions = at ? at.split(",").map(Number) : [0.18, 0.4, 0.7, 0.93];
 const out = join(import.meta.dirname, "../out");
@@ -33,7 +35,7 @@ for (const r of rows) {
   y += r.h;
 }
 svg += "</svg>";
-const file = join(out, `review-${only && only.startsWith("pack:") ? only.slice(5) + "-" : ""}${aspect.replace(":", "x")}-${style}.png`);
+const file = join(out, `review-${only && only.startsWith("pack:") ? only.slice(5) + "-" : ""}${aspect.replace(":", "x")}-${styleArg}.png`);
 writeFileSync(file, new Resvg(svg, { font: { fontFiles: ["inter-latin-400-normal.ttf", "inter-latin-700-normal.ttf"].map((f) => join(fontsDir(), f)), loadSystemFonts: false } }).render().asPng());
 for (const r of rows) for (const w of r.warnings) console.log(`${r.id}: ${w}`);
 console.log(file);

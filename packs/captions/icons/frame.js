@@ -16,7 +16,7 @@ const AUTO = {
 };
 
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -41,7 +41,7 @@ function frame(t, $) {
     const badge = $.circle(cx, cy, r, { fill: u.accent ? c.accent2 : c.accent }) + $.icon(name, cx - r * 0.62, cy - r * 0.62, r * 1.24, { color: $.on(u.accent ? c.accent2 : c.accent), sw: 2.2 });
     badges += $.g({ transform: $.tf({ s: Math.max(0.01, pop), r: wob, ox: cx, oy: cy + r }) }, badge);
   });
-  const s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, badges + words));
+  const s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, badges + words));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

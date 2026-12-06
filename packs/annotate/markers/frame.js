@@ -12,7 +12,7 @@ function frame(t, $) {
   pts.forEach(function (q, i) {
     const a = tin + i * p.gap;
     dots += M.part("markers", { at: a, in: "pop", box: { x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r } },
-      $.circle(q.x, q.y, r, { fill: col, stroke: "#FFFFFF", sw: 4 * k, shadow: "md" }) + $.text(String(i + 1), Object.assign({}, nf, { x: q.x, y: q.y - nf.size * 0.56, anchor: "middle", fill: $.on(col) })) + pulse($, t, a + 0.2, q.x, q.y, r, col));
+      $.circle(q.x, q.y, r, { fill: col, stroke: "#FFFFFF", sw: 4 * k, shadow: "md" }) + $.text(String(i + 1), Object.assign({}, nf, { x: q.x, y: midY($, nf, q.y), anchor: "middle", fill: $.on(col) })) + pulse($, t, a + 0.2, q.x, q.y, r, col));
     if (q.label) {
       const tg = tagAt($, q.label, q.x + (q.x < W * 0.7 ? 1 : -1) * (r + 20 * k + $.chip.size($.case(q.label), { size: 32 * k }).w / 2), q.y, c.surface, 32);
       labels += M.part("labels", { at: a + 0.15, in: "rise", distance: 12, box: tg.box }, tg.markup);

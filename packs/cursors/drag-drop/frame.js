@@ -10,11 +10,13 @@ function frame(t, $) {
   const zw = cw * 1.35, zh = ch * 2.1, zx = to[0] - zw / 2, zy = to[1] - zh / 2;
   const grab = tin + 0.9, drop = grab + 1.3;
   const near = $.clamp((t - (drop - 0.5)) / 0.4), landed = t > drop;
-  let zone = $.rect(zx, zy, zw, zh, { r: 24 * k, fill: landed ? $.rgba(c.green, 0.12) : $.rgba(c.accent, 0.06 + 0.12 * near), stroke: landed ? c.green : near > 0 ? c.accent : c.line, sw: 3 * k, dash: 14 * k + " " + 10 * k });
+  // A frosted plate under the tint, so the zone and its label read on any footage.
+  let zone = $.rect(zx, zy, zw, zh, { r: 24 * k, fill: $.rgba(c.surface, 0.92) });
+  zone += $.rect(zx, zy, zw, zh, { r: 24 * k, fill: landed ? $.rgba(c.green, 0.12) : $.rgba(c.accent, 0.06 + 0.12 * near), stroke: landed ? c.green : near > 0 ? c.accent : $.rgba(c.fg, 0.28), sw: 3 * k, dash: 14 * k + " " + 10 * k });
   const zf = { size: 30 * k, weight: 600 };
   const zText = landed ? String(p.done || "Uploaded") : String(p.zone || "Drop to upload");
-  zone += $.icon(landed ? "check" : "upload", to[0] - 22 * k, zy + zh - 112 * k, 44 * k, { color: landed ? c.green : c.mute, sw: 2.4 });
-  zone += $.text(zText, Object.assign({}, zf, { x: to[0], y: zy + zh - 58 * k, anchor: "middle", fill: landed ? c.green : c.mute }));
+  zone += $.icon(landed ? "check" : "upload", to[0] - 22 * k, zy + zh - 112 * k, 44 * k, { color: landed ? readable($, c.green, c.surface, 3) : c.mute, sw: 2.4 });
+  zone += $.text(zText, Object.assign({}, zf, { x: to[0], y: zy + zh - 58 * k, anchor: "middle", fill: landed ? readable($, c.green, c.surface, 4.5) : c.mute }));
   let s = M.part("zone", { at: tin, in: "fade", dur: 0.4, out: "fade" }, zone);
   // The card: at rest at `from`, then carried; it settles into the top of the zone when dropped.
   const cardAtPos = t < grab ? from : t < drop ? glide($, t, grab + 0.1, drop - 0.05, from, [to[0], zy + ch * 0.62], -0.22) : [to[0], zy + ch * 0.62 + (1 - $.E.outBack($.seg(t, drop, drop + 0.3))) * -10 * k];

@@ -30,12 +30,12 @@ function frame(t, $) {
   } else {
     const total = lw + gap + bw + (end ? gap + ew : 0);
     lx = W / 2 - total / 2; bx = lx + lw + gap; ex = bx + bw + gap;
-    by = H / 2 - bh / 2; ly = by + (bh - size) / 2 - size * 0.04;
+    by = H / 2 - bh / 2; ly = midY($, f, by + bh / 2);
   }
   s += M.text("lead", Object.assign({ at: tin, in: "rise" }, f, { x: lx, y: ly, fill: c.fg }), lead);
   if (end) s += M.text("lead", Object.assign({ at: tin, in: "rise" }, f, { x: ex, y: tall ? by + bh + size * 0.1 : ly, fill: c.fg }), end);
   // The words roll through the box: the old one up and out, the new one up from below.
-  const ty = by + (bh - size) / 2 - size * 0.04, roll = bh;
+  const ty = midY($, f, by + bh / 2), roll = bh;
   let inner = $.text(cur, Object.assign({}, f, { x: bx + bw / 2, y: ty + (idx > 0 ? (1 - sw) * roll : 0), anchor: "middle", fill: $.on(c.accent) }));
   if (prev && sw < 1) inner += $.text(prev, Object.assign({}, f, { x: bx + bw / 2, y: ty - sw * roll, anchor: "middle", fill: $.on(c.accent) }));
   s += M.part("box", { at: tin + 0.2, in: "pop", box: { x: bx, y: by, w: bw, h: bh } }, $.rect(bx, by, bw, bh, { r: Math.min($.style.radius, bh / 2), fill: c.accent }) + $.clip(bx, by, bw, bh, 0, inner));

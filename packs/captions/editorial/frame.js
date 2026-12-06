@@ -1,6 +1,6 @@
 // Editorial: the line in the brand's text face, its key words set far bigger in the accent face, each landing as it is said.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -27,7 +27,7 @@ function frame(t, $) {
     const word = $.text(u.w, Object.assign({}, u.font, { x: u.x, y: u.y + (1 - e) * u.size * 0.18, fill: lifted ? c.accent : "#FFFFFF", op: since < 0 ? 0.32 : 0.32 + 0.68 * e }));
     s += lifted && since >= 0 ? $.g({ transform: $.tf({ s: 1 + 0.06 * (1 - settle(since / 0.35)), ox: u.x + u.ww / 2, oy: u.y + u.size / 2 }) }, word) : word;
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

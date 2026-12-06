@@ -1,0 +1,27 @@
+{
+  "id": "logo-wall",
+  "name": "Who already uses it",
+  "description": "A line of trust over a wall of customer names: the tiles pop in one after another, a light crosses each as it settles, and a last line counts the rest.",
+  "category": "scene",
+  "tags": ["proof", "logos", "customers", "trusted", "social proof", "partners", "companies", "wall", "grid", "teams"],
+  "placement": "full",
+  "duration": { "default": 5, "min": 3, "max": 14 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "line": { "type": "text", "label": "Line above", "default": "Teams that *ship faster* with Tempo", "maxLength": 48, "description": "*stars* mark the accent words" },
+    "names": { "type": "list", "label": "Names", "default": ["Northwind", "Lumen", "Arcadia", "Fieldnote", "Harbor", "Kestrel"], "minItems": 3, "maxItems": 8, "description": "set as wordmarks, one tile each" },
+    "more": { "type": "number", "label": "And how many more", "default": 2400, "min": 0, "max": 99999999, "description": "0 for no last line" },
+    "moreLabel": { "type": "text", "label": "What they are", "default": "more teams", "maxLength": 24 }
+  },
+  "parts": { "ground": "the lit stage", "line": "the line above", "tiles": "the name tiles", "more": "the last line" },
+  "beats": { "in": 0.1, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "social-proof",
+    "mechanics": ["stagger", "scale-pop", "light-sweep", "counter"],
+    "slots": { "names": "list", "line": "text", "more": "stat" },
+    "why": "A viewer who is not yet sure borrows other people's certainty: names they recognise do in two seconds what no feature list can.",
+    "labels": { "in": "the line, then the tiles one after another" },
+    "notes": ["Only names you have permission to show", "Six names read as a crowd; three read as a start-up's first customers"]
+  }
+}

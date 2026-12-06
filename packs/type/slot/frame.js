@@ -20,7 +20,7 @@ function frame(t, $) {
   const totalW = one ? leadW + (lead ? size * 0.3 : 0) + reelW : Math.max(leadW, reelW);
   const x0 = W / 2 - totalW / 2;
   const cy = A.y + A.h / 2 - (one ? 0 : size * 0.65);
-  if (lead) s += M.text("lead", Object.assign({ at: tin, in: "rise", distance: 30 }, f, { x: one ? x0 : W / 2, y: cy - size * 0.55, anchor: one ? "start" : "middle", fill: c.fg }), lead);
+  if (lead) s += M.text("lead", Object.assign({ at: tin, in: "rise", distance: 30 }, f, { x: one ? x0 : W / 2, y: midY($, f, cy), anchor: one ? "start" : "middle", fill: c.fg }), lead);
   const rx = one ? x0 + leadW + (lead ? size * 0.3 : 0) : W / 2 - reelW / 2, ry = one ? cy - reelH / 2 : cy + size * 0.75;
   // The roll: two spins through the list, easing out onto the last word; overshoot then settle.
   const n = words.length, turns = 2 * n + (n - 1);
@@ -37,8 +37,8 @@ function frame(t, $) {
   const base = Math.floor(pos);
   for (let j = -1; j <= 1; j++) {
     const idx = base + j, w = words[((idx % n) + n) % n];
-    // Capitals sit about 0.45 of the size below the text top: centre them in the window.
-    const y = ry + reelH / 2 - size * 0.47 + (idx - pos) * reelH;
+    // The word's capitals centred in the window.
+    const y = midY($, f, ry + reelH / 2) + (idx - pos) * reelH;
     roll += $.text(w, Object.assign({}, f, { x: rx + reelW / 2, y: y, anchor: "middle", fill: $.on(c.accent) }));
   }
   reel += '<g clip-path="url(#' + clip + ')"><g filter="url(#' + blur + ')">' + roll + "</g></g>";

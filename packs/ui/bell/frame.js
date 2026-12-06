@@ -17,7 +17,7 @@ function frame(t, $) {
   if (show > 0.01) {
     var n = String(Math.max(1, Math.round(Number(p.count) || 1)));
     var r = bs * 0.24, bcx = cx + bs * 0.32, bcy = by + bs * 0.18;
-    var badge = $.circle(bcx, bcy, r, { fill: c.accent, stroke: c.surface, sw: 4 * k }) + $.text(n, { x: bcx, y: bcy - r * 0.62, size: r * 1.15, weight: Math.max(700, tf.weight), family: tf.family, fill: $.on(c.accent), anchor: "middle" });
+    var badge = $.circle(bcx, bcy, r, { fill: c.accent, stroke: c.surface, sw: 4 * k }) + $.text(n, { x: bcx, y: midY($, { family: tf.family, size: r * 1.15 }, bcy), size: r * 1.15, weight: Math.max(700, tf.weight), family: tf.family, fill: $.on(c.accent), anchor: "middle" });
     s += posed(badge, bcx, bcy, show, 0, 0, Math.min(1, show * 2));
   }
   return posed(s, cx, cy, 0.7 + 0.3 * appear, 0, 0, Math.min(1, appear * 1.5));

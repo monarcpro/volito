@@ -59,7 +59,7 @@ function frame(t, $) {
         $.line(q.x, q.y, right ? bx : bx + lw, q.y - lh / 2 - 20 * k, { stroke: c.fg, sw: 3 * k }),
         $.circle(q.x, q.y, 10 * k, { fill: c.accent, stroke: c.fg, sw: 3 * k }),
         $.rect(bx, q.y - lh - 20 * k, lw, lh, { r: lh / 2, fill: c.surface, shadow: "md" }),
-        $.text($.case(String(p.label || target.name)), { ...lf, x: bx + lw / 2, y: q.y - lh - 20 * k + (lh - lf.size) / 2 - lf.size * 0.04, anchor: "middle", fill: c.fg }));
+        $.text($.case(String(p.label || target.name)), { ...lf, x: bx + lw / 2, y: midY($, lf, q.y - lh - 20 * k + lh / 2), anchor: "middle", fill: c.fg }));
     }
   }
   return s;

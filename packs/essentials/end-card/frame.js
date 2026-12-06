@@ -48,6 +48,6 @@ function frame(t, $) {
   const fx = W / 2 - (btn.w + hw) / 2;
   s += M.part("footer", { at: tin + 0.6, in: "rise", distance: 24, box: { x: fx, y: fy, w: btn.w + hw, h: btn.h } },
     $.button(t, $.case(p.button), fx, fy, { size: 34 * k, icon: "bell", pressAt: press, done: $.case(p.done) }),
-    p.handle ? $.text(p.handle, Object.assign({}, hfnt, { x: fx + btn.w + 36 * k, y: fy + btn.h / 2 - hfnt.size * 0.55, fill: c.mute })) : "");
+    p.handle ? $.text(p.handle, Object.assign({}, hfnt, { x: fx + btn.w + 36 * k, y: midY($, hfnt, fy + btn.h / 2), fill: c.mute })) : "");
   return s;
 }

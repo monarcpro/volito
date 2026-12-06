@@ -1,0 +1,25 @@
+{
+  "id": "steps-flow",
+  "name": "How it works, in steps",
+  "description": "A short headline over numbered steps joined by a line: the line draws from one to the next and each step's number fills as the line reaches it.",
+  "category": "scene",
+  "tags": ["proof", "steps", "how it works", "process", "flow", "numbered", "1 2 3", "sequence", "onboarding", "simple"],
+  "placement": "full",
+  "duration": { "default": 5.5, "min": 3.5, "max": 16 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "title": { "type": "text", "label": "Headline", "default": "From footage to film in *three steps*", "maxLength": 48, "description": "*stars* mark the accent words; empty for none" },
+    "steps": { "type": "list", "label": "Steps", "of": { "title": "text", "line": "text" }, "default": [{ "title": "Drop it in", "line": "Any footage, any length" }, { "title": "Say what you want", "line": "In a sentence, like a brief" }, { "title": "Get it back", "line": "Cut, captioned, every format" }], "minItems": 2, "maxItems": 4 }
+  },
+  "parts": { "ground": "the lit stage", "title": "the headline", "steps": "the steps", "line": "the joining line" },
+  "beats": { "in": 0.1, "go": 1, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "feature-list",
+    "mechanics": ["line-draw", "stagger", "scale-pop"],
+    "slots": { "steps": "list", "title": "text" },
+    "why": "Numbered steps turn 'is this hard?' into 'it is three things': the line drawing from one to the next shows the path is short before the viewer has read a word.",
+    "labels": { "in": "the headline and the steps arrive", "go": "the line starts from the first step" },
+    "notes": ["Each step starts with a verb the viewer does", "Three steps if you can; four only when leaving one out would be a lie"]
+  }
+}

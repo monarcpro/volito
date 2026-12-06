@@ -1,6 +1,6 @@
 // A bold white line with its key word in a glowing gold script and a dotted, looping flourish drawn underneath across the phrase.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 6);
   if (!L) return "";
@@ -36,5 +36,5 @@ function frame(t, $) {
     dots += $.circle(x, y, size * 0.028, { fill: gold, op: 0.9 });
   }
   s += $.g({ extra: blurFilter($, blurs, size * 0.06) }, dots) + dots;
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, s));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($, size) }, s)));
 }

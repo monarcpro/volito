@@ -28,7 +28,7 @@ function frame(t, $) {
   } else {
     const end = $.case(String(p.end || ""));
     const ef = fitFont($, end, "display", r * 0.46, r * 1.45);
-    s += M.text("end", { at: tin + span, in: "slam", intensity: 0.4, out: "fade", ...ef, x: cx, y: cy - ef.size * 0.55, anchor: "middle", fill: "#FFFFFF" }, end);
+    s += M.text("end", { at: tin + span, in: "slam", intensity: 0.4, out: "fade", ...ef, x: cx, y: midY($, ef, cy), anchor: "middle", fill: "#FFFFFF" }, end);
   }
   return s;
 }

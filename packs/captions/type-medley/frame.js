@@ -1,6 +1,6 @@
 // Mixed type around each phrase's key word: an italic serif, a small sans and the key word in bold coral capitals, stacked into one composition.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";
@@ -20,5 +20,5 @@ function frame(t, $) {
   // Below: a small word, then the rest in the serif.
   const a1 = lockRun($, t, L.after.slice(0, 1), small, kx + kw * 0.08, ky + kf.size * 1.12, "start", "#FFFFFF");
   s += a1.s + lockRun($, t, L.after.slice(1), serif, kx + kw * 0.08 + a1.w + small.size * 0.3, ky + kf.size * 0.86, "start", "#FFFFFF").s;
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($) }, s)));
 }

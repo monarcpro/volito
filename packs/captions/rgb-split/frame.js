@@ -1,6 +1,6 @@
 // Each word lands as a broken signal — split into red and cyan, jittering, a slice torn sideways — then locks clean.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -27,7 +27,7 @@ function frame(t, $) {
     const band = u.y + f.size * (0.1 + 0.7 * $.hash(fr * 2.9 + j)), bh = f.size * 0.18;
     s += $.clip(u.x - f.size, band, u.ww + f.size * 2, bh, 0, at(jx + ($.hash(fr * 7.7 + j) - 0.5) * 60 * k * g, jy, fill, 1));
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

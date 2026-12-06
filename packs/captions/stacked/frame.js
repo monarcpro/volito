@@ -1,6 +1,6 @@
 // Lines stack up the frame: the newest at the bottom, full size, written as it is said; the ones before rise, shrink and fade.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -37,7 +37,7 @@ function frame(t, $) {
       s += pop === 1 ? word : $.g({ transform: $.tf({ s: pop, ox: u.x + u.ww / 2, oy: u.y + f.size / 2 }) }, word);
     });
   }
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

@@ -44,11 +44,11 @@ function frame(t, $) {
     const by = A.wide ? ry + (rh - bh) / 2 : ry + rh - bh;
     const col = hi === i ? c.accent : $.rgba(c.fg, 0.28);
     let row = "";
-    if (A.wide) row += $.text(labels[i], Object.assign({}, lf, { x: x, y: ry + (rh - lf.size) / 2, fill: hi === i ? c.fg : c.mute, maxW: labelW - 20 * k }));
+    if (A.wide) row += $.text(labels[i], Object.assign({}, lf, { x: x, y: midY($, lf, ry + rh / 2), fill: hi === i ? c.fg : c.mute, maxW: labelW - 20 * k }));
     else row += $.text(labels[i], Object.assign({}, lf, { x: x, y: ry, fill: hi === i ? c.fg : c.mute }));
     row += $.rect(barX, by, barW, bh, { r: bh * 0.22, fill: $.rgba(c.fg, 0.06) });
     row += $.rect(barX, by, Math.max(bh * 0.44, barW * (v / max) * grow), bh, { r: bh * 0.22, fill: col, shadow: hi === i ? "glow" : null });
-    row += $.text(fmt(v * grow), Object.assign({}, vf, { x: barX + barW + 24 * k, y: by + (bh - vf.size) / 2 - vf.size * 0.05, fill: hi === i ? c.accent : c.fg }));
+    row += $.text(fmt(v * grow), Object.assign({}, vf, { x: barX + barW + 24 * k, y: midY($, vf, by + bh / 2), fill: hi === i ? c.accent : c.fg }));
     s += M.part("rows", { at: at - 0.05, in: "fade", dur: 0.25, box: { x: x, y: ry, w: w, h: rh } }, row);
   });
   if (p.source) s += M.text("source", Object.assign({ at: start + n * 0.18 + 0.4, in: "fade", dur: 0.4 }, $.font("mono"), { size: 24 * k, x: x, y: top + headH + n * rh + (n - 1) * gapY + 34 * k, fill: c.mute, ls: 0.06 }), p.source);

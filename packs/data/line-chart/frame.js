@@ -21,7 +21,7 @@ function frame(t, $) {
   let grid = "";
   for (let v = 0; v <= top + 1e-9; v += step) {
     grid += $.line(box.x, Y(v), box.x + box.w, Y(v), { stroke: $.rgba(c.fg, v === 0 ? 0.3 : 0.1), sw: 2 * k });
-    grid += $.text(fmtNum(v, 0, p.prefix, p.suffix), { ...vf, x: box.x - 16 * k, y: Y(v) - vf.size * 0.55, anchor: "end", fill: c.mute });
+    grid += $.text(fmtNum(v, 0, p.prefix, p.suffix), { ...vf, x: box.x - 16 * k, y: midY($, vf, Y(v)), anchor: "end", fill: c.mute });
   }
   rows.forEach(function (r, i) { if (n <= 8 || i % Math.ceil(n / 8) === 0 || i === n - 1) grid += $.text(String(r.label), { ...lf, x: X(i), y: box.y + box.h + lf.size * 0.6, anchor: "middle", fill: c.mute }); });
   s += M.part("grid", { at: tin + 0.1, in: "fade", dur: 0.4, out: "fade", vary: false }, grid);
@@ -35,7 +35,7 @@ function frame(t, $) {
     const ty = Y(p.target);
     s += M.part("target", { at: tin + 0.3, in: "grow-x", origin: "left", dur: 0.6, out: "fade", box: { x: box.x, y: ty - 4 * k, w: box.w, h: 8 * k } },
       $.line(box.x, ty, box.x + box.w, ty, { stroke: c.accent2, sw: 3 * k, dash: 12 * k + " " + 10 * k }),
-      $.text(String(p.targetLabel || "") + " " + fmtNum(p.target, p.decimals, p.prefix, p.suffix), { ...vf, x: box.x + box.w + 12 * k, y: ty - vf.size * 0.55, fill: c.accent2 }));
+      $.text(String(p.targetLabel || "") + " " + fmtNum(p.target, p.decimals, p.prefix, p.suffix), { ...vf, x: box.x + box.w + 12 * k, y: midY($, vf, ty), fill: readable($, c.accent2, c.bg) }));
   }
   const gid = $.uid("lg");
   $.def('<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.accent + '" stop-opacity="0.32"/><stop offset="1" stop-color="' + c.accent + '" stop-opacity="0"/></linearGradient>');
@@ -56,6 +56,6 @@ function frame(t, $) {
   const cw2 = $.measure(fmtNum(last.value, p.decimals, p.prefix, p.suffix), cfnt) + 36 * k, chh = cfnt.size * 1.5;
   const cx = Math.min(lp[0] - cw2 / 2, A.x + A.w - cw2), cy = lp[1] - chh - 22 * k;
   s += M.part("label", { at: t1 - 0.1, in: "pop", origin: "bottom", out: "fade", box: { x: cx, y: cy, w: cw2, h: chh } },
-    $.rect(cx, cy, cw2, chh, { r: chh / 2, fill: c.accent }), $.text(callout, { ...cfnt, x: cx + cw2 / 2, y: cy + (chh - cfnt.size) / 2 - cfnt.size * 0.04, anchor: "middle", fill: $.on(c.accent) }));
+    $.rect(cx, cy, cw2, chh, { r: chh / 2, fill: c.accent }), $.text(callout, { ...cfnt, x: cx + cw2 / 2, y: midY($, cfnt, cy + chh / 2), anchor: "middle", fill: $.on(c.accent) }));
   return s;
 }

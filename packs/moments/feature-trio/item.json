@@ -1,0 +1,26 @@
+{
+  "id": "feature-trio",
+  "name": "Three things it does",
+  "description": "Three cards rise in turn under a short headline, each with an icon, a name and one line; then each lights up for a beat so the eye is led across them.",
+  "category": "scene",
+  "tags": ["proof", "features", "cards", "three", "list", "benefits", "icons", "what it does", "grid"],
+  "placement": "full",
+  "duration": { "default": 5.5, "min": 3.5, "max": 16 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "title": { "type": "text", "label": "Headline", "default": "Everything an edit needs, *in one place*.", "maxLength": 52, "description": "*stars* mark the accent words; empty for none" },
+    "features": { "type": "list", "label": "Features", "of": { "title": "text", "line": "text" }, "default": [{ "title": "Sorts the footage", "line": "Finds the takes worth keeping" }, { "title": "Writes the captions", "line": "In your words, in your style" }, { "title": "Ships every format", "line": "Wide, tall and square at once" }], "minItems": 2, "maxItems": 3 },
+    "icons": { "type": "list", "label": "Icons", "default": ["layers", "msg", "send"], "maxItems": 3, "description": "an icon name for each card" }
+  },
+  "parts": { "ground": "the lit stage", "title": "the headline", "cards": "the cards" },
+  "beats": { "in": 0.1, "light": 2, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "feature-list",
+    "mechanics": ["stagger", "scale-pop", "layout-motion"],
+    "slots": { "features": "list", "title": "text" },
+    "why": "Three is what a viewer keeps: the stagger gives each feature its own half-second of attention, and the travelling light tells them the order to read in.",
+    "labels": { "in": "the headline, then the cards one after another", "light": "the first card lights; the others follow 0.7 s apart" },
+    "notes": ["Name what it does for the viewer ('Writes the captions'), not what it is ('AI captioning engine')", "Keep each line to five or six words"]
+  }
+}

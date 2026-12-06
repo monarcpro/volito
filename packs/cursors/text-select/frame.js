@@ -61,7 +61,7 @@ function frame(t, $) {
     actions.forEach(function (a, i) {
       const lit = i === pressI && t > pressAt;
       if (lit) tb += $.rect(x, ty + 6 * k, bw[i], th - 12 * k, { r: 10 * k, fill: c.accent });
-      tb += $.text(a, Object.assign({}, bf, { x: x + bw[i] / 2, y: ty + (th - bf.size) / 2 - 1 * k, anchor: "middle", fill: lit ? $.on(c.accent) : "#FFFFFF" }));
+      tb += $.text(a, Object.assign({}, bf, { x: x + bw[i] / 2, y: midY($, bf, ty + th / 2), anchor: "middle", fill: lit ? $.on(c.accent) : "#FFFFFF" }));
       if (i === pressI) pos = glide($, t, t1 + 0.3, pressAt - 0.05, endPt, [x + bw[i] / 2, ty + th / 2], 0.1);
       x += bw[i];
     });

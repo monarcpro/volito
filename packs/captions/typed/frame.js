@@ -1,6 +1,6 @@
 // Typed as it is said: each word's letters land across its spoken time, with a caret that blinks while the voice rests.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -31,7 +31,7 @@ function frame(t, $) {
     });
   }
   s = groupIn($, C.g, t, box + s);
-  if (p.ground !== "box") s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  if (p.ground !== "box") s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

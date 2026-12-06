@@ -27,7 +27,7 @@ function frame(t, $) {
     const w = $.measure(str, f) + 80 * k, hh = f.size * 1.5;
     const a = Math.max(0, ph.mid - Math.min(0.3, ph.mid * 0.5));
     s += M.part("label", { at: a, in: "pop", outAt: ph.mid + ($.dur - ph.mid) * 0.2, out: "pop", outDur: 0.2, box: { x: W / 2 - w / 2, y: H / 2 - hh / 2, w: w, h: hh } },
-      $.rect(W / 2 - w / 2, H / 2 - hh / 2, w, hh, { r: hh / 2, fill: col.cover }) + $.text(str, Object.assign({}, f, { x: W / 2, y: H / 2 - f.size * 0.55, anchor: "middle", fill: $.on(col.cover) })));
+      $.rect(W / 2 - w / 2, H / 2 - hh / 2, w, hh, { r: hh / 2, fill: col.cover }) + $.text(str, Object.assign({}, f, { x: W / 2, y: midY($, f, H / 2), anchor: "middle", fill: $.on(col.cover) })));
   }
   return s;
 }

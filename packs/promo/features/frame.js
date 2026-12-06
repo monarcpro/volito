@@ -17,7 +17,7 @@ function frame(t, $) {
     const a = tin + 0.5 + i * 0.32, cy = y + i * rowH + rowH / 2;
     const ck = $.E.out3($.seg(t, a + 0.15, a + 0.45));
     let g = $.circle(x0 + r, cy, r, { fill: c.accent }) + (ck > 0 ? $.path("M" + (x0 + r * 0.55) + " " + cy + "L" + (x0 + r * 0.88) + " " + (cy + r * 0.32) + "L" + (x0 + r * 1.48) + " " + (cy - r * 0.36), { stroke: $.on(c.accent), sw: r * 0.24, draw: ck }) : "");
-    g += $.text(row, Object.assign({}, rf, { x: x0 + r * 2 + rf.size * 0.5, y: cy - rf.size * 0.56, fill: c.fg, maxW: listW - r * 3 }));
+    g += $.text(row, Object.assign({}, rf, { x: x0 + r * 2 + rf.size * 0.5, y: midY($, rf, cy), fill: c.fg, maxW: listW - r * 3 }));
     if (i < rows.length - 1) g += $.rect(x0, y + (i + 1) * rowH - 1 * k, listW, 2 * k, { fill: c.line });
     s += M.part("rows", { at: a, in: "slide", from: "left", distance: 30, box: { x: x0, y: cy - rowH / 2, w: listW, h: rowH } }, g);
   });

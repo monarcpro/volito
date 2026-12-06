@@ -74,7 +74,8 @@ function setup($) {
   return { scene, camera, width: geo.userData.width };
 }
 function frame(t, $) { return renderThree($, $.state.scene, $.state.camera) + '<desc>' + $.state.width.toFixed(2) + '</desc>'; }`;
-    const r = await renderStill(customItem(code, { duration: 1 }), { t: 0.5, media: { pic: solid("#ff0000") } });
+    // The pixel probed below sits inside the "i" of the style the test was written in: name it, whatever the default is.
+    const r = await renderStill(customItem(code, { duration: 1 }), { t: 0.5, style: "ember", media: { pic: solid("#ff0000") } });
     expect(r.warnings.join(" ")).not.toMatch(/not among/);
     const card = at(r.data, 560, 540);
     expect(card[0]).toBeGreaterThan(200);
@@ -82,7 +83,7 @@ function frame(t, $) { return renderThree($, $.state.scene, $.state.camera) + '<
     const word = at(r.data, 1290, 520);
     expect(word[1]).toBeGreaterThan(200);
     expect(word[0]).toBeLessThan(60);
-    const svg = await renderStill(customItem(code, { duration: 1 }), { t: 0.5, media: { pic: solid("#ff0000") }, format: "svg" });
+    const svg = await renderStill(customItem(code, { duration: 1 }), { t: 0.5, style: "ember", media: { pic: solid("#ff0000") }, format: "svg" });
     expect(Number(/<desc>([\d.]+)<\/desc>/.exec(svg.data.toString())?.[1])).toBeGreaterThan(0.8);
   }, 60_000);
 

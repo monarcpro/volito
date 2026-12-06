@@ -1,0 +1,26 @@
+{
+  "id": "one-click",
+  "name": "One click changes the picture",
+  "description": "A pointer crosses to one big button and presses it; the button's colour floods out to fill the frame, and the result is written across the new ground.",
+  "category": "scene",
+  "tags": ["turn", "click", "button", "one click", "easy", "instant", "flood", "result", "cursor"],
+  "placement": "full",
+  "duration": { "default": 4.6, "min": 3, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "kicker": { "type": "text", "label": "Line above the button", "default": "All it takes is", "maxLength": 32, "description": "empty for none" },
+    "button": { "type": "text", "label": "Button", "default": "Make my edit", "maxLength": 22 },
+    "icon": { "type": "icon", "label": "Button icon", "default": "sparkle" },
+    "result": { "type": "text", "label": "What happens", "default": "Done in *four minutes*.", "maxLength": 40, "description": "*stars* mark the accent words" }
+  },
+  "parts": { "ground": "the lit stage", "kicker": "the line above", "button": "the button", "cursor": "the pointer", "result": "the result" },
+  "beats": { "in": 0.1, "click": 1.7, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["cursor-click", "color-flood", "mask-reveal"],
+    "slots": { "button": "text", "result": "text", "kicker": "text" },
+    "why": "It shows the whole product as one action and its consequence: the viewer sees the click cause the change, which a claim of 'easy' can never do.",
+    "labels": { "in": "the line and the button arrive", "click": "the pointer presses; the colour floods the frame and the result is written" },
+    "notes": ["Use the words on your real button", "The result is an outcome the viewer wants, with a number if you have a true one"]
+  }
+}

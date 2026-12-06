@@ -31,10 +31,10 @@ function frame(t, $) {
     const bx = lx + 18 * k, br = rh * 0.22;
     m += $.circle(bx, mid, br, { fill: past ? c.accent : lit ? c.accent : "none", stroke: past || lit ? c.accent : c.line, sw: 3 * k });
     if (past) m += $.path("M" + $.fx(bx - br * 0.45) + " " + $.fx(mid) + "L" + $.fx(bx - br * 0.1) + " " + $.fx(mid + br * 0.35) + "L" + $.fx(bx + br * 0.5) + " " + $.fx(mid - br * 0.35), { stroke: $.on(c.accent), sw: 4 * k });
-    else m += $.text(String(i + 1), Object.assign({}, nf, { size: br * 1.1, x: bx, y: mid - br * 0.6, anchor: "middle", fill: lit ? $.on(c.accent) : c.mute }));
+    else m += $.text(String(i + 1), Object.assign({}, nf, { size: br * 1.1, x: bx, y: midY($, { family: nf.family, size: br * 1.1 }, mid), anchor: "middle", fill: lit ? $.on(c.accent) : c.mute }));
     const tsW = $.measure(String(r.time || ""), nf);
-    m += $.text(String(r.topic || ""), Object.assign({}, lf, { x: bx + br + 28 * k, y: mid - lf.size * 0.56, fill: past ? c.mute : c.fg, maxW: listW - (br * 2 + 60 * k) - tsW - 40 * k }));
-    m += $.text(String(r.time || ""), Object.assign({}, nf, { x: lx + listW, y: mid - nf.size * 0.55, anchor: "end", fill: lit ? c.accent : c.mute }));
+    m += $.text(String(r.topic || ""), Object.assign({}, lf, { x: bx + br + 28 * k, y: midY($, lf, mid), fill: past ? c.mute : c.fg, maxW: listW - (br * 2 + 60 * k) - tsW - 40 * k }));
+    m += $.text(String(r.time || ""), Object.assign({}, nf, { x: lx + listW, y: midY($, nf, mid), anchor: "end", fill: lit ? c.accent : c.mute }));
     if (i < n - 1) m += $.line(lx, y + rh, lx + listW, y + rh, { stroke: c.line, sw: 1.5 * k });
     list += M.part("rows", { at: at, in: "rise", distance: 20, out: "fade", box: { x: lx, y: y, w: listW, h: rh } }, m);
   });

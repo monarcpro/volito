@@ -21,6 +21,12 @@ import { packageVersion } from "./node/paths.js";
 import { formatIssues, itemOfSpec, specToOptions, validateSpec } from "./node/spec.js";
 import { loadAnySpec } from "./node/bundle.js";
 import { describeReview, reviewItem } from "./node/review.js";
+import { MIX_KINDS, MIX_NOTES, timelineText } from "./film.js";
+import { checkFilm, describeFilmCheck, loadFilm, openFilm, closeFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm } from "./node/film.js";
+import { describeMoment, isMoment, momentLine, queryMoments } from "./moments.js";
+import { momentSpec } from "./node/moments.js";
+import { MOMENT_MECHANICS, MOMENT_ROLES, SLOT_KINDS } from "./pack.js";
+import { rankItems } from "./search.js";
 import { FORMAT_NOTES, type RenderOptions, VIDEO_FORMATS, type VideoFormat, renderSheet, renderSoundFile, renderStill, renderVideo } from "./node/render.js";
 
 const source = {
@@ -138,6 +144,9 @@ export function mcpInstructions(packs: { id: string; entries: unknown[] }[]): st
     packs.length ? `${total} graphics in ${packs.length} packs: ${packs.map((p) => `${p.id} (${p.entries.length})`).join(", ")}; motion_list says what each one is.` : "",
     "Motion is open-ended: any part takes any move, ease, idle, emphasis or keyframes (motion_moves lists them) through `motion`, and `mood` + `seed` give a new choreography for every seed.",
     "The preview, still, check, review, render and sound tools take an `item`, your own `code`, or a Graphic spec (`spec`: a .json file with \"volito\": 1, or a .volito bundle) that keeps the whole recipe; motion_validate checks a spec before rendering.",
+    "For a whole film, start from Moments: motion_moments finds timed passages that already work (hooks, turns, proofs, calls to action) with slots for your own subject, motion_moment gives one's written spec, and motion_film puts moments and items on one timeline with transitions and one sound track (validate, preview, check, render).",
+    "motion_search ranks every graphic and moment against words (\"a number that counts up\"); search before writing your own.",
+    "motion_check also audits the layout of settled frames: labels off centre in their pills, icons not level with text, text past an edge, over other text, off the frame or hard to read. Fix what it reports before rendering; in your own code centre text with midY / textMid / stackY and pick colours with readable (motion_api).",
     "To make something no item covers, write a program against motion_api (it includes 3D scenes and world maps) and use the same tools with `code`.",
     "Every render can carry sound Volito synthesises itself (motion_render with sound: true, or motion_sound for the track alone): a program's own sound($) cues, else the right pops, whooshes, ticks and hits read from its motion.",
   ]
@@ -353,6 +362,102 @@ export function createMcpServer(opts: { packs?: string[] } = {}): McpServer {
         if (rep.errors.length) lines.push(`Errors:\n${formatIssues(rep.errors, "-")}`);
         if (rep.warnings.length) lines.push(`Warnings (it renders, but not as written):\n${formatIssues(rep.warnings, "-")}`);
         return text(lines.join("\n"));
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "motion_search",
+    { title: "Search graphics and moments", description: "The closest graphics and moments to what you describe, best first: words are matched with their relatives (stat finds number, counter, metric), rare words weigh more. Use it before writing your own program.", inputSchema: { query: z.string().describe('What you need, in plain words: "someone typing a question", "logo at the end", "a number that counts up".'), limit: z.number().int().min(1).max(30).optional() } },
+    async ({ query, limit }) => {
+      try {
+        const hits = rankItems(lib().items, query, { limit: limit ?? 10 });
+        return text(hits.length ? hits.map((h) => `${h.item.ref} · ${h.item.moment ? `${h.item.moment.role} moment` : h.item.placement} · ${h.item.duration.default}s — ${h.item.name}: ${h.item.description}`).join("\n") : "Nothing close. Try other words, or motion_list.");
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "motion_moments",
+    {
+      title: "Browse the Moments library",
+      description: `Moments are timed passages of a film that already work, each a composed scene with slots for your own subject: hooks (stop the scroll), turns (bring the product in), proofs (show it is true) and calls to action. Returns each one's ref, role, length, how it moves, why it works and the slots to fill. Filter by role (${MOMENT_ROLES.join(", ")}), a mechanic, a slot kind, or describe what you need in words (ranked). Then motion_moment for one's full spec, and motion_film to put several on a timeline.`,
+      inputSchema: { query: z.string().optional().describe('Words, ranked: "typing a question", "customer quote", "numbers counting".'), role: z.enum(MOMENT_ROLES).optional(), mechanic: z.enum(MOMENT_MECHANICS).optional(), slot: z.enum(SLOT_KINDS).optional().describe("Moments that take this kind of thing from you (logo, stat, screenshot, quote …).") },
+    },
+    async ({ query, role, mechanic, slot }) => {
+      try {
+        const hits = queryMoments(lib().items, { search: query, role, mechanic, slot, limit: query ? 12 : undefined });
+        return text(hits.length ? hits.map((h) => `${momentLine(h.item)}\n  why: ${h.item.moment.why}`).join("\n") : "No moments match.");
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "motion_moment",
+    { title: "A moment's spec", description: "Everything about one moment: what it shows, why it works, the slots that are yours to fill (with the example each ships with and how much it holds), its options, its timeline of named beats, when it settles and how long it holds (measured from its own frames), and what moves when. `sheet: true` adds a contact sheet image; `code: true` its source.", inputSchema: { moment: z.string().describe('A moment: "moments/stat-punch" or "stat-punch".'), aspect: z.string().optional(), style: z.string().optional(), sheet: z.boolean().optional(), code: z.boolean().optional() } },
+    async ({ moment, aspect, style, sheet, code }) => {
+      try {
+        const item = findItem(moment, lib());
+        if (!isMoment(item)) return failure(new Error(`${item.ref} is a graphic, not a moment (motion_moments lists them)`));
+        const opts = { ...(aspect ? { aspect: parseAspect(aspect) } : {}), ...(style ? { style: styleOf(style) } : {}) };
+        const spec = await momentSpec(item, opts);
+        const body = `${describeMoment(spec)}${code ? `\n\nSource:\n${item.code}` : ""}`;
+        if (!sheet) return text(body);
+        const r = await renderSheet(item, opts);
+        return { content: [{ type: "image" as const, data: r.png.toString("base64"), mimeType: "image/png" }, { type: "text" as const, text: body }] };
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "motion_film",
+    {
+      title: "Make a film from several graphics",
+      description: `A film is several graphics on one timeline, rendered as one video with one sound track: { "volito": 1, "aspect": "16:9", "style": "premiere", "sound": { "bed": "Dm" }, "scenes": [ { "id": "hook", "item": "moments/question-typed", "props": {…} }, { "id": "turn", "item": "moments/product-reveal", "transition": "zoom" }, { "id": "name", "item": "essentials/lower-third", "start": "turn.start + 1.2", "props": {…} } ] }. Full-frame scenes follow one another; overlays ride on top; a start is seconds or a place on another scene ("hook", "hook - 0.4", "turn.start + 1"). Transitions the film draws: ${MIX_KINDS.map((k) => `${k} (${MIX_NOTES[k]})`).join("; ")}; or { "item": "transitions/ink" }. Actions: validate (shape, every scene's props, the timeline, and any moment slot still on its example), timeline, preview (a contact sheet of every scene and transition, as an image), still (one frame at t), check (validate plus every scene's own check and layout audit), render (a file; mp4 by default).`,
+      inputSchema: {
+        film: z.union([z.string(), z.record(z.string(), z.unknown())]).describe("A path to a film .json, or the film itself"),
+        action: z.enum(["validate", "timeline", "preview", "still", "check", "render"]).optional().describe("Default: validate."),
+        t: z.number().optional().describe("still: seconds into the film."),
+        out: z.string().optional().describe("render / still: the file to write."),
+        format: z.enum(VIDEO_FORMATS).optional(),
+        width: z.number().int().min(16).max(8192).optional(),
+        fps: z.number().int().min(1).max(120).optional(),
+        sound: z.boolean().optional().describe("render: mux the film's sound even when the film file does not ask for it."),
+        motionBlur: z.boolean().optional().describe("render: a camera's shutter — fast movers and transitions streak, still things stay sharp."),
+      },
+    },
+    async (a) => {
+      try {
+        const loaded = loadFilm(a.film as string | Record<string, unknown>);
+        const action = a.action ?? "validate";
+        if (action === "validate" || action === "timeline") {
+          const rep = validateFilm(loaded.film, { dir: loaded.dir, lib: lib() });
+          return text(`${rep.ok ? "Valid." : "Not valid."}\n${describeFilmCheck(rep)}`);
+        }
+        if (action === "check") return text(describeFilmCheck(await checkFilm(loaded, lib())));
+        if (action === "preview") {
+          const r = await renderFilmSheet(loaded, lib());
+          return { content: [{ type: "image" as const, data: r.png.toString("base64"), mimeType: "image/png" }, { type: "text" as const, text: `frames at ${r.times.map((t) => `${t.toFixed(2)}s`).join(", ")}${warnings(r.warnings)}` }] };
+        }
+        if (action === "still") {
+          const fs = await openFilm(loaded, lib(), { ...(a.width ? { width: a.width } : {}) });
+          try {
+            const r = await renderFilmStill(fs, a.t ?? fs.duration / 2, a.out);
+            return { content: [{ type: "image" as const, data: r.data.toString("base64"), mimeType: "image/png" }, { type: "text" as const, text: `${r.file ?? "film"} · ${r.width}×${r.height} at ${r.t.toFixed(2)} s of ${fs.duration.toFixed(2)} s\n${timelineText(fs.timeline)}` }] };
+          } finally {
+            await closeFilm(fs);
+          }
+        }
+        const r = await renderFilm(loaded, lib(), { ...(a.format ? { format: a.format as VideoFormat } : {}), ...(a.out ? { out: a.out } : { outDir: "motion-renders" }), ...(a.fps ? { fps: a.fps } : {}), ...(a.width ? { width: a.width } : {}), ...(a.sound ? { sound: true } : {}), ...(a.motionBlur ? { motionBlur: true } : {}) });
+        return text(`Rendered ${r.file}\n${r.format} · ${r.scenes} scenes · ${r.width}×${r.height} · ${r.fps} fps · ${r.duration.toFixed(2)} s · ${r.frames} frames${r.bytes ? ` · ${(r.bytes / 1e6).toFixed(1)} MB` : ""}${r.sound ? ` · sound: ${r.sound.cues.length} cues${r.sound.bed ? ` on a ${r.sound.bed.key} ${r.sound.bed.mode} bed` : ""}` : ""} · took ${(r.ms / 1000).toFixed(1)} s${warnings(r.warnings)}`);
       } catch (err) {
         return failure(err);
       }

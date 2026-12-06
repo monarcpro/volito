@@ -1,6 +1,6 @@
 // Two lines of script set as fine outlines; each word fills in as it is said, the word being said in gold.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -17,5 +17,5 @@ function frame(t, $) {
     const q = writeP($, t, u, 1);
     if (q > 0) fills += writeOn($, u, size, q, $.text(u.w, Object.assign({}, f, { fill: j === ci ? gold : "#FFFFFF" })));
   });
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, lines + fills)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($) }, lines + fills)));
 }

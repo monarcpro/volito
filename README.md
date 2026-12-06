@@ -26,10 +26,10 @@ By [MONARC STUDIOS](https://monarcpro.app), the team behind MONARC PRO. Volito i
 inside the [MONARC PRO](https://monarcpro.app) video editor, opened up; the name is Latin for “to flutter”.
 Every graphic is a small program — `function frame(t, $)` returns the SVG of one frame — so it is
 readable, diffable, seekable to any frame, and something an AI agent can write and fix. It ships with
-217 ready-made graphics in fifteen packs (3D, maps, transitions, kinetic type, captions on the voice, interactive UI and filter effects among them), 36 brand styles,
-sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG.
+241 ready-made graphics in sixteen packs (3D, maps, transitions, kinetic type, captions on the voice, interactive UI, filter effects and a library of film Moments among them), 37 brand styles,
+sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG — one graphic, or a whole film of them on one timeline.
 
-- **One design, every brand.** Items draw with colour roles and faces, not fixed colours: pass one of 36
+- **One design, every brand.** Items draw with colour roles and faces, not fixed colours: pass one of 37
   built-in styles, your `DESIGN.md`, or a couple of overrides, and the whole pack re-skins.
 - **One design, every aspect.** Layouts follow the canvas and keep to title-safe areas, including the
   space platforms reserve on 9:16. 16:9, 9:16, 1:1 and 4:5 from the same item.
@@ -41,6 +41,11 @@ sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server
   key — and a program can design its own cues beside its frames.
 - **Agent-native.** An MCP server gives Claude Code, Cursor and other agents tools to find, preview (as an
   image they can see), check and render graphics — or to write their own.
+- **Lined up, and proven so.** Text is centred by each face's real metrics, and `volito check` measures every
+  frame: a label off-centre in its pill, text over text, past its card, hidden under a sticker, hard to read on
+  its ground, or lost on bright or dark footage is reported before you render. The whole library passes it.
+- **Films, not only clips.** Moments are timed passages that already work (hooks, turns, proofs, calls to
+  action) with slots for your subject; a film file puts them on one timeline with transitions and one sound track.
 - **Many scripts.** Latin, Latin Extended, Vietnamese, Cyrillic, Greek and Devanagari (Hindi), shaped properly.
 
 <p align="center">
@@ -51,7 +56,7 @@ sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server
 ```bash
 npx volito render lower-third \
   --prop name="Priya Sharma" --prop role="Product designer" \
-  --style ember --aspect 16:9 --out priya.mov
+  --style premiere --aspect 16:9 --out priya.mov
 ```
 
 ## Install
@@ -67,9 +72,9 @@ stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with li
 
 ## The packs
 
-<img src=".github/assets/packs.jpg" alt="217 graphics in 15 packs: a render from each of Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Promo, UI and Effects" width="100%">
+<img src=".github/assets/packs.jpg" alt="241 graphics in 16 packs: a render from each of Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Promo, UI, Effects and Moments" width="100%">
 
-217 graphics in fifteen packs. Every one takes any brand style and any aspect, and every part of it takes any move.
+241 graphics in sixteen packs. Every one takes any brand style and any aspect, and every part of it takes any move.
 
 | Pack | Items |
 | --- | --- |
@@ -89,8 +94,82 @@ stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with li
 | **UI** (5) | Interactive states (see *Interactive states*): `button` (idle, hover, press, loading, done) · `toggle` · `like` (rolling count) · `loader` (success or failure) · `bell` (badge, read) |
 | **Effects** (6) | SVG filters, no GPU: `grain` (film grain, re-rolled every film frame) · `light-leak` · `glass` (frosted card over drifting colour) · `chromatic` (channels split and snap) · `warp` (liquid ripple settling) · `neon` (flickers on) |
 
+| **Moments** (24) | Passages of a film, full-frame, each holding to its cut (see *Moments*). Hooks: `question-typed` · `stat-punch` · `three-word-cut` · `headline-reveal` · `static-caption` · `problem-stack`. Turns: `product-reveal` · `one-click` · `old-new-wipe` · `word-swap` · `whip-to-answer` · `window-pullback`. Proofs: `browser-demo` · `feature-trio` · `checklist-run` · `metric-wall` · `logo-wall` · `testimonial` · `steps-flow` · `speed-race`. Calls to action: `cta-button` · `logo-lockup` · `url-type` · `recap-close` |
+
 `volito info <item>` lists every prop. To see them all live, serve this package's folder and
 open `examples/gallery.html`.
+
+## Moments
+
+A launch film is a handful of passages that each do one job: a hook stops the scroll, a turn brings the
+product in, proofs show it is true, a call to action closes. The Moments library is those passages, ready:
+24 composed full-frame scenes with lit grounds and a camera, each saying why it works and which props are
+*slots* — the places your own subject goes (a name, a stat, a logo, a screenshot, a quote, a list).
+
+```bash
+volito moments                               # the library by role
+volito moments "customer quote with stars"   # ranked by what you describe
+volito moments --role proof --slot stat      # by role, mechanic or the kind of thing you have
+volito moment stat-punch                     # one moment's spec: why it works, its slots, its timeline
+volito render moments/stat-punch --prop value=42 --prop suffix=% --prop label="of viewers *stay*"
+volito moments --export moments/             # a clip, a still, a sheet and a spec for each, with manifest.json
+```
+
+`volito new my-claim --moment` starts your own from a template (a lit ground, a block centred by measurement,
+its `moment` block). Its folder goes anywhere an item does — a film scene's `"item"`, `volito render ./my-claim` —
+and in a pack of your own (`--packs`) it joins the library, the manifest and the search.
+
+A moment's spec is measured from its own frames: when it settles, how long it holds, what moves when, and
+the named beats you can move with `--beat`. `*stars*` in a headline set those words in the brand's accent
+face. `--json` (or `--export`) gives the library as a manifest (`volito-moments/1`): for each moment its role
+(`hook`, `turn`, `proof`, `cta`), position, mechanics (`counter`, `typewriter`, `camera-push`, `wipe-reveal` …),
+slots, why, timeline labels, a fingerprint of its code, and with `--export` its clip, still and sheet.
+
+## Films
+
+A film is several graphics on one timeline, rendered as one video with one sound track.
+
+```bash
+volito film question-typed product-reveal browser-demo cta-button --out launch.json   # start from moments
+volito validate launch.json        # shape, every scene's props, the timeline, slots still on their example
+volito timeline launch.json        # scenes as bars
+volito sheet launch.json           # a contact sheet: every scene and every transition
+volito render launch.json --sound --motion-blur --out launch.mp4
+```
+
+```json
+{
+  "$schema": "https://volito.dev/schema/film.v1.json",
+  "volito": 1,
+  "aspect": "16:9",
+  "style": "premiere",
+  "transition": "zoom",
+  "sound": { "bed": "Dm" },
+  "scenes": [
+    { "id": "hook", "item": "moments/question-typed", "props": { "question": "Why does every edit take a week?", "answer": "It takes *four minutes* now." } },
+    { "id": "turn", "item": "moments/product-reveal", "start": "hook - 0.3", "props": { "name": "Tempo", "tagline": "The edit, *done*" } },
+    { "id": "proof", "item": "moments/metric-wall", "transition": { "kind": "push", "direction": "left" } },
+    { "id": "close", "item": "moments/cta-button", "transition": { "item": "transitions/ink" } }
+  ]
+}
+```
+
+- **Placing scenes.** Full-frame scenes follow one another; overlays (captions on a voice-over, a name over
+  footage) ride on top, starting with the scene listed before them unless they say when. A `start` is seconds,
+  or a place on another scene: `"hook"` (its end), `"hook - 0.3"` (0.3 s before it: the turn comes in over the
+  hook), `"turn.start + 1.2"`, `"prev"`. `track` layers scenes; `from` and `rate` play a scene's own time from a
+  point and at a speed; `duration` cuts it. Options on the command line win over the file: `--aspect 9:16`
+  re-lays the whole film, `--style` re-skins it.
+- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris` and `zoom` are drawn by the film itself
+  (the outgoing scene holds its last frame under the incoming one); `{ "item": "transitions/ink" }` lays any
+  item of the transitions pack over the cut. A film-level `transition` is the default between full-frame scenes.
+- **One sound track.** With `--sound` (or `"sound"` in the file) every scene's own cues are placed at film
+  time, over an optional bed in a key.
+- **Motion blur.** `--motion-blur` (or `"motionBlur": { "shutter": 180, "samples": 12 }`) opens a shutter:
+  fast movers and transitions streak, still frames are drawn once and stay sharp. It works on single graphics too.
+- **A stretch of it.** `--from 4 --to 9` renders only those seconds (of a film or a graphic).
+- `volito check launch.json` runs every scene's own check and layout audit; `volito schema film` prints the
+  JSON Schema. A scene is an `item`, a `program` file or inline `code`, with the same options a Graphic spec takes.
 
 ## Motion without limits
 
@@ -197,6 +276,11 @@ volito render captions/tape-bars --words talk.json --style cobalt --prop palette
 phrase around its key word (the longest one when none is marked). Styles with colours of their own take
 `palette: brand` to use the brand's accents instead. Over footage, render ProRes 4444 or WebM with alpha.
 
+Captions are made for footage nobody has seen: key words take the brand's accent as it reads on video (a deep
+blue is lifted, a near-black one gives way to the brand's other colour — `videoColors($)` in your own
+programs), and bare words carry a tight shadow (`videoShadow($, size)`) so they hold on a bright sky as well as
+a night shot.
+
 ### As the look of an editor's caption track
 
 An editor that keeps captions as cues (each one edited, split and translated there) can draw the track with
@@ -270,7 +354,11 @@ volito sheet title-card --mood playful --seed 7   # a new choreography
 volito sheet stat --prop value=72 --prop suffix=% --prop chart=ring   # frames across time, one PNG
 volito still title-card --aspect 9:16 --t 1.5 --out frame.png
 volito render banner --prop headline="Doors open at 9" --format webm --out banner.webm
-volito check ./my-graphic.js                  # run it at every aspect, report problems
+volito check ./my-graphic.js                  # run it at every aspect, report problems (errors and layout)
+volito search "a number that counts up"       # the closest graphics and moments, best first
+volito moments --role hook                    # the Moments library (see *Moments*)
+volito film stat-punch one-click cta-button --out film.json   # start a film (see *Films*)
+volito render lower-third --motion-blur --from 0.2 --to 1.4    # a shutter; a stretch of the time
 ```
 
 ### Graphic specs
@@ -279,7 +367,7 @@ Any set of options can be saved as a spec: one JSON file for one graphic that ev
 of an item. Keep it in your repo, review it, hand it to an agent; options on the command line win over it.
 
 ```bash
-volito spec lower-third --prop name="Priya Sharma" --style ember --aspect 9:16 --out priya.volito.json
+volito spec lower-third --prop name="Priya Sharma" --style premiere --aspect 9:16 --out priya.volito.json
 volito validate priya.volito.json            # its props, parts, files and aspect against the item
 volito render priya.volito.json --prop role="Founder"
 volito schema                                # the JSON Schema (also at https://volito.dev/schema/graphic.v1.json)
@@ -316,6 +404,29 @@ when it leaves (with a warning when the entrance is slow or the hold too short f
 an overlay sits under Reels', Shorts' and TikTok's interface at 9:16, and a contact sheet per aspect in
 `volito-review/<item>/` with a `review.md`.
 
+### The layout audit
+
+`volito check` (and `review`, the MCP `motion_check`) also measures the frames themselves. It reads each
+frame's SVG — transforms, clips, the real ink box of every line from the font files — at moments where the
+picture holds still, and reports what a viewer would see:
+
+| Finding | |
+| --- | --- |
+| `text_off_centre` | a label sitting high or low in its pill, button or box (measured on the capitals, not the em box) |
+| `text_off_line` | an icon or dot not level with the text beside it |
+| `uneven_padding` | more room on one side of a label than the other |
+| `text_past_edge` · `text_clipped` · `text_off_frame` | text running past its card, cut by its clip, or off the canvas |
+| `text_overlap` · `text_covered` | text drawn over text; letters hidden under a shape drawn after them |
+| `low_contrast` | text that does not stand out from what is really behind it (WCAG ratio, measured on pixels) |
+| `bare_on_video` | an overlay's words set straight on the footage in a colour a bright or a dark frame would swallow |
+| `text_small` | text under the size a phone screen can read |
+
+Warnings are what a viewer would notice; notes are worth a look. `--strict-layout` turns warnings into errors
+(for CI), `--no-layout` skips the audit, and an item that breaks a rule on purpose (a ticker running under
+its label) says so in its `item.json`: `"audit": { "allow": ["text_covered"] }`. In a program, centre by
+measurement and the audit has nothing to say: `midY($, font, cy)`, `stackY($, fonts, gap, cy)`,
+`textMid($, str, { cy })`, `readable($, color, ground)`, and for words over video `videoColors($)`.
+
 | Option | |
 | --- | --- |
 | `--prop name=value` | a prop (repeat). Lists: `"a; b; c"`. Chart rows: `"Label: 42; Other: 17"` |
@@ -331,6 +442,9 @@ an overlay sits under Reels', Shorts' and TikTok's interface at 9:16, and a cont
 | `--beat in=0.4 --beat out=-0.6` | move the entrance and exit (negative counts from the end) |
 | `--sound` · `--bed Dm` · `--sound-level x` · `--sound-out file.wav` | a sound track synthesised by Volito (see *Sound design*), a pad in a key, its level, the track alone |
 | `--packs <dir>` | more packs (also `VOLITO_PACKS`) |
+| `--motion-blur` · `--shutter deg` · `--blur-samples n` | a camera's shutter: movers streak, still frames stay sharp |
+| `--from s` · `--to s` | render a stretch of the time |
+| `--strict-layout` · `--no-layout` | `check`: layout warnings as errors, or no layout audit |
 | `--format mov\|webm\|mp4\|hevc\|gif\|png` | for `render`; `png`/`svg` for `still` |
 
 | Format | |
@@ -371,6 +485,10 @@ Cursor, Windsurf and other MCP clients:
 | `motion_moves` | every move, ease, idle, hit and mood the `motion` settings take |
 | `motion_validate` | check a Graphic spec (inline or a file) against its item before rendering |
 | `motion_review` | timing, 9:16 platform safe zones and a contact sheet per aspect, measured before rendering |
+| `motion_search` | the closest graphics and moments to a description, best first |
+| `motion_moments` | the Moments library by role, mechanic, slot or words — each with why it works |
+| `motion_moment` | one moment's spec: its slots, timeline and measured timing (a contact sheet with `sheet: true`) |
+| `motion_film` | a film of several graphics: validate, timeline, preview (a sheet as an image), still, check, render |
 | `motion_api` | the program API and the motion kit, for writing new graphics |
 
 The preview, still, check, review, render and sound tools take an `item`, your own `code` or a `spec` file, plus `motion`, `mood`, `seed` and `speed`. A ready-made agent skill is in `skills/volito/SKILL.md` — `npx volito init` installs it for Claude Code, `npx skills add monarcpro/volito` for other agents, or copy it
@@ -384,7 +502,7 @@ import { findItem, renderVideo, renderStill, renderSheet, checkItem } from "voli
 const item = findItem("essentials/lower-third");
 const result = await renderVideo(item, {
   props: { name: "Priya Sharma", role: "Product designer" },
-  style: "ember",                 // or the text of a DESIGN.md, or { colors, fonts, … }
+  style: "premiere",              // or the text of a DESIGN.md, or { colors, fonts, … }
   colors: { accent: "#00A86B" },  // overrides
   aspect: "9:16",
   out: "priya.mov",
@@ -470,9 +588,12 @@ beat names; `play` is `once`, `loop` or `hold`; `next` hands a finished `once` o
 
 ## Brand styles
 
-36 built in. MONARC PRO's: `ember`, `cream`, `mono`, `neon`, `pop`, `studio`, and the explainer art
-styles `whiteboard`, `sketch`, `pastel`, `pixel`, `collage`, `diorama`, `clay`, `storybook`. And Volito's
-own, each with an animated pattern for a ground:
+37 built in; a graphic with no style of its own or its pack's draws in `premiere`. MONARC PRO's: `cream`,
+`mono`, `neon`, `pop`, `studio`, and the explainer art styles `whiteboard`, `sketch`, `pastel`, `pixel`,
+`collage`, `diorama`, `clay`, `storybook` (`ember`, the editor's old default, still resolves by name but is no
+longer offered). Volito's film styles `premiere` (dark: near-black ground, electric blue, a lime second accent,
+an italic serif for accent words) and `matinee` (its light twin). And Volito's own, each with an animated
+pattern for a ground:
 
 | Style | Look | Pattern |
 | --- | --- | --- |
@@ -585,11 +706,14 @@ pnpm test
 node dist/cli.js sheet lower-third --mood playful --seed 7 --out sheet.png
 ```
 
-`node scripts/review.mjs <aspect> <style> [items | pack:<id>] [times]` writes contact sheets to `out/`,
+`node scripts/audit.mjs [packs] [aspects] [style]` runs the layout audit over the library (it must print no
+warning), `node scripts/overview.mjs [packs] [aspect] [style] [--ground dark|bright|both]` draws one sheet per
+pack with every item on it (overlays and captions on stand-in footage),
+`node scripts/review.mjs <aspect> <style|own> [items | pack:<id>] [times]` writes contact sheets to `out/`,
 `node scripts/styles.mjs [styles] [items]` one row per style, `node scripts/strip.mjs <items> <aspect> <style>
 <times> '<props JSON>'` the same props across several items,
-`node scripts/variants.mjs <item>` one item under many seeds, and `node scripts/demo-grid.mjs <item>` a 3×3
-video of nine choreographies.
+`node scripts/variants.mjs <item>` one item under many seeds, `node scripts/demo-grid.mjs <item>` a 3×3
+video of nine choreographies, and `node scripts/packs-image.mjs` redraws this page's packs image from the library.
 
 The engine in `src/engine/` (the runtime every program draws with, its sandbox and the brand styles) is the
 same code MONARC PRO uses, copied from MONARC PRO's core so this repo stands alone; `src/engine/SOURCE.json`

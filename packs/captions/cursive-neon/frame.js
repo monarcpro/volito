@@ -1,6 +1,6 @@
 // A neon sign in a flowing script: each word's pink tube buzzes on as it is said, the words still to come in dark glass, the key word in blue.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";

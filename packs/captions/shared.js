@@ -196,6 +196,9 @@ function vignette($, a) {
   return $.rect(0, 0, W, H, { fill: "url(#" + id + ")" });
 }
 
+/** The shadow captions carry over video (the kit's videoShadow: tight, dark, sized to the type, one cheap pass). */
+function capShadow($, size) { return videoShadow($, size); }
+
 /** An ease that overshoots a little and settles. */
 function settle(x) {
   const c1 = 1.70158, c3 = c1 + 1;
@@ -302,8 +305,8 @@ function lookFont($, f, size) {
 /** A look's colour, swapped for the brand's accents when `palette` is "brand". */
 function lookColor($, L, x) {
   if ($.data.palette !== "brand" || !x) return x;
-  if (x === L.hero) return $.c.accent;
-  if (x === L.hero2) return $.c.accent2;
+  if (x === L.hero) return videoColors($).accent;
+  if (x === L.hero2) return videoColors($).accent2;
   return x;
 }
 
@@ -429,7 +432,7 @@ function lineLook(t, $, L) {
     }
   });
   let s = back + glow + front;
-  if (L.shadow) s = $.g({ extra: 'filter="url(#mg-' + L.shadow + ')"' }, s);
+  if (L.shadow) s = $.g({ extra: capShadow($, size * (L.shadow === "md" ? 1.5 : 1)) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, g, t, s));
 }
 

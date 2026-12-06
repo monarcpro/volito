@@ -1,6 +1,6 @@
 // Words written on in a signature script as they are said, a glowing pen tip leading the stroke and a swoosh drawn under the line.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -29,5 +29,5 @@ function frame(t, $) {
     const d = "M" + (x0 - size * 0.1) + " " + (y + size * 0.06) + " C" + (x0 + (x1 - x0) * 0.35) + " " + (y - size * 0.1) + " " + (x0 + (x1 - x0) * 0.7) + " " + (y + size * 0.12) + " " + (x1 + size * 0.3) + " " + (y - size * 0.1);
     s += $.path(d, { stroke: blush, sw: size * 0.035, draw: $.E.out3($.clamp(done / 0.4)) });
   }
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, s + tip)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($) }, s + tip)));
 }

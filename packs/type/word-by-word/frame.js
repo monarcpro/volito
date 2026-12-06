@@ -15,7 +15,7 @@ function frame(t, $) {
   const font = w.marked ? Object.assign({}, $.font("accent")) : Object.assign({}, $.font("display"), { ls: -0.035 });
   const f = fitFont($, w.word, w.marked ? "accent" : "display", Math.min(A.h * 0.5, (w.marked ? 340 : 280) * k), A.w * 0.94, { ls: w.marked ? -0.01 : -0.035 });
   const pop = 1 + 0.22 * (1 - $.E.out3($.clamp(loc / 0.14))), rot = (i % 2 ? 1 : -1) * 2.5 * (1 - $.E.out3($.clamp(loc / 0.2)));
-  fr += '<g transform="translate(' + W / 2 + " " + H / 2 + ") rotate(" + rot + ") scale(" + pop + ") translate(" + -W / 2 + " " + -H / 2 + ')">' + $.text(w.word, Object.assign({}, f, { x: W / 2, y: H / 2 - f.size * 0.56, anchor: "middle", fill: ink })) + "</g>";
+  fr += '<g transform="translate(' + W / 2 + " " + H / 2 + ") rotate(" + rot + ") scale(" + pop + ") translate(" + -W / 2 + " " + -H / 2 + ')">' + $.text(w.word, Object.assign({}, f, { x: W / 2, y: midY($, f, H / 2), anchor: "middle", fill: ink })) + "</g>";
   s += M.part("words", { at: tin, in: "none" }, fr);
   return s;
 }

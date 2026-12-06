@@ -16,7 +16,7 @@ function frame(t, $) {
     const txt = $.case(String(p.label)), tw = $.measure(txt, lf) + 40 * k, th = lf.size * 1.55;
     const above = b.y - pad - th > 20 * k;
     const tx = Math.min(W - tw - 20 * k, Math.max(20 * k, b.x - pad)), ty = above ? b.y - pad - th + 4 * k : b.y + b.h + pad - 4 * k;
-    const tab = $.rect(tx, ty, tw, th, { r: 10 * k, fill: col }) + $.text(txt, Object.assign({}, lf, { x: tx + 20 * k, y: ty + (th - lf.size) / 2 - 1 * k, fill: $.on(col) }));
+    const tab = $.rect(tx, ty, tw, th, { r: 10 * k, fill: col }) + $.text(txt, Object.assign({}, lf, { x: tx + 20 * k, y: midY($, lf, ty + th / 2), fill: $.on(col) }));
     s += M.part("label", { at: tin + 0.55, in: "drop", distance: 24, ease: "bouncy", out: "fade", box: { x: tx, y: ty, w: tw, h: th } }, tab);
   }
   return s;

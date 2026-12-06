@@ -1,6 +1,6 @@
 // A poster lockup: each phrase's key word in huge condensed capitals filled with a cool tide-blue gradient, the other words in a white serif laid across it.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";
@@ -16,5 +16,5 @@ function frame(t, $) {
   const sf = { family: "Playfair Display", weight: 400, ls: -0.01, size: kf.size * 0.24 };
   s += lockRun($, t, L.before, sf, W / 2, ky + kf.size * 0.36, "middle", "#FFFFFF").s;
   s += lockRun($, t, L.after, sf, W / 2, ky + kf.size * 1.02, "middle", "#FFFFFF").s;
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: 'filter="url(#mg-md)"' }, s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($, 100 * $.k) }, s)));
 }

@@ -7,7 +7,7 @@
 const WORLD = { x: -1e7, y: -1e7, w: 2e7, h: 2e7 };
 
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W, H = $.H;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W, H = $.H;
   const A = safeArea($), M = motion($, t);
   const tin = $.beat("in", 0.15);
   let s = "";
@@ -45,7 +45,8 @@ function frame(t, $) {
     $.def('<filter id="' + id + '" filterUnits="userSpaceOnUse" x="' + -W * 0.1 + '" y="' + -H * 0.1 + '" width="' + W * 1.2 + '" height="' + H * 1.2 + '"><feGaussianBlur stdDeviation="' + (Math.round(bx * 2) / 2) + " " + (Math.round(by * 2) / 2) + '"/></filter>');
     g = '<g filter="url(#' + id + ')">' + g + "</g>";
   }
-  if (p.ground === "none") g = $.g({ extra: 'filter="url(#mg-sm)"' }, g);
+  // Over video the words carry a shadow (the vignette darkens the edges, not the middle where they sit).
+  if (p.ground !== "panel") g = $.g({ extra: capShadow($) }, g);
   return s + M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.3, outDur: 0.26, vary: false }, g);
 }
 

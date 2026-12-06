@@ -1,6 +1,6 @@
 // Letters rise into place one after another as each word is said, and the line keeps riding a gentle wave.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -23,7 +23,7 @@ function frame(t, $) {
       s += $.text(ch, Object.assign({}, f, { x: x, y: u.y + rise + swell, fill: fill, op: $.clamp(ls / 0.08) }));
     });
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

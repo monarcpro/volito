@@ -43,6 +43,35 @@ Layout (always there)
   landOn($, str, fallback, after) → when the first spoken word of str starts (0.08 s early), else fallback
   widest($, lines, font) · avatar($, imageProp, cx, cy, r, {name, fill, ring}) · appIcon($, icon, x, y, size, {fill}) · initials(name)
 
+Alignment (always there) — text placed by measurement, not by eye. $.text's y is the top of an em box; where the
+capitals sit in it differs from face to face, so a constant like "cy - size * 0.56" is centred in one brand and
+high in the next. These read each face's real capital height:
+  midY($, font, cy) → the y that centres a line's capitals on cy (a label in a pill, a number in a badge, text beside an icon)
+  textMid($, str, {...text options, cy}) → $.text with its capitals centred on cy
+  capTopY($, font, top) → the y that puts the top of the capitals exactly at 'top' (flush with a card's or a picture's edge)
+  stackY($, [fontA, fontB, …], gap, cy) → a y for each line of a stack (a name over a role) so the stack is centred on cy
+  capSize($, font) → the capitals' height in px · faceMetrics($, family) → {cap, x} in em
+  font is {family, size}: what $.font("display") + a size gives you. $.chip and $.button already centre their labels this way.
+
+Colour that reads (always there) — contrast measured as WCAG does:
+  readable($, color, ground, min = 4.5) → color, moved toward the brand's ink or paper just far enough to read on ground
+      (3 for large type). Use it for accent-coloured text: an accent chosen for fills is often too pale to be type.
+  pickReadable([colors], ground, min = 3) → the first that reads there · contrastOf(a, b) → the ratio, 1–21
+  $.on(fill) picks ink or paper by the same measure; $.c.mute and accent-coloured $.text are kept readable on the ground.
+  volito check reports what still does not line up or read (text_off_centre, text_off_line, text_past_edge, text_overlap,
+  text_covered, text_off_frame, text_clipped, low_contrast, bare_on_video): fix those before you look at a frame.
+
+Type on video (always there) — an overlay has no ground of its own, so its bare words must read on any footage:
+  videoColors($) → a copy of $.c for words and marks set straight on the video: accent and accent2 kept when a dark frame
+      would not swallow them, a deep one lifted toward white just far enough, a near-black one swapped for the brand's
+      other colour; plus .text (the light colour to set words in) and .shade (the dark one, for a plate or a shadow).
+  videoShadow($, size) → the shadow bare words carry over video (tight, dark, sized to the type, one cheap pass), as the
+      attribute for their group: $.g({ extra: videoShadow($, font.size) }, words)
+  Rules a caption or a bare title follows: words in videoColors($).text (never $.c.fg, which is dark in a light brand),
+  highlights in videoColors($).accent, and something under them — a plate, an outline (stroke + sw), or videoShadow.
+  volito check lays every overlay on a bright frame and a dark one and reports bare_on_video for words either would
+  swallow; text_covered for letters a later shape hides.
+
 Patterns (always there) — sixteen animated grounds in the brand's colours, pure functions of t:
   $.pattern(t, kind, {box, color, color2, a (strength), scale, speed, angle, at: [x, y], count, seed, r}) → markup
   kinds: dots · plus · graph · hatch · stripes · checker · halftone · dither · waves · rings · mesh · confetti · bauhaus · tiles · pills · sunburst

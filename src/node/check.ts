@@ -7,6 +7,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { type Aspect, ASPECT_NAMES, type BuildOptions, type MotionItem } from "../pack.js";
 import { fontFilesForDocument } from "./fonts.js";
+import { type LayoutFinding, auditProgram, describeFindings } from "./layout.js";
 import { frameDocument, openSession, resvgOptions } from "./render.js";
 
 export interface AspectReport {
@@ -20,6 +21,12 @@ export interface AspectReport {
   slowestMs: number;
   /** The graphic drew nothing at any sampled time. */
   blank: boolean;
+  /**
+   * What the layout audit measured on its settled frames: labels off centre in their pills, icons not level with
+   * their text, text past an edge, over other text, off the frame or hard to read (see layout.ts). Warnings are
+   * what a viewer would see; notes are worth a look. They never fail the check: `strictLayout` does.
+   */
+  layout: LayoutFinding[];
 }
 
 export interface CheckReport {
@@ -29,12 +36,12 @@ export interface CheckReport {
 }
 
 /** Run `item` at each aspect (its own, else all four), `fps` samples a second, and parse a few frames as images. */
-export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects?: Array<Aspect | { width: number; height: number }>; fps?: number } = {}): Promise<CheckReport> {
+export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects?: Array<Aspect | { width: number; height: number }>; fps?: number; layout?: boolean; strictLayout?: boolean } = {}): Promise<CheckReport> {
   const aspects = opts.aspects?.length ? opts.aspects : opts.aspect ? [opts.aspect] : (item.aspects ?? ASPECT_NAMES);
   const reports: AspectReport[] = [];
   for (const aspect of aspects) {
     const name = typeof aspect === "string" ? aspect : `${aspect.width}x${aspect.height}`;
-    const r: AspectReport = { aspect: name, ok: true, errors: [], warnings: [], frames: 0, slowestMs: 0, blank: true };
+    const r: AspectReport = { aspect: name, ok: true, errors: [], warnings: [], frames: 0, slowestMs: 0, blank: true, layout: [] };
     try {
       const s = await openSession(item, { ...opts, aspect, width: 480 });
       const fps = opts.fps ?? 10;
@@ -59,6 +66,20 @@ export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects
       }
       for (const w of s.warnings) if (!r.warnings.includes(w)) r.warnings.push(w);
       if (r.blank) r.errors.push("the graphic draws nothing at any time");
+      // The layout audit: on frames that parsed, and not on scenes drawn elsewhere (three.js on the GPU route).
+      if (opts.layout !== false && !r.errors.length && !r.blank) {
+        try {
+          const p = s.built.program;
+          r.layout = auditProgram(
+            { program: p, duration: s.built.duration, frame: (t) => s.runner.frame(t), document: (f, w, h) => frameDocument(p, f, w, h, { background: null }) },
+            // Anything not full-frame is drawn over video: its bare text has to read on bright and on dark footage.
+            { allow: item.audit?.allow, video: item.placement !== "full" },
+          ).findings;
+          if (opts.strictLayout) for (const f of r.layout) if (f.level === "warning") r.errors.push(`layout [${f.code}] at ${f.at.toFixed(2)} s: ${f.message}`);
+        } catch (err) {
+          r.warnings.push(`the layout audit could not read this graphic: ${String((err as Error).message ?? err).slice(0, 120)}`);
+        }
+      }
     } catch (err) {
       r.errors.push(String((err as Error).message ?? err));
     }
@@ -75,6 +96,7 @@ export function describeReport(rep: CheckReport): string {
     lines.push(`  ${a.aspect}: ${a.ok ? "ok" : "FAILED"} · ${a.frames} frames · slowest ${a.slowestMs.toFixed(1)} ms`);
     for (const e of a.errors) lines.push(`    error: ${e}`);
     for (const w of a.warnings) lines.push(`    warning: ${w}`);
+    if (a.layout.length) lines.push(describeFindings(a.layout));
   }
   return lines.join("\n");
 }

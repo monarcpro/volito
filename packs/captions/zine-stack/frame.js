@@ -1,6 +1,6 @@
 // A lowercase collage around each phrase's key word: the key word big in bubblegum pink, the others smaller in white on staggered rows, all in a soft glow.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";

@@ -18,13 +18,14 @@ function frame(t, $) {
   const big = rows.reduce(function (b, r, i) { return (Number(r.value) || 0) > (Number(rows[b].value) || 0) ? i : b; }, 0);
   // The blocks stand along the floor's u axis; each is B wide and deep, rising up to Hmax.
   const roomH = A.y + A.h - top;
-  const cs = 0.866, sn = 0.5;
-  // An isometric row grows down the frame as it grows across it: fit the floor to the width and to half the
-  // height, and give the blocks the rest of the height to rise into.
-  const span = n * 1.5 + 2.5;
+  // A shallow angle (20°), so the row runs across the frame more than down it, and a step wider than a block is
+  // on screen, so no block stands in front of its neighbour.
+  const cs = 0.94, sn = 0.342, STEP = 2.15;
+  // The floor is fitted to the width and to half the height; the blocks rise into the rest.
+  const span = 2 + (n - 1) * STEP + 2;
   const B = Math.min(A.w / (span * cs), (roomH * 0.5) / (span * sn), 260 * k);
   const Hmax = Math.max(roomH * 0.3, roomH - span * B * sn - 70 * k);
-  const floorW = (n * 1.5 + 0.5) * B, floorD = B * 2;
+  const floorW = (2 + (n - 1) * STEP) * B, floorD = B * 2;
   // The floor's back-left corner, placed so floor and the tallest block fit.
   const ox = W / 2 - (floorW - floorD) * cs / 2, oy = top + Hmax + 30 * k;
   const P = function (u, v, h) { return [ox + (u - v) * cs, oy + (u + v) * sn - (h || 0)]; };
@@ -32,13 +33,14 @@ function frame(t, $) {
   let floor = poly([P(0, 0), P(floorW, 0), P(floorW, floorD), P(0, floorD)], { fill: $.rgba(c.fg, 0.04), stroke: c.line, sw: 1.5 * k });
   for (let u = B * 0.5; u < floorW; u += B * 0.5) floor += $.line(P(u, 0)[0], P(u, 0)[1], P(u, floorD)[0], P(u, floorD)[1], { stroke: $.rgba(c.fg, 0.06), sw: 1 * k });
   s += M.part("floor", { at: tin + 0.1, in: "fade", dur: 0.5, out: "fade" }, floor);
-  const vf = Object.assign({}, $.font("mono"), { size: (A.tall ? 28 : 24) * k, weight: 700 }), lf = Object.assign({}, $.font("text"), { size: (A.tall ? 26 : 22) * k, weight: 600 });
+  const vf = Object.assign({}, $.font("mono"), { size: Math.max((A.tall ? 28 : 26) * k, Math.min(34 * k, B * 0.34)), weight: 700 }), lf = Object.assign({}, $.font("text"), { size: Math.max((A.tall ? 26 : 24) * k, Math.min(30 * k, B * 0.3)), weight: 600 });
   let blocks = "";
   rows.forEach(function (r, i) {
     const at = tin + 0.5 + i * 0.15, g = $.E.outBack($.seg(t, at, at + 0.7));
     const v = Number(r.value) || 0, h = Math.max(2 * k, Hmax * (v / max) * Math.max(0, g));
-    const u0 = B * (0.5 + i * 1.5), v0 = B * 0.5, u1 = u0 + B, v1 = v0 + B;
-    const col = i === big ? c.accent : $.mix(c.bg, c.accent2, 0.75);
+    const u0 = B * (0.5 + i * STEP), v0 = B * 0.5, u1 = u0 + B, v1 = v0 + B;
+    // The tallest in the accent; the rest in a quiet tone of the ground, so the accent is the one thing to read.
+    const col = i === big ? c.accent : $.mix(c.bg, c.fg, 0.3);
     const topF = poly([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)], { fill: col });
     const right = poly([P(u1, v0, 0), P(u1, v1, 0), P(u1, v1, h), P(u1, v0, h)], { fill: $.mix(col, "#000000", 0.18) });
     const left = poly([P(u0, v1, 0), P(u1, v1, 0), P(u1, v1, h), P(u0, v1, h)], { fill: $.mix(col, "#000000", 0.32) });

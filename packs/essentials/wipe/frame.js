@@ -42,7 +42,7 @@ function frame(t, $) {
   s = M.part("panels", { in: "none", out: "none", vary: false }, s);
   if (p.label) {
     const lf = fitFont($, $.case(p.label), "display", 150 * k, W * 0.8, { ls: -0.03 });
-    s += M.text("label", Object.assign({ at: mid - mid * 0.5, in: "pop", outAt: mid + mid * 0.25, out: "fade", outDur: mid * 0.3 }, lf, { x: W / 2, y: H / 2 - lf.size * 0.55, anchor: "middle", fill: c.paper }), $.case(p.label));
+    s += M.text("label", Object.assign({ at: mid - mid * 0.5, in: "pop", outAt: mid + mid * 0.25, out: "fade", outDur: mid * 0.3 }, lf, { x: W / 2, y: midY($, lf, H / 2), anchor: "middle", fill: c.paper }), $.case(p.label));
   }
   return s;
 }

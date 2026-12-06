@@ -19,9 +19,11 @@ function frame(t, $) {
     const tf = fitFont($, String(r.text), "display", 30 * k, w - pad * 2 - ic - 20 * k);
     let b = $.rect(x, y, w, h, { r: 26 * k, fill: c.surface, stroke: c.line, sw: 1.5 * k, shadow: "md" });
     b += appIcon($, p.icon, x + pad, y + (h - ic) / 2, ic, { fill: nameColor($, r.app) });
-    b += $.text(String(r.app).toUpperCase(), { ...af, x: x + pad + ic + 18 * k, y: y + pad - 2 * k, fill: c.mute });
-    b += $.text("now", { ...af, x: x + w - pad, y: y + pad - 2 * k, anchor: "end", fill: c.mute });
-    b += $.text(String(r.text), { ...tf, x: x + pad + ic + 18 * k, y: y + pad + af.size * 1.45, fill: c.fg });
+    // The app's name over the message, the pair centred on the card like the icon beside it.
+    const ys = stackY($, [af, tf], 16 * k, y + h / 2);
+    b += $.text(String(r.app).toUpperCase(), { ...af, x: x + pad + ic + 18 * k, y: ys[0], fill: c.mute });
+    b += $.text("now", { ...af, x: x + w - pad, y: ys[0], anchor: "end", fill: c.mute });
+    b += $.text(String(r.text), { ...tf, x: x + pad + ic + 18 * k, y: ys[1], fill: c.fg });
     s = M.part("items", { at: at, in: "drop", distance: 70, ease: "bouncy", out: "fade", box: { x: x, y: y, w: w, h: h } }, b) + s;
   });
   return s;

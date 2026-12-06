@@ -1,6 +1,6 @@
 // Speech bubbles: each phrase pops up in a bubble with a tail, its words appearing as they are said; bubbles can alternate sides like a conversation.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -25,12 +25,12 @@ function frame(t, $) {
   lay.words.forEach(function (u) {
     const since = t - (u.s - 0.03);
     if (since < 0 && p.upcoming !== "dim") return;
-    s += $.text(u.w, Object.assign({}, font, { x: u.x, y: u.y, fill: u.accent ? (p.look === "brand" ? c.accent2 : c.accent) : look[1], op: since < 0 ? 0.3 : $.clamp(since / 0.08) }));
+    s += $.text(u.w, Object.assign({}, font, { x: u.x, y: u.y, fill: u.accent ? readable($, p.look === "brand" ? c.accent2 : c.accent, look[0], 3) : look[1], op: since < 0 ? 0.3 : $.clamp(since / 0.08) }));
   });
   // The bubble pops from its tail.
   const e = settle((t - g.start) / 0.28);
   s = $.g({ op: $.clamp((t - g.start) / 0.06), transform: $.tf({ s: Math.max(0.01, e), ox: tx, oy: ty + size * 0.6 }) }, s);
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
 

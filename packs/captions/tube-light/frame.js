@@ -1,6 +1,6 @@
 // Each phrase's key word in a wide futuristic face lit like a warm glowing tube that flickers on, light words above and below it.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";
@@ -18,5 +18,5 @@ function frame(t, $) {
     const word = $.text(key, Object.assign({}, kf, { x: kx, y: ky, fill: tube, stroke: tube, sw: kf.size * 0.06 }));
     s += $.g({ op: 0.75 * lit, extra: blurFilter($, {}, kf.size * 0.13) }, word) + $.g({ op: lit }, word);
   }
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, s));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($, sf.size) }, s)));
 }

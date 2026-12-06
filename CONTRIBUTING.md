@@ -21,7 +21,9 @@ Graphics are judged by eye, so check them before you open a pull request:
 ```bash
 node dist/cli.js check lower-third                     # errors and warnings at every aspect
 node dist/cli.js sheet lower-third --style cobalt      # frames across time, one PNG
-node scripts/review.mjs 9:16 ember pack:essentials     # contact sheets for a whole pack in out/
+node scripts/review.mjs 9:16 own pack:essentials       # contact sheets for a whole pack in out/
+node scripts/audit.mjs essentials                      # the layout audit: it must print no warning
+node scripts/overview.mjs captions --ground both       # every item of a pack on one sheet; overlays on dark and bright footage
 ```
 
 Attach a sheet or a still to the pull request when it changes how something looks.

@@ -1,5 +1,77 @@
 # Changelog
 
+## Unreleased
+
+- **Moments: a library of film passages.** A sixteenth pack, `moments`, with 24 composed full-frame scenes that
+  each do one job in a launch film — 6 hooks (`question-typed`, `stat-punch`, `three-word-cut`, `headline-reveal`,
+  `static-caption`, `problem-stack`), 6 turns (`product-reveal`, `one-click`, `old-new-wipe`, `word-swap`,
+  `whip-to-answer`, `window-pullback`), 8 proofs (`browser-demo`, `feature-trio`, `checklist-run`, `metric-wall`,
+  `logo-wall`, `testimonial`, `steps-flow`, `speed-race`) and 4 calls to action (`cta-button`, `logo-lockup`,
+  `url-type`, `recap-close`). Each is lit and staged (a ground with light, depth and a camera), holds to its cut,
+  works at 16:9, 9:16, 1:1 and 4:5, and carries a `moment` block in its `item.json`: its role, position, mechanics
+  (`counter`, `typewriter`, `camera-push`, `wipe-reveal` … 33 in all), why it works, its timeline labels, and its
+  *slots* — the props that carry your own subject (a name, a stat, a logo, a screenshot, a quote, a list).
+  `volito moments [words] [--role --mechanic --slot]` browses it, `volito moment <id>` prints one's spec with its
+  timing measured from its own frames (when it settles, how long it holds, what moves when), and
+  `volito moments --json` / `--export <dir>` give a manifest (`volito-moments/1`) with a fingerprint of each
+  moment's code and, with `--export`, a clip, a still, a contact sheet and a spec for each. MCP: `motion_moments`,
+  `motion_moment`. Any pack item can declare a `moment` block, and `volito new <id> --moment` starts one from a
+  template.
+- **Films: several graphics on one timeline.** A film file (`{ "volito": 1, "scenes": [...] }`) renders as one video
+  with one sound track. Full-frame scenes follow one another and overlays ride on top; a `start` is seconds or a
+  place on another scene (`"hook"`, `"hook - 0.4"`, `"turn.start + 1.2"`, `"prev"`); `track`, `from`, `rate` and
+  `duration` layer, offset, speed and cut a scene. Transitions the film draws itself — `cut`, `fade`, `flash`,
+  `wipe`, `push`, `slide`, `iris`, `zoom` — or any item of the transitions pack laid over the cut; the outgoing
+  scene holds its last frame under the incoming one. `volito film <item>…` starts a film from moments with their
+  slots written out, and every command takes the file: `validate` (shape, each scene's props, the timeline, and
+  any slot still on the example its moment ships with), `timeline`, `sheet` (every scene and transition), `still`,
+  `check`, `render` (mp4 by default; `--sound` places every scene's own cues at film time over an optional bed).
+  `volito schema film` prints its JSON Schema. A film with one scene draws the same frames as the graphic alone.
+  MCP: `motion_film`. Node: `loadFilm`, `validateFilm`, `openFilm`, `filmFrame`, `renderFilm`, `renderFilmSheet`,
+  `filmFrom`, `resolveTimeline`.
+- **A layout audit in `volito check`.** The check now measures the frames themselves, on the frame's own SVG
+  (transforms, clips and nested viewports followed; every line's real ink box from the font files), at moments
+  where the picture holds still: `text_off_centre` (a label high or low in its pill, button or box),
+  `text_off_line` (an icon not level with its text), `uneven_padding`, `text_past_edge`, `text_clipped`,
+  `text_off_frame`, `text_overlap`, `text_covered` (letters under a shape drawn after them), `low_contrast`
+  (WCAG, measured on the pixels really behind the text), `bare_on_video` (an overlay laid on a bright and a dark
+  stand-in frame: words either would swallow) and `text_small`. Warnings are what a viewer would notice; notes
+  are worth a look. `--strict-layout` makes warnings errors, `--no-layout` skips it, and an item that breaks a
+  rule on purpose lists it in `item.json` (`"audit": { "allow": [...] }`). Node: `auditProgram`, `auditLayout`,
+  `readFrame`. Every graphic in the library passes with no warning at every aspect, and a test keeps it so.
+- **Text centred by measurement.** The kit knows each bundled face's capital height and x-height (measured from
+  the font files; a test compares them), and gives every program `midY($, font, cy)`, `capTopY`, `capSize`,
+  `stackY($, fonts, gap, cy)` and `textMid($, str, { cy })`. `$.chip` and `$.button` centre their labels on the
+  capitals in any face. About 190 labels across the packs that were set by eye — and sat a few pixels high or
+  low depending on the brand's face — are now centred: leaderboard, versus, agenda, chat, notifications, slot,
+  stream, word-swap, bell, name tags, steps, bubble, flipboard, karaoke and more.
+- **Colour that reads.** `readable($, color, ground)`, `pickReadable`, `contrastOf` in the kit; `$.on(fill)` keeps
+  its choice only when it reads (3:1), accent-coloured text too pale or too dark for the brand's ground is moved
+  just far enough, and `$.c.mute` reaches 4.5:1 on mid-tone grounds.
+- **Type on video.** `videoColors($)` gives the brand's colours as they read on footage (a deep accent lifted, a
+  near-black one swapped, plus `text` and `shade`), and `videoShadow($, size)` the shadow bare words carry there. Every caption uses it: in the captions pack's own style the
+  emphasised word was near-black on the video, and with a dark-blue brand it was close to it; it is now always a
+  colour dark footage cannot swallow. Captions carry that shadow (tight, dark, sized to the type, and no dearer
+  to draw than the card shadow it replaces) so white words hold on bright footage. `promo/cta` and
+  `social/milestone` no longer set dark type straight on the video; `social/story` has the dark fall at its top
+  and bottom that the apps draw; `social/live-chat`, `cursors/drag-drop`, `effects/chromatic`, `effects/warp`
+  and `captions/crawl` got a plate, a shadow or a stronger band.
+- **Motion blur and ranges.** `--motion-blur` (`--shutter`, `--blur-samples`; `motionBlur` in the API, MCP and
+  film files) averages sub-frames across a shutter: fast movers and transitions streak, and a frame that does
+  not move is drawn once and stays byte-identical. `--from` / `--to` render a stretch of a graphic or a film.
+- **Search.** `volito search <words>` (MCP `motion_search`) ranks every graphic and moment against a description:
+  words are stemmed, matched with their relatives (stat finds number, counter, metric) and weighed by how rare
+  they are; `volito list <words>` falls back to it when nothing matches exactly.
+- **Styles.** Two film styles, `premiere` (dark) and `matinee` (light). `premiere` is the default for a graphic
+  with no style of its own; `ember` still resolves by name but is no longer offered or used as a default (the 3D
+  and broadcast packs moved to `premiere`).
+- Fixed in the packs: `promo/launch`'s sticker sat over the last letter of the name (it now sits off the corner,
+  and the block is fitted to the safe area); `data/kpi-grid` set each tile's figure at its own size (one size
+  now, long figures abbreviated: 1.24M); `3d/iso-blocks` blocks stood in front of one another (a shallower angle
+  and a wider step, quiet blocks with one in the accent); `essentials/title-card`'s outlined chapter numeral ran
+  through the subtitle (a soft watermark now); `effects/glass` frosts with the ground colour; 3D words no longer
+  lose letters when a prop changes their text (glyph subsets cover printable ASCII).
+
 ## 0.5.0 — 2026-12-02
 
 - **three.js in Volito.** A `three` library (three.js r187 core, MIT) comes with any program that uses `THREE`: build a

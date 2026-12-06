@@ -1,0 +1,27 @@
+{
+  "id": "logo-lockup",
+  "name": "The sign-off",
+  "description": "The mark pops into the light, the name slides out from behind it into a lockup, the tagline rises under them and the address fades in: the film's last frame.",
+  "category": "scene",
+  "tags": ["cta", "logo", "lockup", "end card", "outro", "sign off", "brand", "close", "end", "tagline"],
+  "placement": "full",
+  "duration": { "default": 4, "min": 2.5, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "name": { "type": "text", "label": "Name", "default": "Tempo", "maxLength": 18 },
+    "tagline": { "type": "text", "label": "Tagline", "default": "The edit that *finishes itself*.", "maxLength": 48, "description": "*stars* mark the accent words; empty for none" },
+    "url": { "type": "text", "label": "Address", "default": "tempo.video", "maxLength": 36, "description": "empty for none" },
+    "logo": { "type": "image", "label": "Logo", "default": "", "description": "your mark; a monogram of the name stands in without one" }
+  },
+  "parts": { "ground": "the lit stage", "mark": "the logo or monogram", "name": "the name", "tagline": "the tagline", "url": "the address" },
+  "beats": { "in": 0.15, "out": 600 },
+  "moment": {
+    "role": "cta",
+    "position": "closer",
+    "mechanics": ["logo-reveal", "mask-reveal", "light-sweep", "word-stagger"],
+    "slots": { "name": "name", "tagline": "tagline", "url": "url", "logo": "logo" },
+    "why": "The last frame is the one a viewer screenshots and the one a paused video shows: name, promise and address, held still long enough to be remembered.",
+    "labels": { "in": "the mark pops; the name, the tagline and the address follow" },
+    "notes": ["Hold it for at least two seconds after everything has landed", "Your logo file, not the monogram"]
+  }
+}

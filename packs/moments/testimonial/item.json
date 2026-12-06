@@ -1,0 +1,28 @@
+{
+  "id": "testimonial",
+  "name": "In a customer's words",
+  "description": "A large quotation mark, then the quote rising line by line; under it the person's picture, name and role, and five stars drawing themselves one after another.",
+  "category": "scene",
+  "tags": ["proof", "quote", "testimonial", "review", "customer", "said", "stars", "social proof", "person", "trust"],
+  "placement": "full",
+  "duration": { "default": 6, "min": 3.5, "max": 16 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "quote": { "type": "longtext", "label": "Quote", "default": "We used to lose Fridays to the edit. Now it is done *before lunch*.", "maxLength": 150, "description": "*stars* mark the accent words" },
+    "person": { "type": "text", "label": "Name", "default": "Maya Okafor", "maxLength": 28 },
+    "role": { "type": "text", "label": "Role", "default": "Head of Video, Northwind", "maxLength": 40 },
+    "avatar": { "type": "image", "label": "Picture", "default": "", "description": "their picture; initials stand in without one" },
+    "stars": { "type": "number", "label": "Stars", "default": 5, "min": 0, "max": 5, "step": 1, "description": "0 for none" }
+  },
+  "parts": { "ground": "the lit stage", "mark": "the quotation mark", "quote": "the quote", "person": "the person" },
+  "beats": { "in": 0.1, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "social-proof",
+    "mechanics": ["mask-reveal", "word-stagger", "line-draw", "stagger"],
+    "slots": { "quote": "quote", "person": "person", "role": "text", "avatar": "screenshot" },
+    "why": "A claim in a customer's mouth is believed where the same claim in the brand's is discounted; the name and face make it someone's, not marketing's.",
+    "labels": { "in": "the mark, then the quote line by line, then the person" },
+    "notes": ["A real quote from a real, named person, with their permission", "Under twenty words: a longer quote is read by nobody at film pace"]
+  }
+}

@@ -1,6 +1,6 @@
 // Seventies script: cream words with a stack of orange, gold and teal shadows that pull out as each word bounces in.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -21,5 +21,5 @@ function frame(t, $) {
     const sc = 1 + 0.3 * (1 - settle(since / 0.22));
     s += $.g({ op: $.clamp(since / 0.08), transform: $.tf({ s: sc, ox: u.x + u.ww / 2, oy: u.y + size * 0.6 }) }, w);
   });
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, s));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($, size) }, s)));
 }

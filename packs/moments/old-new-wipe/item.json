@@ -1,0 +1,26 @@
+{
+  "id": "old-new-wipe",
+  "name": "The old way, wiped away",
+  "description": "A dim list of how it used to be done fills the frame; a bright edge sweeps across and leaves the new way in its place, each line ticked as it lands.",
+  "category": "scene",
+  "tags": ["turn", "before", "after", "compare", "versus", "old", "new", "wipe", "list", "transformation"],
+  "placement": "full",
+  "duration": { "default": 5.5, "min": 3.5, "max": 14 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "beforeTitle": { "type": "text", "label": "Before: title", "default": "The old way", "maxLength": 24 },
+    "before": { "type": "list", "label": "Before: lines", "default": ["Sort the footage by hand", "Cut, caption, colour, repeat", "Export three versions"], "minItems": 1, "maxItems": 4 },
+    "afterTitle": { "type": "text", "label": "After: title", "default": "With *Tempo*", "maxLength": 24, "description": "*stars* mark the accent words" },
+    "after": { "type": "list", "label": "After: lines", "default": ["Drop the footage in", "Say what you want", "Get every version back"], "minItems": 1, "maxItems": 4 }
+  },
+  "parts": { "before": "the old way", "after": "the new way", "edge": "the bright edge" },
+  "beats": { "in": 0.1, "wipe": 2.1, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["wipe-reveal", "split-screen", "stagger", "line-draw"],
+    "slots": { "before": "list", "after": "list", "afterTitle": "name", "beforeTitle": "text" },
+    "why": "The same lines, in the same place, changing under one sweep is the clearest way to say 'this replaces that' — the viewer compares without being asked to.",
+    "labels": { "in": "the old way's lines arrive", "wipe": "the edge starts across; the new way's ticks follow it" },
+    "notes": ["Pair the lines: each new one answers the old one in the same row", "Three rows read best; the fourth is for 9:16"]
+  }
+}

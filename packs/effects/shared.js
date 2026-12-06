@@ -19,5 +19,5 @@ function glowFilter($, std, strength) {
 function fitTitle($, str, share, maxSize) {
   var A = safeArea($);
   var f = fitFont($, str, "display", Math.min(maxSize, $.W * share), A.w * 0.9, { ls: -0.03 });
-  return { font: f, x: $.W / 2, y: $.H / 2 - f.size * 0.56 };
+  return { font: f, x: $.W / 2, y: midY($, f, $.H / 2) };
 }

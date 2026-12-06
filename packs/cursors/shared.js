@@ -22,8 +22,8 @@ function nameTag($, x, y, name, col, size, rest, tick) {
   if (tick) m += $.path("M" + $.fx(x + padX) + " " + $.fx(y + h / 2) + "L" + $.fx(x + padX + dot * 0.75) + " " + $.fx(y + h / 2 + dot * 0.7) + "L" + $.fx(x + padX + dot * 2) + " " + $.fx(y + h / 2 - dot * 0.75), { stroke: "#FFFFFF", sw: size * 0.16 });
   else m += $.circle(x + padX + dot, y + h / 2, dot, { fill: "#FFFFFF" });
   const tx = x + padX + dot * 2 + size * 0.45, ink = $.on(col);
-  m += $.text(name, Object.assign({}, nf, { x: tx, y: y + (h - size) / 2 - size * 0.05, fill: ink }));
-  if (rest) m += $.text(rest, Object.assign({}, rf, { x: tx + nw + size * 0.5, y: y + (h - size) / 2 - size * 0.05, fill: ink, op: 0.88 }));
+  m += $.text(name, Object.assign({}, nf, { x: tx, y: midY($, nf, y + h / 2), fill: ink }));
+  if (rest) m += $.text(rest, Object.assign({}, rf, { x: tx + nw + size * 0.5, y: midY($, rf, y + h / 2), fill: ink }));
   return { m: m, w: w, h: h };
 }
 

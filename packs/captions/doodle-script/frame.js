@@ -1,6 +1,6 @@
 // Handwritten words with yellow doodles: the key word in yellow, scribbled under and sparked as it is said.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -29,5 +29,5 @@ function frame(t, $) {
       doodles += $.ink(t, at + 0.36 + i * 0.07, $.hand.line(ox + Math.cos(a) * r0, oy + Math.sin(a) * r0, ox + Math.cos(a) * r1, oy + Math.sin(a) * r1, { seed: 11 + i }), { color: yellow, sw: sw * 0.85, dur: 0.1 });
     });
   });
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, s + doodles)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($) }, s + doodles)));
 }

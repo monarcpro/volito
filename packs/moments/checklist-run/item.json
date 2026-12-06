@@ -1,0 +1,26 @@
+{
+  "id": "checklist-run",
+  "name": "The work, ticked off",
+  "description": "A task card lists what the product is doing; each step ticks itself in turn while a bar fills and a percentage counts, and a Done chip lands when the last one is checked.",
+  "category": "scene",
+  "tags": ["proof", "checklist", "steps", "agent", "progress", "tasks", "working", "automation", "done", "ticks"],
+  "placement": "full",
+  "duration": { "default": 5.5, "min": 3.5, "max": 16 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "title": { "type": "text", "label": "Card title", "default": "Making your edit", "maxLength": 28 },
+    "steps": { "type": "list", "label": "Steps", "default": ["Reading 214 clips", "Picking the best takes", "Cutting to the music", "Writing captions", "Exporting three formats"], "minItems": 2, "maxItems": 5 },
+    "done": { "type": "text", "label": "Done chip", "default": "Done in 4 min", "maxLength": 20 }
+  },
+  "parts": { "ground": "the lit stage", "card": "the task card", "done": "the done chip" },
+  "beats": { "in": 0.1, "start": 0.8, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "demo",
+    "mechanics": ["stagger", "counter", "line-draw", "ui-transition"],
+    "slots": { "steps": "list", "title": "text", "done": "text" },
+    "why": "A result that appears at once looks like a trick; the same result reached through named, visible steps looks earned — the viewer watches the labour they are being spared.",
+    "labels": { "in": "the card rises", "start": "the first step starts; each next one follows" },
+    "notes": ["Name the steps your product really takes, with real quantities where you have them", "Four or five steps: enough to look like work, few enough to read"]
+  }
+}

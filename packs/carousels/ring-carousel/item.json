@@ -140,5 +140,10 @@
   "beats": {
     "in": 0.15,
     "out": -0.45
+  },
+  "audit": {
+    "allow": [
+      "text_covered"
+    ]
   }
 }

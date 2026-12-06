@@ -1,0 +1,26 @@
+{
+  "id": "recap-close",
+  "name": "Three ticks and the ask",
+  "description": "The film's three promises come back as ticked lines, one after another, and the button to act on them lands under the last one.",
+  "category": "scene",
+  "tags": ["cta", "recap", "summary", "checklist", "ticks", "benefits", "close", "end", "button", "three"],
+  "placement": "full",
+  "duration": { "default": 5, "min": 3, "max": 14 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "points": { "type": "list", "label": "Promises", "default": ["An edit in four minutes", "Captions in your own words", "Every format, one export"], "minItems": 2, "maxItems": 4 },
+    "button": { "type": "text", "label": "Button", "default": "Start free", "maxLength": 20 },
+    "url": { "type": "text", "label": "Address", "default": "tempo.video", "maxLength": 36, "description": "empty for none" }
+  },
+  "parts": { "ground": "the lit stage", "points": "the ticked lines", "button": "the button", "url": "the address" },
+  "beats": { "in": 0.15, "out": 600 },
+  "moment": {
+    "role": "cta",
+    "position": "closer",
+    "mechanics": ["stagger", "line-draw", "scale-pop"],
+    "slots": { "points": "list", "button": "text", "url": "url" },
+    "why": "A viewer about to decide wants the case in one look: the three things the film showed, confirmed, and the button directly under them.",
+    "labels": { "in": "the first line; each tick follows the last" },
+    "notes": ["Repeat what the film showed, in the same words; a new claim here is not believed", "Three lines; the fourth is for a long film"]
+  }
+}

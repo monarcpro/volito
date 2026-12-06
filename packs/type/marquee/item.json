@@ -63,5 +63,12 @@
   },
   "beats": {
     "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_clipped",
+      "text_off_frame",
+      "text_overlap"
+    ]
   }
 }

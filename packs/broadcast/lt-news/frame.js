@@ -19,12 +19,12 @@ function frame(t, $) {
   let y = y0;
   let s = "";
   if (tag) {
-    s += M.part("tag", { at: tin, in: "pop", origin: "bottom-left", out: "fade", box: { x: x, y: y, w: tw, h: th } }, $.rect(x, y, tw, th, { fill: c.ink }) + $.text(tag, { ...tf, x: x + tw / 2, y: y + (th - tf.size) / 2 - tf.size * 0.05, anchor: "middle", fill: "#FFFFFF" }));
+    s += M.part("tag", { at: tin, in: "pop", origin: "bottom-left", out: "fade", box: { x: x, y: y, w: tw, h: th } }, $.rect(x, y, tw, th, { fill: c.ink }) + $.text(tag, { ...tf, x: x + tw / 2, y: midY($, tf, y + th / 2), anchor: "middle", fill: "#FFFFFF" }));
     y += th;
   }
   s += M.part("headline", { at: tin + 0.1, in: "wipe", from: "left", dur: 0.45, ease: "expo", out: "wipe", outFrom: "right", box: { x: x, y: y, w: hw + sh, h: hh + sh } },
-    $.rect(x + sh, y + sh, hw, hh, { fill: c.accent }), $.rect(x, y, hw, hh, { fill: "#FFFFFF" }), $.text(head, { ...hf, x: x + pad, y: y + (hh - hf.size) / 2 - hf.size * 0.03, fill: "#111318" }));
+    $.rect(x + sh, y + sh, hw, hh, { fill: c.accent }), $.rect(x, y, hw, hh, { fill: "#FFFFFF" }), $.text(head, { ...hf, x: x + pad, y: midY($, hf, y + hh / 2), fill: "#111318" }));
   if (sub) s += M.part("sub", { at: tin + 0.4, in: "wipe", from: "left", dur: 0.4, ease: "expo", out: "wipe", outFrom: "right", box: { x: x, y: y + hh, w: sw, h: shh } },
-    $.rect(x, y + hh, sw, shh, { fill: c.accent }), $.text(sub, { ...sf, x: x + pad * 0.8, y: y + hh + (shh - sf.size) / 2 - sf.size * 0.06, fill: $.on(c.accent) }));
+    $.rect(x, y + hh, sw, shh, { fill: c.accent }), $.text(sub, { ...sf, x: x + pad * 0.8, y: midY($, sf, y + hh + shh / 2), fill: $.on(c.accent) }));
   return s;
 }

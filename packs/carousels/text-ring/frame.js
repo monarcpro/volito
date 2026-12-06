@@ -34,7 +34,7 @@ function frame(t, $) {
   const word = $.case(String(p.center || ""));
   if (word) {
     const wf = fitFont($, word, "display", R * 0.42, R * (inner ? 0.86 : 1.3), { ls: -0.03 });
-    s += M.text("center", Object.assign({ at: tin + 0.2, in: "pop" }, wf, { x: cx, y: cy - wf.size * 0.55, anchor: "middle", fill: c.accent }), word);
+    s += M.text("center", Object.assign({ at: tin + 0.2, in: "pop" }, wf, { x: cx, y: midY($, wf, cy), anchor: "middle", fill: c.accent }), word);
   } else s += M.part("center", { at: tin + 0.2, in: "pop", box: { x: cx - R * 0.2, y: cy - R * 0.2, w: R * 0.4, h: R * 0.4 } }, $.circle(cx, cy, R * 0.16, { fill: c.accent }) + $.icon("sparkle", cx - R * 0.09, cy - R * 0.09, R * 0.18, { color: $.on(c.accent), fill: true }));
   return s;
 }

@@ -1,6 +1,6 @@
 // A lockup around each phrase's key word: the key word huge in condensed jade capitals, the words before and after it small in an italic serif above it.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";
@@ -13,5 +13,5 @@ function frame(t, $) {
   let s = lockRun($, t, L.before, sf, kx, ky - sf.size * 0.95, "start", cream).s + lockRun($, t, L.after, sf, kx + kw, ky - sf.size * 0.95, "end", cream).s;
   const ki = keyIn($, t, L.key, W / 2, ky + kf.size / 2);
   if (ki.show) s += $.g({ op: ki.op, transform: ki.tf }, $.text(key, Object.assign({}, kf, { x: kx, y: ky, fill: jade })));
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: 'filter="url(#mg-md)"' }, s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($, 100 * $.k) }, s)));
 }

@@ -1,6 +1,6 @@
 // Bold words filled with moving diagonal stripes in the brand's two accents, edged in white, each popping in on its time.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -19,7 +19,7 @@ function frame(t, $) {
     const word = $.text(u.w, Object.assign({}, f, { x: u.x, y: u.y, fill: u.accent ? "#FFFFFF" : "url(#" + pid + ")", stroke: "#FFFFFF", sw: f.size * 0.07, op: $.clamp(since / 0.05) }));
     s += $.g({ transform: $.tf({ s: sc, ox: u.x + u.ww / 2, oy: u.y + f.size / 2 }) }, word);
   });
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
 

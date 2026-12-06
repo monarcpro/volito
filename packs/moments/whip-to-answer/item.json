@@ -1,0 +1,26 @@
+{
+  "id": "whip-to-answer",
+  "name": "Whip from the problem to the answer",
+  "description": "The problem sits dim on screen; the camera is thrown sideways in a streak and lands on the answer, lit, its words rising as it arrives.",
+  "category": "scene",
+  "tags": ["turn", "whip", "pan", "camera", "problem", "answer", "fast", "transition", "before", "after"],
+  "placement": "full",
+  "duration": { "default": 4, "min": 2.5, "max": 12 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "fromLabel": { "type": "text", "label": "Label over the problem", "default": "Before", "maxLength": 18, "description": "empty for none" },
+    "from": { "type": "text", "label": "The problem", "default": "A week of editing.", "maxLength": 36 },
+    "toLabel": { "type": "text", "label": "Label over the answer", "default": "Now", "maxLength": 18, "description": "empty for none" },
+    "to": { "type": "text", "label": "The answer", "default": "One *sentence*.", "maxLength": 36, "description": "*stars* mark the accent words" }
+  },
+  "parts": { "from": "the problem", "to": "the answer" },
+  "beats": { "in": 0.1, "whip": 1.6, "out": 600 },
+  "moment": {
+    "role": "turn",
+    "mechanics": ["whip-pan", "kinetic-type", "hard-cut"],
+    "slots": { "from": "text", "to": "text" },
+    "why": "A whip pan says the two ideas live side by side and the film has just turned its head: the problem is left behind in one move, with energy a dissolve never has.",
+    "labels": { "in": "the problem arrives", "whip": "the camera is thrown across; the answer lands 0.4 s later" },
+    "notes": ["Both lines short enough to read in a second each", "Land the whip on a beat of the music: it is the film's loudest cut"]
+  }
+}

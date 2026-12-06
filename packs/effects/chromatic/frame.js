@@ -1,5 +1,6 @@
 function frame(t, $) {
-  var p = $.data, c = $.c, k = $.k, D = $.dur;
+  // Set straight on the video: the brand's colours as they read there, and a shadow under the three passes.
+  var p = $.data, c = videoColors($), k = $.k, D = $.dur;
   var tin = $.beat("in", 0.1);
   var str = $.case(p.title);
   var T = fitTitle($, str, 0.14, 220 * k);
@@ -12,6 +13,6 @@ function frame(t, $) {
   var base = Object.assign({}, T.font, { y: T.y, anchor: "middle" });
   var s = $.text(str, Object.assign({}, base, { x: T.x - split, fill: c.accent, op: 0.9 * op }));
   s += $.text(str, Object.assign({}, base, { x: T.x + split, fill: c.accent2 || c.accent, op: 0.9 * op }));
-  s += $.text(str, Object.assign({}, base, { x: T.x, fill: c.fg, op: op }));
-  return s;
+  s += $.text(str, Object.assign({}, base, { x: T.x, fill: c.text, op: op }));
+  return $.g({ extra: videoShadow($, T.font.size) }, s);
 }

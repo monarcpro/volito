@@ -34,7 +34,7 @@ function frame(t, $) {
       const done = t < start ? false : n >= flips;
       const ch2 = t < start ? " " : done ? target : POOL.charAt(Math.floor($.hash(n * 1.37 + q + r * 9) * POOL.length));
       out += $.rect(x, y, cw, ch, { r: cw * 0.1, fill: cellFill });
-      if (ch2 !== " ") out += $.text(ch2, Object.assign({}, f, { x: x + cw / 2, y: y + ch / 2 - f.size * 0.56, anchor: "middle", fill: done && t - start - flips * fd < 0.25 ? c.accent : ink }));
+      if (ch2 !== " ") out += $.text(ch2, Object.assign({}, f, { x: x + cw / 2, y: midY($, f, y + ch / 2), anchor: "middle", fill: done && t - start - flips * fd < 0.25 ? c.accent : ink }));
       // The flap falling: a shade over the top half shrinking to the hinge, then over the bottom half growing.
       if (t >= start && !done) {
         const half = ch / 2;

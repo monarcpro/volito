@@ -19,10 +19,10 @@ function frame(t, $) {
     const v = String(q[0]).padStart(2, "0");
     // The seconds roll: the new value drops in over the first quarter of each second.
     const fr = (start % 1 + 1) % 1, roll = last ? $.E.out3($.clamp((1 - fr) / 0.25)) : 1;
-    let inner = $.text(v, Object.assign({}, df, { x: x + tileW / 2, y: ty + (tileH - df.size) / 2 - df.size * 0.08 - (1 - roll) * tileH * 0.5, anchor: "middle", fill: last ? $.on(c.accent) : c.fg, op: roll }));
+    let inner = $.text(v, Object.assign({}, df, { x: x + tileW / 2, y: midY($, df, ty + tileH / 2) - (1 - roll) * tileH * 0.5, anchor: "middle", fill: last ? $.on(c.accent) : c.fg, op: roll }));
     digits += $.rect(x, ty, tileW, tileH, { r: 14 * k, fill: last ? c.accent : $.rgba(c.fg, 0.08) }) + $.clip(x, ty, tileW, tileH, 14 * k, inner);
     digits += $.text(q[1], Object.assign({}, uf, { x: x + tileW / 2, y: ty + tileH + uf.size * 0.5, anchor: "middle", fill: c.mute }));
-    if (i < n - 1) digits += $.text(":", Object.assign({}, df, { x: x + tileW + gap / 2, y: ty + (tileH - df.size) / 2 - df.size * 0.1, anchor: "middle", fill: c.mute }));
+    if (i < n - 1) digits += $.text(":", Object.assign({}, df, { x: x + tileW + gap / 2, y: midY($, df, ty + tileH / 2) - df.size * 0.1, anchor: "middle", fill: c.mute }));
   });
   s += M.part("digits", { at: tin + 0.25, in: "rise", split: "none", distance: 20, box: { x: W / 2 - rowW / 2, y: ty, w: rowW, h: tileH } }, digits);
   return s;

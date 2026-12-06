@@ -78,8 +78,8 @@ function frame(t, $) {
     labs += M.part("labels", { at: at, in: "pop", origin: "bottom-left", out: "fade", box: { x: lx, y: ly, w: w, h: h } },
       $.circle(pt[0], pt[1], 7 * k, { fill: c.fg, stroke: c.bg, sw: 3 * k }),
       $.rect(lx, ly, w, h, { r: h / 2, fill: c.surface, stroke: c.line, sw: 1.5 * k }),
-      $.text(name, Object.assign({}, lf, { x: lx + 18 * k, y: ly + (h - lf.size) / 2 - 1 * k, fill: c.fg })),
-      $.text(val, Object.assign({}, vf, { x: lx + w - 18 * k, y: ly + (h - vf.size) / 2, anchor: "end", fill: c.accent })));
+      $.text(name, Object.assign({}, lf, { x: lx + 18 * k, y: midY($, lf, ly + h / 2), fill: c.fg })),
+      $.text(val, Object.assign({}, vf, { x: lx + w - 18 * k, y: midY($, vf, ly + h / 2), anchor: "end", fill: c.accent })));
   });
   s += labs + "</g>";
   if (ranked) {
@@ -95,9 +95,9 @@ function frame(t, $) {
     rows.forEach(function (q, i) {
       const at = tin + 1.2 + i * 0.12, y = y0 + i * rh;
       const f = $.E.out3($.seg(t, at, at + 0.6)), v = Number(q.r.value) || 0;
-      list += $.text(String(q.r.name), Object.assign({}, nf, { x: A.x, y: y + (rh * 0.62 - nf.size) / 2, fill: c.fg, op: $.fadeIn(t, at, 0.3) }));
+      list += $.text(String(q.r.name), Object.assign({}, nf, { x: A.x, y: midY($, nf, y + rh * 0.62 / 2), fill: c.fg, op: $.fadeIn(t, at, 0.3) }));
       list += $.rect(barX, y + rh * 0.62 / 2 - rh * 0.14, Math.max(2 * k, barW * (v / hi) * f), rh * 0.28, { r: rh * 0.14, fill: shade(v) });
-      list += $.text(fmtNum(v, p.decimals, p.prefix, p.suffix), Object.assign({}, rf, { x: A.x + A.w, y: y + (rh * 0.62 - rf.size) / 2, anchor: "end", fill: c.accent, op: $.fadeIn(t, at + 0.3, 0.3) }));
+      list += $.text(fmtNum(v, p.decimals, p.prefix, p.suffix), Object.assign({}, rf, { x: A.x + A.w, y: midY($, rf, y + rh * 0.62 / 2), anchor: "end", fill: c.accent, op: $.fadeIn(t, at + 0.3, 0.3) }));
     });
     s += M.part("labels", { at: tin + 1.1, in: "none", out: "fade" }, list);
   }

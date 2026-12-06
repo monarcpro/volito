@@ -47,7 +47,7 @@ function frame(t, $) {
     let m = $.rect(x, y, cw, ch, { r: 18 * k, fill: $.rgba(c.fg, 0.04), stroke: c.line, sw: 1.5 * k });
     const ink = p.mono ? c.fg : seriesInk($, i);
     m += mark($, i, lx, mid - ms / 2, ms, ink);
-    m += $.text(name, Object.assign({}, lf, { x: lx + ms + 14 * k, y: mid - lf.size * 0.56, fill: c.fg }));
+    m += $.text(name, Object.assign({}, lf, { x: lx + ms + 14 * k, y: midY($, lf, mid), fill: c.fg }));
     cells += M.part("logos", { at: tin + 0.25 + i * 0.08, in: "pop", out: "fade", box: { x: x, y: y, w: cw, h: ch } }, m);
   });
   return s + cells;

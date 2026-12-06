@@ -32,7 +32,7 @@ function cutWord(M, $, t, label, bg) {
   const mid = cutAt($), k = $.k, W = $.W, H = $.H, after = $.dur - mid;
   const str = $.case(label);
   const f = fitFont($, str, "display", 150 * k, Math.min(W, H * 1.4) * 0.74, { ls: -0.03 });
-  return M.text("label", Object.assign({ at: Math.max(0, mid - Math.min(0.3, mid * 0.5)), in: "pop", outAt: mid + after * 0.25, out: "fade", outDur: after * 0.3 }, f, { x: W / 2, y: H / 2 - f.size * 0.55, anchor: "middle", fill: $.on(bg) }), str);
+  return M.text("label", Object.assign({ at: Math.max(0, mid - Math.min(0.3, mid * 0.5)), in: "pop", outAt: mid + after * 0.25, out: "fade", outDur: after * 0.3 }, f, { x: W / 2, y: midY($, f, H / 2), anchor: "middle", fill: $.on(bg) }), str);
 }
 /** The whole frame with a hole cut in it (hole: path data). */
 function frameWithHole($, hole, fill) {

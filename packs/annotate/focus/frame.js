@@ -18,7 +18,7 @@ function frame(t, $) {
     const txt = $.case(p.label), f = Object.assign({}, $.font("mono"), { size: 30 * k });
     const w = $.measure(txt, f) + 28 * k, h = 48 * k;
     const lx = Math.min(W - w - 20 * k, Math.max(20 * k, b.x)), ly = b.y - h - 14 * k > 20 * k ? b.y - h - 14 * k : b.y + b.h + 14 * k;
-    s += M.part("label", { at: lock + 0.1, in: "wipe", from: "left", box: { x: lx, y: ly, w: w, h: h } }, $.rect(lx, ly, w, h, { fill: col }) + $.text(txt, Object.assign({}, f, { x: lx + 14 * k, y: ly + (h - f.size) / 2 - 2 * k, fill: $.on(col) })));
+    s += M.part("label", { at: lock + 0.1, in: "wipe", from: "left", box: { x: lx, y: ly, w: w, h: h } }, $.rect(lx, ly, w, h, { fill: col }) + $.text(txt, Object.assign({}, f, { x: lx + 14 * k, y: midY($, f, ly + h / 2), fill: $.on(col) })));
   }
   return s;
 }

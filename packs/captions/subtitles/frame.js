@@ -25,10 +25,10 @@ function frame(t, $) {
     });
   }
   lay.words.forEach(function (u) {
-    s += $.text(u.w, Object.assign({}, font, { x: u.x, y: u.y, fill: u.accent ? $.c.accent : "#FFFFFF" }));
+    s += $.text(u.w, Object.assign({}, font, { x: u.x, y: u.y, fill: u.accent ? videoColors($).accent : "#FFFFFF" }));
   });
   const fade = Math.min($.clamp((t - g.start) / 0.1), $.clamp((g.end - t) / 0.1));
   s = $.g({ op: fade }, s);
-  if (p.ground === "shadow") s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  if (p.ground === "shadow") s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }

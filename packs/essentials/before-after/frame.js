@@ -23,7 +23,7 @@ function frame(t, $) {
       m += $.rect(fx, fy, fw, fh, { r: r, fill: tone === "before" ? $.mix(c.bg, c.fg, 0.18) : $.gradient([c.accent, c.accent2], { angle: 135 }) });
       m += $.clip(fx, fy, fw, fh, r, $.pattern(t, tone === "before" ? "hatch" : "dots", { box: { x: fx, y: fy, w: fw, h: fh }, color: tone === "before" ? c.fg : $.on(c.accent), a: 0.1 }));
       const wf = fitFont($, word, "display", fh * 0.2, fw * 0.4, { ls: -0.03 });
-      m += $.text(word, Object.assign({}, wf, { x: tone === "before" ? fx + fw * 0.25 : fx + fw * 0.75, y: fy + fh / 2 - wf.size * 0.55, anchor: "middle", fill: tone === "before" ? $.rgba(c.fg, 0.35) : $.on(c.accent), op: 0.9 }));
+      m += $.text(word, Object.assign({}, wf, { x: tone === "before" ? fx + fw * 0.25 : fx + fw * 0.75, y: midY($, wf, fy + fh / 2), anchor: "middle", fill: tone === "before" ? $.rgba(c.fg, 0.35) : $.on(c.accent), op: 0.9 }));
     }
     return m;
   };

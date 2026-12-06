@@ -1,6 +1,6 @@
 // Neon tubes: the line hangs unlit, and each word flickers on as it is said with a glow in the brand's colours.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";

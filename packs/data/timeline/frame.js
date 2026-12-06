@@ -29,7 +29,7 @@ function frame(t, $) {
     let m = $.rect(x, y, w, h, { r: 16 * k, fill: lit ? c.surface : $.rgba(c.surface, 0.85), stroke: lit ? c.accent : c.line, sw: (lit ? 3 : 1.5) * k, shadow: lit ? "md" : "sm" });
     const tx = align === "middle" ? x + w / 2 - tabW / 2 : x + 22 * k;
     m += $.rect(tx, y + 18 * k, tabW, tabH, { r: tabH / 2, fill: lit ? c.accent : $.rgba(c.accent, 0.14) });
-    m += $.text(String(r.when), Object.assign({}, yf, { x: tx + tabW / 2, y: y + 18 * k + (tabH - yf.size) / 2 - 1 * k, anchor: "middle", fill: lit ? $.on(c.accent) : c.accent }));
+    m += $.text(String(r.when), Object.assign({}, yf, { x: tx + tabW / 2, y: midY($, yf, y + 18 * k + tabH / 2), anchor: "middle", fill: lit ? $.on(c.accent) : readable($, c.accent, c.bg) }));
     lines.forEach(function (l, j) { m += $.text(l, Object.assign({}, tf, { x: align === "middle" ? x + w / 2 : x + 22 * k, y: y + 18 * k + tabH + 18 * k + j * tf.size * 1.25, anchor: align === "middle" ? "middle" : "start", fill: c.fg })); });
     return { m: m, h: h };
   };

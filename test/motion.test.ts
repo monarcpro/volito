@@ -87,8 +87,9 @@ describe("packs", () => {
 
   it("checks clean: every item, every aspect, a dark and a light style", async () => {
     for (const item of lib.items) {
-      for (const style of ["ember", "cream"]) {
-        const rep = await checkItem(item, { style, fps: 4 });
+      for (const style of ["premiere", "cream"]) {
+        // Errors and warnings here; what the frames look like has its own tests (layout.test.ts).
+        const rep = await checkItem(item, { style, fps: 4, layout: false });
         const problems = rep.aspects.flatMap((a) => [...a.errors, ...a.warnings].map((m) => `${item.ref} ${style} ${a.aspect}: ${m}`));
         expect(problems).toEqual([]);
         expect(rep.aspects.map((a) => a.aspect)).toEqual(item.aspects ?? ASPECT_NAMES);
@@ -369,7 +370,7 @@ describe("motion", () => {
   it("checks clean under many seeds, on 16:9 and 9:16", async () => {
     for (const item of lib.items) {
       for (const seed of [1, 2, 3, 5, 8, 13]) {
-        const rep = await checkItem(item, { seed, fps: 4, aspects: ["16:9", "9:16"] });
+        const rep = await checkItem(item, { seed, fps: 4, aspects: ["16:9", "9:16"], layout: false });
         const problems = rep.aspects.flatMap((a) => [...a.errors, ...a.warnings].map((m) => `${item.ref} seed ${seed} ${a.aspect}: ${m}`));
         expect(problems).toEqual([]);
       }

@@ -1,0 +1,29 @@
+{
+  "id": "speed-race",
+  "name": "The race",
+  "description": "Two bars race to the same line: the old way crawls while yours is there in half a second, a tick lands on it, and a chip says how much faster.",
+  "category": "scene",
+  "tags": ["proof", "speed", "fast", "race", "compare", "versus", "bars", "benchmark", "time", "faster"],
+  "placement": "full",
+  "duration": { "default": 5, "min": 3.5, "max": 14 },
+  "aspects": ["16:9", "9:16", "1:1", "4:5"],
+  "props": {
+    "title": { "type": "text", "label": "Headline", "default": "The same edit, *start to finish*", "maxLength": 44, "description": "*stars* mark the accent words; empty for none" },
+    "them": { "type": "text", "label": "The old way", "default": "By hand", "maxLength": 22 },
+    "themValue": { "type": "text", "label": "Its time", "default": "6 hours", "maxLength": 14 },
+    "us": { "type": "text", "label": "Your way", "default": "With Tempo", "maxLength": 22 },
+    "usValue": { "type": "text", "label": "Its time", "default": "4 min", "maxLength": 14 },
+    "claim": { "type": "text", "label": "The claim", "default": "90× faster", "maxLength": 18, "description": "empty for none" }
+  },
+  "parts": { "ground": "the lit stage", "title": "the headline", "us": "your bar", "them": "the old way's bar", "claim": "the claim chip" },
+  "beats": { "in": 0.1, "go": 1, "out": 600 },
+  "moment": {
+    "role": "proof",
+    "proof": "number",
+    "mechanics": ["counter", "layout-motion", "scale-pop", "line-draw"],
+    "slots": { "themValue": "stat", "usValue": "stat", "claim": "stat", "us": "name", "them": "text" },
+    "why": "Speed is felt, not read: one bar already finished while the other is still crawling makes the difference physical, and the viewer does the arithmetic themselves.",
+    "labels": { "in": "the headline and both tracks arrive", "go": "both start; yours finishes half a second later" },
+    "notes": ["Measured times only, for the same job on both sides", "Say what was raced in the headline, so the comparison is fair on its face"]
+  }
+}

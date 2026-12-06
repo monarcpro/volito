@@ -9,11 +9,11 @@
  * Anything it cannot bound (use, a nested svg, foreignObject, a CSS transform) is left as it is.
  */
 
-type Matrix = [number, number, number, number, number, number];
+export type Matrix = [number, number, number, number, number, number];
 type Box = [number, number, number, number];
 type Bounds = Box | "empty" | "unknown";
 
-interface Node {
+export interface Node {
   name: string;
   attrs: string;
   start: number;
@@ -24,7 +24,7 @@ interface Node {
   parsed?: Map<string, string>;
 }
 
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 const NOT_DRAWN = new Set(["defs", "clipPath", "mask", "pattern", "linearGradient", "radialGradient", "filter", "marker", "symbol", "style", "script", "title", "desc", "metadata"]);
 const CONTAINERS = new Set(["g", "a", "switch"]);
 /** Elements with coordinates of their own (or none we can read): never looked inside. */
@@ -122,7 +122,7 @@ function filtered(n: Node, b: Box, f: string, ctm: Matrix, filters: Map<string, 
 const TOKEN = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<\/([A-Za-z][\w:.-]*)\s*>|<([A-Za-z][\w:.-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
 
 /** A tree of the markup's elements with their spans; null when it does not nest cleanly. */
-function parse(src: string): Node[] | null {
+export function parse(src: string): Node[] | null {
   const roots: Node[] = [];
   const stack: Node[] = [];
   let last = 0;
@@ -151,7 +151,7 @@ function parse(src: string): Node[] | null {
   return stack.length ? null : roots;
 }
 
-function attrsOf(n: Node): Map<string, string> {
+export function attrsOf(n: Node): Map<string, string> {
   if (n.parsed) return n.parsed;
   const map = new Map<string, string>();
   const re = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
@@ -167,12 +167,12 @@ function attrsOf(n: Node): Map<string, string> {
 }
 
 /** A presentation property: the style attribute wins over the attribute of the same name. */
-function prop(n: Node, name: string): string | undefined {
+export function prop(n: Node, name: string): string | undefined {
   const a = attrsOf(n);
   return a.get(`style:${name}`) ?? a.get(name);
 }
 
-const num = (s: string | undefined): number | null => {
+export const num = (s: string | undefined): number | null => {
   if (s === undefined) return null;
   const m = /^\s*([-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?)\s*(%|px)?/.exec(s);
   if (!m) return null;
@@ -205,12 +205,12 @@ function fontOf(n: Node, inherited: number): number {
 // Transforms
 // ---------------------------------------------------------------------------------------------
 
-function multiply(a: Matrix, b: Matrix): Matrix {
+export function multiply(a: Matrix, b: Matrix): Matrix {
   return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
 }
 
 /** The element's transform attribute as a matrix; null when it cannot be read (or comes from CSS). */
-function ownTransform(n: Node): Matrix | null {
+export function ownTransform(n: Node): Matrix | null {
   if (attrsOf(n).has("style:transform")) return null;
   const t = attrsOf(n).get("transform");
   return t === undefined ? IDENTITY : parseTransform(t);

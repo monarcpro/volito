@@ -10,6 +10,8 @@
  *
  * It is a string, not a module, like the runtime: no template literals and no dollar-brace inside.
  */
+import { METRICS_KIT } from "./metrics.js";
+
 export const MOTION_KIT = String.raw`
 // ———————— Volito kit ————————
 // UI helpers: a person's picture (or their initials), an app's icon tile.
@@ -25,7 +27,7 @@ function avatar($, prop, cx, cy, r, o) {
   if (prop && $.media && $.media[prop]) s = $.image(prop, cx - r, cy - r, 2 * r, 2 * r, { r: r });
   else {
     var fill = o.fill || $.c.accent;
-    s = $.circle(cx, cy, r, { fill: fill }) + $.text(initials(o.name), { family: $.font("display").family, weight: 800, size: r * 0.82, x: cx, y: cy - r * 0.43, anchor: "middle", fill: $.on(fill) });
+    s = $.circle(cx, cy, r, { fill: fill }) + $.text(initials(o.name), { family: $.font("display").family, weight: 800, size: r * 0.82, x: cx, y: midY($, { family: $.font("display").family, size: r * 0.82 }, cy), anchor: "middle", fill: $.on(fill) });
   }
   if (o.ring) s += $.circle(cx, cy, r, { stroke: o.ring, sw: Math.max(2, r * 0.08), fill: "none" });
   return s;
@@ -650,7 +652,7 @@ function motion($, t) {
 `;
 
 /** The kit as it is prepended to a program: comments and indentation stripped (programs are capped at 60 000 characters). */
-export const MOTION_KIT_CODE = MOTION_KIT.replace(/\/\*\*[\s\S]*?\*\//g, "")
+export const MOTION_KIT_CODE = `${METRICS_KIT}\n${MOTION_KIT}`.replace(/\/\*\*[\s\S]*?\*\//g, "")
   .split("\n")
   .map((l) => l.trim())
   .filter((l) => l && !l.startsWith("//"))

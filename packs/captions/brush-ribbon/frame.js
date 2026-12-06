@@ -1,6 +1,6 @@
 // Brush-script words in white on a ragged teal ribbon that paints in behind each line, the words popping on in time.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -34,5 +34,5 @@ function frame(t, $) {
     const sc = 1 + 0.32 * (1 - settle(since / 0.2));
     s += $.g({ op: $.clamp(since / 0.06), transform: $.tf({ s: sc, ox: u.x + u.ww / 2, oy: u.y + size * 0.6 }) }, $.text(u.w, Object.assign({}, C.font, { x: u.x, y: u.y, fill: u.accent ? "#FFE66D" : "#FFFFFF" })));
   });
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, back + s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, groupIn($, C.g, t, $.g({ extra: capShadow($) }, back + s)));
 }

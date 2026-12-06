@@ -1,6 +1,6 @@
 // A lockup: the key word huge in a formal champagne script, written on as it is said, with the words before it in small spaced capitals above, the words after below, and fine rules either side.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const L = lockupAt($, t, A, 5);
   if (!L) return "";
@@ -29,5 +29,5 @@ function frame(t, $) {
     const box = { x: kx, y: ky, ww: kw };
     s += writeOn($, box, kf.size, q, $.g({ op: 0.45, extra: blurFilter($, {}, kf.size * 0.05) }, word)) + writeOn($, box, kf.size, q, word);
   }
-  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: 'filter="url(#mg-sm)"' }, s)));
+  return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, groupIn($, L.g, t, $.g({ extra: capShadow($) }, s)));
 }

@@ -15,7 +15,9 @@ function frame(t, $) {
   const nf = Object.assign({}, $.font("text"), { size: 26 * k, weight: 700 }), mf = Object.assign({}, $.font("text"), { size: 26 * k, weight: 500, lh: 1.3 });
   // The header: a red LIVE chip and the viewer count.
   const hh = 60 * k;
-  let s = $.rect(px, py, pw, ph, { r: 24 * k, fill: $.rgba(c.ink, 0.55) });
+  // Dark enough to hold white type on bright footage too.
+  const panel = contrastOf(c.ink, "#FFFFFF") >= 9 ? c.ink : "#101216";
+  let s = $.rect(px, py, pw, ph, { r: 24 * k, fill: $.rgba(panel, 0.84) });
   s += $.chip("LIVE", px + pad, py + (hh - 36 * k) / 2 + 6 * k, { size: 22 * k, fill: c.red, color: "#FFFFFF", dot: true });
   s += $.icon("eye", px + pad + 110 * k, py + hh / 2 - 12 * k, 26 * k, { color: "#FFFFFF", sw: 2.2 });
   s += $.text(String(p.viewers || ""), Object.assign({}, nf, { x: px + pad + 146 * k, y: py + hh / 2 - nf.size * 0.5, fill: "#FFFFFF" }));
@@ -40,7 +42,7 @@ function frame(t, $) {
     const at = tin + 0.6 + i * gap, e = $.E.out3($.seg(t, at, at + 0.25));
     const L = lay[i];
     y -= L.h * (i === shown - 1 ? e : 1);
-    const col = nameColor($, L.name);
+    const col = readable($, nameColor($, L.name), panel, 4.5);
     let m = "";
     L.lines.forEach(function (line, j) {
       if (j === 0 && line.indexOf(L.name) === 0) {

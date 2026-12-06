@@ -19,7 +19,8 @@ function frame(t, $) {
   // The prompt, right-aligned in its bubble.
   const qx = x + w - qw;
   let q = $.rect(qx, y, qw, qh, { r: 26 * k, fill: $.rgba(c.accent, 0.14) });
-  qLines.forEach(function (l, i) { q += $.text(l, Object.assign({}, qf, { x: qx + 25 * k, y: y + 18 * k + i * qf.size * 1.3, fill: c.fg })); });
+  const qy0 = capTopY($, qf, y + (qh - ((qLines.length - 1) * qf.size * 1.3 + capSize($, qf))) / 2);
+  qLines.forEach(function (l, i) { q += $.text(l, Object.assign({}, qf, { x: qx + 25 * k, y: qy0 + i * qf.size * 1.3, fill: c.fg })); });
   s += M.part("prompt", { at: tin, in: "rise", distance: 30, out: "fade", box: { x: qx, y: y, w: qw, h: qh } }, q);
   y += qh + 50 * k;
   // Thinking, then the words arrive in small bursts.

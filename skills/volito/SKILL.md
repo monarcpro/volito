@@ -10,9 +10,9 @@ ready-made items take props (the words), a brand style (colours, faces, motion f
 render with alpha so the result drops straight onto footage in any editor.
 
 Everything below runs through the CLI (`npx -y volito …`, or just `volito …` once installed). If the
-`volito` MCP server is connected, its tools do the same: `motion_list`, `motion_info`,
+`volito` MCP server is connected, its tools do the same: `motion_list`, `motion_search`, `motion_info`,
 `motion_preview`, `motion_check`, `motion_render`, `motion_sound`, `motion_moves`, `motion_api` — each takes `motion`, `mood`,
-`seed` and `speed`.
+`seed` and `speed` — and for whole films `motion_moments`, `motion_moment` and `motion_film`.
 
 ## Read these when the task needs them
 
@@ -23,7 +23,8 @@ The references in `references/` are the craft behind the commands. Load only wha
 | Choosing an item, style or mood for someone | `references/art-direction.md` |
 | Changing how parts move, timing, moods and seeds | `references/motion-craft.md` |
 | Using or writing someone's brand (DESIGN.md, from a website) | `references/brand.md` |
-| Text that has to fit, every aspect, safe zones, contrast on footage | `references/type-and-layout.md` |
+| Text that has to fit, every aspect, safe zones, contrast on footage, what the layout audit reports | `references/type-and-layout.md` |
+| A film of several scenes (a launch film, an explainer, an ad): Moments and film files | `references/films.md` |
 | Landing on spoken words, beats, placing graphics in an edit | `references/voice-and-timing.md` |
 | Before handing over any render | `references/self-review.md` |
 | "Make it look like this" with a screenshot or clip | `references/matching-a-reference.md` |
@@ -33,7 +34,9 @@ The references in `references/` are the craft behind the commands. Load only wha
 
 ## The loop
 
-1. **Find the item.** `volito list` (or `volito list --search "name plate"`). 217 items in fifteen packs:
+1. **Find the item.** `volito search "a number that counts up"` ranks everything against what you describe;
+   `volito list` shows it all. 241 items in sixteen packs — `moments/…` are whole passages of a film (hooks,
+   turns, proofs, calls to action; see *Films from Moments*), the rest are single graphics:
    `essentials/…` (lower third, title card, headline, stat, chart, steps, quote, end card, logo sting, chapter, logo wall, progress bar, before/after, agenda …), `broadcast/…` (lower thirds, ticker, live badge, score bug, location, countdown),
    `social/…` (follow card, notifications, comments, chat, post, now playing, rating, poll, milestone, story frame,
    live chat, joined), `data/…` (line, donut, bar race, goals, versus, timeline, funnel, world map choropleth, flight route,
@@ -60,8 +63,9 @@ The references in `references/` are the craft behind the commands. Load only wha
    chromatic split, liquid warp, neon sign).
 2. **Read its props.** `volito info lower-third` — every prop's type, default and length limit.
 3. **Fill it in.** Repeat `--prop name=value`. Lists take `"a; b; c"`; chart rows take `"Label: 42; Other: 17"`.
-4. **Pick the look.** `--style <name>` (`volito styles` lists all 36: the editor's ember, cream, mono, neon, pop,
-   studio and eight explainer art styles, plus colour fields and modern looks — cobalt, tomato, acid, candy,
+4. **Pick the look.** `--style <name>` (`volito styles` lists all 37: the film styles premiere (dark, the
+   default) and matinee (light), the editor's cream, mono, neon, pop, studio and eight explainer art styles,
+   plus colour fields and modern looks — cobalt, tomato, acid, candy,
    riso, aurora, sunset, lime, sport, retro, diner, blueprint, forest, luxe, capsule, memphis, swiss, terminal,
    vapor, scifi, mint, editorial — each with an animated pattern ground), or `--style path/to/DESIGN.md` for
    the creator's own brand (its `texture:` can name a pattern: halftone, dither, bauhaus, mesh, …).
@@ -72,14 +76,36 @@ The references in `references/` are the craft behind the commands. Load only wha
    `volito moves` lists every move, ease, idle loop, hit and mood. For fresh ideas, `--mood playful --seed 7`
    (any number is a new take; try several and show the user the sheets), `--speed` to retime it.
 7. **Look before rendering.** `volito sheet <item> … --out sheet.png`, then **open the PNG and look at it**:
-   does the text fit, read on footage, land in time? `volito check <item> …` reports text off the frame.
+   does the text fit, read on footage, land in time? `volito check <item> …` measures the frames and reports
+   what does not line up or read — a label off-centre in its pill, text over text or past its card, letters
+   under a sticker, low contrast, an overlay's words that bright or dark footage would swallow. Fix every
+   `layout` warning before you look; the notes are worth a glance.
 8. **Render.** `volito render <item> … --out name.mov` (ProRes 4444 with alpha — the default for editors).
    `.webm` for the web, `.mp4` for a flat file (add `--bg "#000000"`), `--format hevc` for small alpha
    files on Apple, `--format png --out frames/` for a frame sequence. Tell the user the file path.
 
 ```bash
-npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style ember --aspect 16:9 --out priya.mov
+npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
 ```
+
+## Films from Moments
+
+For anything longer than one graphic — a launch film, a product ad, an explainer — do not render clips and
+stitch them: write a film. Moments are passages that already work, with slots for the subject:
+
+```bash
+volito moments "someone typing a question"      # or --role hook|turn|proof|cta, --slot logo|stat|quote|screenshot…
+volito moment question-typed                    # why it works, its slots, its timeline
+volito film question-typed product-reveal metric-wall cta-button --out film.json
+# fill every scene's props with the person's own words, numbers and name, then:
+volito validate film.json    # warns for each slot still on its example
+volito sheet film.json       # look at it: every scene and every transition
+volito render film.json --sound --out film.mp4
+```
+
+A film is hook → turn → proof(s) → call to action; 15–30 s is four to six scenes. One style for the whole
+film (`"style"` at the top), one transition as the default and a different one only where the story turns.
+`references/films.md` has the file format, placing scenes against each other, transitions and motion blur.
 
 ## Keep the recipe
 
@@ -115,7 +141,10 @@ and light), three.js itself (`THREE` + `renderThree`, see `references/three.md`)
 Write `function frame(t, $) { … return svg; }` in a `.js` file and use it anywhere an item goes:
 `volito check my.js`, `volito sheet my.js`, `volito render my.js --duration 4 --out my.mov`. Draw elements through the
 motion kit (`const M = motion($, t); M.part("card", { at, in: "pop", box }, markup)`, `M.text(...)`) and
-they take every move, mood and seed too. For a reusable item
+they take every move, mood and seed too. Place text by measurement, never by eye: `midY($, font, cy)` centres
+a line's capitals on a line, `stackY($, [fontA, fontB], gap, cy)` a name over a role, `readable($, color,
+ground)` keeps an accent legible, and words over video take `videoColors($)` and a plate, outline or shadow.
+`volito check my.js` then has nothing to report. For a reusable item
 with props, `volito new my-item` scaffolds `item.json` + `frame.js`; `volito guide` explains the format.
 
 Rules that keep a program renderable: a pure function of `t` (no `Date`, `Math.random`, timers, network,

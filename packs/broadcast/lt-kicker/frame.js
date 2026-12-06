@@ -23,7 +23,7 @@ function frame(t, $) {
   let yy = y;
   if (kick) {
     const cx = right ? x - chip.w : x;
-    s += M.part("kicker", Object.assign({ at: tin, in: "pop", origin: side, box: { x: cx, y: yy, w: chip.w, h: chip.h } }, leave), $.rect(cx, yy, chip.w, chip.h, { r: chip.h * 0.18, fill: c.accent }) + $.text(kick, { ...kf, x: cx + chip.w / 2, y: yy + (chip.h - kf.size) / 2 - kf.size * 0.06, anchor: "middle", fill: $.on(c.accent) }));
+    s += M.part("kicker", Object.assign({ at: tin, in: "pop", origin: side, box: { x: cx, y: yy, w: chip.w, h: chip.h } }, leave), $.rect(cx, yy, chip.w, chip.h, { r: chip.h * 0.18, fill: c.accent }) + $.text(kick, { ...kf, x: cx + chip.w / 2, y: midY($, kf, yy + chip.h / 2), anchor: "middle", fill: $.on(c.accent) }));
     yy += chip.h + 18 * k;
   }
   s += M.text("name", Object.assign({ at: tName, in: "rise", distance: 30, split: "words", stagger: 0.07 }, leave, nf, { x: x, y: yy, anchor: anchor, fill: "#FFFFFF", shadow: "md" }), name);

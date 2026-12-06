@@ -36,7 +36,7 @@ function frame(t, $) {
       // The label and its final count, sized to fit the stage's narrow end.
       const line = String(r.label) + "  " + fmtNum(r.value, p.decimals, p.prefix, p.suffix);
       const ff = fitFont($, line, "display", Math.min(lf.size, sh * 0.28), w2 * 0.86);
-      st += $.text(String(r.label) + "  " + val, { ...ff, x: cx, y: y + sh / 2 - ff.size * 0.55, anchor: "middle", fill: $.on(col) });
+      st += $.text(String(r.label) + "  " + val, { ...ff, x: cx, y: midY($, ff, y + sh / 2), anchor: "middle", fill: $.on(col) });
     }
     s += M.part("stages", { at: at, in: "drop", distance: 30, ease: "bouncy", out: "fade", box: { x: cx - w1 / 2, y: y, w: w1, h: sh } }, st);
     if (next) {
@@ -44,7 +44,7 @@ function frame(t, $) {
       const rx = A.wide ? cx + maxW / 2 + 60 * k : cx;
       const ry = y + sh + gap / 2;
       s += M.part("rates", { at: at + 0.3, in: "fade", dur: 0.3, out: "fade", box: { x: rx - 80 * k, y: ry - 20 * k, w: 160 * k, h: 40 * k } },
-        A.wide ? $.text("↓ " + rate + "%", { ...vf, x: rx, y: ry - vf.size * 0.55, fill: c.mute }) : $.text(rate + "% carry on", { ...$.font("mono"), size: 22 * k, x: rx, y: ry - 11 * k, anchor: "middle", fill: c.mute }));
+        A.wide ? $.text("↓ " + rate + "%", { ...vf, x: rx, y: midY($, vf, ry), fill: c.mute }) : $.text(rate + "% carry on", { ...$.font("mono"), size: 22 * k, x: rx, y: ry - 11 * k, anchor: "middle", fill: c.mute }));
     }
     y += sh + gap;
   });

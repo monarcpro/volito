@@ -40,7 +40,7 @@ function frame(t, $) {
     const y = ly0 + i * rowH;
     s += M.part("legend", { at: t0 + 0.3 + i * 0.12, in: "slide", from: "left", distance: 16, out: "fade", box: { x: lx, y: y, w: lw, h: rowH } },
       $.rect(lx, y + rowH * 0.25, rowH * 0.5, rowH * 0.5, { r: rowH * 0.12, fill: seriesColor($, i) }),
-      $.text(String(r.label), { ...lf, x: lx + rowH * 0.8, y: y + (rowH - lf.size) / 2 - lf.size * 0.05, fill: c.fg }),
+      $.text(String(r.label), { ...lf, x: lx + rowH * 0.8, y: midY($, lf, y + rowH / 2), fill: c.fg }),
       $.text(fmtNum(r.value, p.decimals, p.prefix, p.suffix) + "  " + Math.round((r.value / total) * 100) + "%", { ...$.font("mono"), size: lf.size * 0.82, x: lx + lw, y: y + (rowH - lf.size * 0.82) / 2 - lf.size * 0.05, anchor: "end", fill: c.mute }));
   });
   return s;

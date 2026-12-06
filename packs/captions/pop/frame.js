@@ -1,5 +1,5 @@
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W;
   const A = safeArea($), M = motion($, t);
   const tin = $.beat("in", 0.05);
   const ws = captionWords($, p, tin);
@@ -27,7 +27,7 @@ function frame(t, $) {
     const word = $.text(u.w, Object.assign({}, font, { x: u.x, y: u.y, fill: fill, op: op }));
     s += $.g({ transform: $.tf({ s: sc, ox: cx, oy: cy, r: (1 - $.E.out3($.clamp(since / 0.2))) * (j % 2 ? 3 : -3) }) }, word);
   });
-  s = $.g({ extra: 'filter="url(#mg-md)"' }, s);
+  s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.18, outDur: 0.16, vary: false }, s);
 }
 

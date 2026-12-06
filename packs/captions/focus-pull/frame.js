@@ -1,6 +1,6 @@
 // The whole line on screen, the word being said in sharp focus; the rest sits soft and dim around it.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k;
+  const p = $.data, c = videoColors($), k = $.k;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -23,6 +23,6 @@ function frame(t, $) {
     const g = sc === 1 ? word : $.g({ transform: $.tf({ s: sc, ox: u.x + u.ww / 2, oy: u.y + f.size / 2 }) }, word);
     s += blur ? $.g({ extra: blur }, g) : g;
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, groupIn($, C.g, t, s));
+  s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }

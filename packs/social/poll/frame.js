@@ -26,8 +26,8 @@ function frame(t, $) {
     const won = i === win && t > reveal + 1.2;
     m += $.rect(x + pad, oy, w - pad * 2, oh, { r: oh * 0.3, fill: $.rgba(c.fg, 0.05), stroke: won ? c.accent : c.line, sw: (won ? 3 : 1.5) * k });
     if (f > 0) m += $.rect(x + pad, oy, Math.max(oh * 0.6, (w - pad * 2) * f), oh, { r: oh * 0.3, fill: won ? $.rgba(c.accent, 0.3) : $.rgba(c.fg, 0.1) });
-    m += $.text(String(o.label || ""), Object.assign({}, of, { x: x + pad + 22 * k, y: oy + (oh - of.size) / 2 - 2 * k, fill: c.fg, maxW: w - pad * 2 - 160 * k }));
-    m += $.text(Math.round(f * 100) + "%", Object.assign({}, pf, { x: x + w - pad - 22 * k, y: oy + (oh - pf.size) / 2, anchor: "end", fill: won ? c.accent : c.mute }));
+    m += $.text(String(o.label || ""), Object.assign({}, of, { x: x + pad + 22 * k, y: midY($, of, oy + oh / 2), fill: c.fg, maxW: w - pad * 2 - 160 * k }));
+    m += $.text(Math.round(f * 100) + "%", Object.assign({}, pf, { x: x + w - pad - 22 * k, y: midY($, pf, oy + oh / 2), anchor: "end", fill: won ? readable($, c.accent, c.surface) : c.mute }));
     if (won) m += verified($, x + w - pad - 22 * k - $.measure("100%", pf) - 24 * k, oy + oh / 2, 13 * k);
   });
   const vf = Object.assign({}, $.font("text"), { size: 24 * k, weight: 500 });

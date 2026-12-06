@@ -10,6 +10,7 @@ import { type ThreeMode, ThreePage, drawThreeScenes, hasThreeScenes } from "./th
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
+import { deflateSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { Resvg, renderAsync } from "@resvg/resvg-js";
 import { MG_STD_DEFS, type ProgramEnv, type TitleProgram, programEnv } from "../engine.js";
@@ -56,6 +57,32 @@ export interface RenderOptions extends BuildOptions {
   bed?: string | SoundBed | false;
   /** Also write the sound alone to this .wav (an editor's timeline wants it next to a ProRes overlay). */
   soundOut?: string;
+  /**
+   * Motion blur, as a camera's shutter makes it: true, or { shutter (degrees, 180), samples (12) }. Every frame is
+   * drawn at several moments across the time the shutter is open and the pictures are averaged, so fast movers
+   * streak along their path and whatever holds still stays sharp (and costs nothing: a frame whose moments are
+   * all the same picture is drawn once).
+   */
+  motionBlur?: boolean | MotionBlur;
+  /** Render only this stretch, seconds from the graphic's start: the file starts at `from` and ends at `to`. */
+  from?: number;
+  to?: number;
+}
+
+export interface MotionBlur {
+  /** How long the shutter stays open, in degrees of a frame: 180 is half the frame's time (a film camera), 360 all of it. */
+  shutter?: number;
+  /** Moments drawn per frame, 2–32 (12). */
+  samples?: number;
+}
+
+/** The blur a render asks for, bounded; null for none. */
+export function blurOf(b: boolean | MotionBlur | undefined): Required<MotionBlur> | null {
+  if (!b) return null;
+  const o = b === true ? {} : b;
+  const shutter = Math.max(1, Math.min(720, Number(o.shutter) || 180));
+  const samples = Math.max(2, Math.min(32, Math.round(Number(o.samples) || 12)));
+  return { shutter, samples };
 }
 
 export interface SoundResult {
@@ -155,14 +182,20 @@ function unpremultiply(px: Buffer): Buffer {
   return px;
 }
 
-/** One frame of the session as an SVG document and its font files (three.js scenes drawn on WebGL when asked). */
-async function frameAt(s: Session, t: number, background: string | null, timeoutMs?: number): Promise<{ doc: string; fonts: string[]; frame: ProgramFrame }> {
+/** The program's frame at t: its markup, with three.js scenes drawn on WebGL when the session asks (warnings kept on the session). */
+export async function programFrame(s: Session, t: number, timeoutMs?: number): Promise<ProgramFrame> {
   let frame = s.runner.frame(Math.max(0, Math.min(s.built.duration, t)), timeoutMs);
   for (const w of frame.warnings) if (!s.warnings.includes(w)) s.warnings.push(w);
   if (hasThreeScenes(frame.svg)) {
     s.threePage ??= await ThreePage.open(s.three);
     frame = { ...frame, svg: await drawThreeScenes(s.threePage, frame.svg, s.built.media, s.width / s.built.program.width) };
   }
+  return frame;
+}
+
+/** One frame of the session as an SVG document and its font files. */
+async function frameAt(s: Session, t: number, background: string | null, timeoutMs?: number): Promise<{ doc: string; fonts: string[]; frame: ProgramFrame }> {
+  const frame = await programFrame(s, t, timeoutMs);
   const doc = frameDocument(s.built.program, frame, s.width, s.height, { background });
   return { doc, fonts: fontFilesForDocument(doc), frame };
 }
@@ -178,7 +211,7 @@ export async function framePixels(s: Session, t: number): Promise<{ data: Uint8A
   }
 }
 
-function parseError(err: unknown): MotionError {
+export function parseError(err: unknown): MotionError {
   return new MotionError(`the frame's SVG does not parse (${String((err as Error)?.message ?? err).slice(0, 200)}) — escape text with $.esc() and close every tag`);
 }
 
@@ -339,7 +372,7 @@ export async function renderSoundFile(item: MotionItem, opts: RenderOptions & { 
 }
 
 /** The audio codec for a container; [] when it cannot carry one here. */
-function audioArgs(format: VideoFormat, encoders: Set<string>): string[] {
+export function audioArgs(format: VideoFormat, encoders: Set<string>): string[] {
   switch (format) {
     case "mov":
       return ["-c:a", "pcm_s16le"];
@@ -365,7 +398,7 @@ export function defaultOutput(item: MotionItem, format: VideoFormat, s: { width:
 }
 
 /** The video encoder's arguments, and with `audio` (a .wav) a second input muxed in beside the frames. */
-function encoderArgs(format: VideoFormat, s: Session, alpha: boolean, encoders: Set<string>, audio: string | null = null): string[] {
+function encoderArgs(format: VideoFormat, s: FrameSize, alpha: boolean, encoders: Set<string>, audio: string | null = null): string[] {
   const video = videoArgs(format, s, alpha, encoders);
   const codec = audio ? audioArgs(format, encoders) : [];
   if (!audio || !codec.length) return video;
@@ -373,7 +406,13 @@ function encoderArgs(format: VideoFormat, s: Session, alpha: boolean, encoders: 
   return [...video.slice(0, i), "-i", audio, "-map", "0:v:0", "-map", "1:a:0", ...video.slice(i), ...codec];
 }
 
-function videoArgs(format: VideoFormat, s: Session, alpha: boolean, encoders: Set<string>): string[] {
+interface FrameSize {
+  width: number;
+  height: number;
+  fps: number;
+}
+
+function videoArgs(format: VideoFormat, s: FrameSize, alpha: boolean, encoders: Set<string>): string[] {
   const input = ["-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${s.width}x${s.height}`, "-r", String(s.fps), "-i", "-"];
   switch (format) {
     case "mov":
@@ -393,6 +432,190 @@ function videoArgs(format: VideoFormat, s: Session, alpha: boolean, encoders: Se
     case "png":
       return [];
   }
+}
+
+/** One frame to draw: its SVG document and the font files it names. */
+export interface FrameJob {
+  doc: string;
+  fonts: string[];
+}
+
+export interface EncodePlan extends FrameSize {
+  /** Frames to write. */
+  total: number;
+  format: VideoFormat;
+  /** The file (or, for png, the folder) to write. */
+  file: string;
+  /** Keep the frames' alpha (no ground was drawn under them). */
+  alpha: boolean;
+  /** A .wav to mux in beside the frames. */
+  audio?: string | null;
+  ffmpeg: { path: string; encoders: Set<string> } | null;
+  concurrency?: number;
+  blur?: Required<MotionBlur> | null;
+  onProgress?: (done: number, total: number) => void;
+  /** The frame at `t` seconds from the first (frame `i` when it is one of the output's own), or "same" to hold the last. */
+  frameAt: (t: number, i: number) => Promise<FrameJob | "same"> | FrameJob | "same";
+}
+
+/**
+ * Frames to a file: each one asked for in order, rasterised several at a time, written in order to ffmpeg (or as
+ * PNGs). A frame equal to the one before it is not drawn again. With blur, each frame is the average of the
+ * moments across its shutter. What draws a single graphic and what draws a film both end here.
+ */
+export async function encodeFrames(plan: EncodePlan): Promise<{ drawn: number }> {
+  const { width, height, fps, total, format, file, alpha } = plan;
+  const blur = plan.blur ?? null;
+  const concurrency = Math.max(1, Math.min(blur ? 4 : 16, plan.concurrency ?? availableParallelism()));
+  let enc: ReturnType<typeof spawn> | null = null;
+  let encError = "";
+  let encDone: Promise<number> | null = null;
+  if (plan.ffmpeg && format !== "png") {
+    enc = spawn(plan.ffmpeg.path, [...encoderArgs(format, plan, alpha, plan.ffmpeg.encoders, plan.audio ?? null), file], { stdio: ["pipe", "ignore", "pipe"] });
+    enc.stderr!.on("data", (d: Buffer) => {
+      encError = (encError + d.toString()).slice(-4000);
+    });
+    encDone = new Promise<number>((res, rej) => {
+      enc!.on("error", rej);
+      enc!.on("close", (code) => res(code ?? 0));
+    });
+  }
+  const write = (buf: Buffer) =>
+    new Promise<void>((res, rej) => {
+      if (!enc?.stdin) return res();
+      enc.stdin.write(buf, (err) => (err ? rej(new MotionError(`ffmpeg stopped: ${encError.trim() || err.message}`)) : res()));
+    });
+  type Job = Promise<Buffer>;
+  const pixels = (job: FrameJob): Promise<Buffer> =>
+    renderAsync(job.doc, resvgOptions(job.fonts, width)).then(
+      (img) => Buffer.from(img.pixels),
+      (err) => {
+        throw parseError(err);
+      },
+    );
+  // One sharp frame: PNG bytes for a frame folder, else raw pixels with straight alpha.
+  const sharp = (job: FrameJob): Job =>
+    format === "png"
+      ? renderAsync(job.doc, resvgOptions(job.fonts, width)).then(
+          (img) => Buffer.from(img.asPng()),
+          (err) => {
+            throw parseError(err);
+          },
+        )
+      : pixels(job).then((px) => (alpha ? unpremultiply(px) : px));
+  // A blurred frame: the moments averaged while their pixels are still premultiplied (so edges do not darken).
+  const blurred = (jobs: Array<{ job: FrameJob; weight: number }>): Job =>
+    Promise.all(jobs.map((j) => pixels(j.job))).then((list) => {
+      const n = list[0]!.length, sum = new Float32Array(n);
+      let weight = 0;
+      list.forEach((px, k) => {
+        const w = jobs[k]!.weight;
+        weight += w;
+        for (let i = 0; i < n; i++) sum[i] = sum[i]! + px[i]! * w;
+      });
+      const out = Buffer.allocUnsafe(n);
+      for (let i = 0; i < n; i++) out[i] = Math.round(sum[i]! / weight);
+      if (format === "png") return pngEncode(alpha ? unpremultiply(out) : out, width, n / 4 / width);
+      return alpha ? unpremultiply(out) : out;
+    });
+  const queue: Job[] = [];
+  let lastKey = "";
+  let lastJob: Job | null = null;
+  let drawn = 0;
+  let done = 0;
+  const flush = async (keep: number) => {
+    while (queue.length > keep) {
+      const buf = await queue.shift()!;
+      if (format === "png") writeFileSync(join(file, `frame_${String(done + 1).padStart(5, "0")}.png`), buf);
+      else await write(buf);
+      done++;
+      plan.onProgress?.(done, total);
+    }
+  };
+  try {
+    for (let i = 0; i < total; i++) {
+      const t = i / fps;
+      let job: Job;
+      const centre = await plan.frameAt(t, i);
+      if (centre === "same" && lastJob) job = lastJob;
+      else if (centre === "same") throw new MotionError("the first frame cannot be a held one");
+      else if (!blur) {
+        if (lastJob && centre.doc === lastKey) job = lastJob;
+        else {
+          job = sharp(centre);
+          job.catch(() => {});
+          drawn++;
+          lastKey = centre.doc;
+        }
+      } else {
+        // The moments across the shutter, centred on the frame's own time; equal ones are drawn once.
+        const open = blur.shutter / 360 / fps, seen = new Map<string, { job: FrameJob; weight: number }>();
+        for (let k = 0; k < blur.samples; k++) {
+          const tk = Math.max(0, t + ((k + 0.5) / blur.samples - 0.5) * open);
+          const f = await plan.frameAt(tk, -1);
+          const sample = f === "same" ? centre : f;
+          const hit = seen.get(sample.doc);
+          if (hit) hit.weight++;
+          else seen.set(sample.doc, { job: sample, weight: 1 });
+        }
+        const key = [...seen.keys()].join("\u0000");
+        if (lastJob && key === lastKey) job = lastJob;
+        else {
+          job = seen.size === 1 ? sharp(centre) : blurred([...seen.values()]);
+          job.catch(() => {});
+          drawn++;
+          lastKey = key;
+        }
+      }
+      lastJob = job;
+      queue.push(job);
+      await flush(concurrency);
+    }
+    await flush(0);
+  } catch (err) {
+    enc?.stdin?.destroy();
+    enc?.kill("SIGKILL");
+    throw err;
+  }
+  if (enc) {
+    enc.stdin!.end();
+    const code = await encDone!;
+    if (code !== 0) throw new MotionError(`ffmpeg failed (${code}): ${encError.trim().slice(-600)}`);
+  }
+  return { drawn };
+}
+
+const CRC = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+/** RGBA pixels (straight alpha) as a PNG file. */
+export function pngEncode(rgba: Uint8Array, width: number, height: number): Buffer {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, "latin1");
+    let c = 0xffffffff;
+    for (const b of head.subarray(4)) c = CRC[(c ^ b) & 255]! ^ (c >>> 8);
+    for (const b of data) c = CRC[(c ^ b) & 255]! ^ (c >>> 8);
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE((c ^ 0xffffffff) >>> 0, 0);
+    return Buffer.concat([head, data, tail]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const stride = width * 4, raw = Buffer.alloc((stride + 1) * height);
+  for (let y = 0; y < height; y++) Buffer.from(rgba.buffer, rgba.byteOffset + y * stride, stride).copy(raw, y * (stride + 1) + 1);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
 /**
@@ -416,15 +639,20 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
   if (format === "png") mkdirSync(file, { recursive: true });
   else mkdirSync(dirname(file), { recursive: true });
 
-  const total = Math.max(1, Math.round(s.built.duration * s.fps));
+  // The stretch to render: all of it, or from `from` to `to`.
+  const first = Math.max(0, Math.min(s.built.duration, opts.from ?? 0));
+  const end = Math.max(first, Math.min(s.built.duration, opts.to ?? s.built.duration));
+  if ((opts.from !== undefined || opts.to !== undefined) && end - first < 1 / s.fps) throw new MotionError(`nothing to render between ${first} s and ${end} s — the graphic is ${s.built.duration} s long`);
+  const total = Math.max(1, Math.round((end - first) * s.fps));
   const concurrency = Math.max(1, Math.min(16, opts.concurrency ?? availableParallelism()));
-  const holdAfter = s.built.program.holdAfter;
+  const holdAfter = s.built.program.holdAfter === undefined ? undefined : s.built.program.holdAfter - first;
 
   // The sound first (it reads the program, not the frames), so ffmpeg muxes it in one pass.
   let audio: string | null = null;
   let soundTmp: string | null = null;
   let sound: SoundResult | undefined;
-  if (opts.sound || opts.bed !== undefined || opts.soundOut) {
+  if ((opts.sound || opts.bed !== undefined || opts.soundOut) && first > 0) s.warnings.push("sound is made for a render that starts at the graphic's start — this stretch has none");
+  else if (opts.sound || opts.bed !== undefined || opts.soundOut) {
     const duration = total / s.fps;
     const { spec, warnings } = designSound(s, { sound: opts.sound ?? true, bed: opts.bed }, duration);
     s.warnings.push(...warnings);
@@ -449,91 +677,41 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
     soundTmp = null;
   };
 
-  let enc: ReturnType<typeof spawn> | null = null;
-  let encError = "";
-  let encDone: Promise<number> | null = null;
-  if (ff) {
-    enc = spawn(ff.path, [...encoderArgs(format, s, alpha, ff.encoders, audio), file], { stdio: ["pipe", "ignore", "pipe"] });
-    enc.stderr!.on("data", (d: Buffer) => {
-      encError = (encError + d.toString()).slice(-4000);
-    });
-    encDone = new Promise<number>((res, rej) => {
-      enc!.on("error", rej);
-      enc!.on("close", (code) => res(code ?? 0));
-    });
-  }
-  const write = (buf: Buffer) =>
-    new Promise<void>((res, rej) => {
-      if (!enc?.stdin) return res();
-      enc.stdin.write(buf, (err) => (err ? rej(new MotionError(`ffmpeg stopped: ${encError.trim() || err.message}`)) : res()));
-    });
-
-  // Frames are run in order (the program is cheap), rasterised `concurrency` at a time, written in order.
-  type Job = Promise<Buffer>;
-  const queue: Job[] = [];
-  let lastDoc = "";
-  let lastJob: Job | null = null;
   let drawn = 0;
-  let done = 0;
-  const rasterise = (doc: string, fonts: string[]): Job =>
-    renderAsync(doc, resvgOptions(fonts, s.width)).then(
-      (img) => {
-        if (format === "png") return Buffer.from(img.asPng());
-        const px = Buffer.from(img.pixels);
-        return alpha ? unpremultiply(px) : px;
-      },
-      (err) => {
-        throw parseError(err);
-      },
-    );
-  const flush = async (keep: number) => {
-    while (queue.length > keep) {
-      const buf = await queue.shift()!;
-      if (format === "png") writeFileSync(join(file, `frame_${String(done + 1).padStart(5, "0")}.png`), buf);
-      else await write(buf);
-      done++;
-      opts.onProgress?.(done, total);
-    }
-  };
   try {
-    for (let i = 0; i < total; i++) {
-      const t = i / s.fps;
-      let job: Job;
-      if (lastJob && holdAfter !== undefined && t >= holdAfter) job = lastJob;
-      else {
-        const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
-        if (lastJob && f.doc === lastDoc) job = lastJob;
-        else {
-          job = rasterise(f.doc, f.fonts);
-          job.catch(() => {});
-          drawn++;
-          lastDoc = f.doc;
-        }
-      }
-      lastJob = job;
-      queue.push(job);
-      await flush(concurrency);
-    }
-    await flush(0);
+    const r = await encodeFrames({
+      width: s.width,
+      height: s.height,
+      fps: s.fps,
+      total,
+      format,
+      file,
+      alpha,
+      audio,
+      ffmpeg: ff,
+      concurrency,
+      blur: blurOf(opts.motionBlur),
+      onProgress: opts.onProgress,
+      frameAt: async (t, i) => {
+        // Past the point the picture stops changing, the last frame drawn is held.
+        if (i > 0 && holdAfter !== undefined && t >= holdAfter) return "same";
+        const f = await frameAt(s, Math.min(s.built.duration, first + t), bg, opts.frameTimeoutMs);
+        return { doc: f.doc, fonts: f.fonts };
+      },
+    });
+    drawn = r.drawn;
     await closeSession(s);
   } catch (err) {
     await closeSession(s);
-    enc?.stdin?.destroy();
-    enc?.kill("SIGKILL");
     cleanSound();
     throw err;
   }
-  if (enc) {
-    enc.stdin!.end();
-    const code = await encDone!;
-    cleanSound();
-    if (code !== 0) throw new MotionError(`ffmpeg failed (${code}): ${encError.trim().slice(-600)}`);
-  }
+  cleanSound();
   let bytes = 0;
   try {
     bytes = format === "png" ? 0 : statSync(file).size;
   } catch {
     /* reported as 0 */
   }
-  return { file, format, width: s.width, height: s.height, fps: s.fps, frames: total, duration: s.built.duration, drawn, bytes, ms: Math.round(performance.now() - started), warnings: s.warnings, ...(sound ? { sound } : {}) };
+  return { file, format, width: s.width, height: s.height, fps: s.fps, frames: total, duration: total / s.fps, drawn, bytes, ms: Math.round(performance.now() - started), warnings: s.warnings, ...(sound ? { sound } : {}) };
 }

@@ -17,7 +17,7 @@ function frame(t, $) {
   // The sweep: a diagonal front that travels across the block; each tile turns over 0.45 s as it passes.
   const t0 = tin + 0.8, run = Math.max(0.6, Number(p.sweep) || 1.4), turn = 0.45;
   // The front is just the letters (blank tiles turn away unseen); the rear is a solid block with its letters.
-  const face = function (str, bg, ink) { return (bg ? $.rect(bx, by, bw, bh, { fill: bg }) : "") + $.text(str, Object.assign({}, f, { x: W / 2, y: by + (bh - f.size) / 2 - f.size * 0.02, anchor: "middle", fill: ink })); };
+  const face = function (str, bg, ink) { return (bg ? $.rect(bx, by, bw, bh, { fill: bg }) : "") + $.text(str, Object.assign({}, f, { x: W / 2, y: midY($, f, by + bh / 2), anchor: "middle", fill: ink })); };
   const frontFace = face(front, "", c.fg), rearFace = face(rear, p.rearColor === "same" ? "" : rearBg, rearInk);
   let tiles = "";
   // Every tile turned: the rear in one piece, with no seams between tiles.

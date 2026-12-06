@@ -10,7 +10,7 @@ function bounce(x) {
 }
 
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, H = $.H;
+  const p = $.data, c = videoColors($), k = $.k, H = $.H;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -35,7 +35,7 @@ function frame(t, $) {
     const top = u.line ? tops[u.line - 1] + f.size * 1.08 : tops[0] - fall - f.size;
     s += $.clip(0, top, $.W, tops[u.line] + f.size * 1.35 - top, 0, word);
   });
-  s = $.g({ extra: 'filter="url(#mg-sm)"' }, s);
+  s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
 

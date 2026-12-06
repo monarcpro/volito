@@ -25,8 +25,9 @@ function frame(t, $) {
     const nf = Object.assign({}, $.font("display"), { size: Math.min(H * 0.62, W * 0.5) });
     const nx = (left ? W * 0.78 : W / 2) + ($.wave(t, 6) - 0.5) * 40 * k;
     const nw = $.measure(String(p.number), nf);
-    s += M.part("number", { at: tin, in: "drop", distance: 90, box: { x: nx - nw / 2, y: H / 2 - nf.size * 0.55, w: nw, h: nf.size } },
-      $.text(String(p.number), Object.assign({}, nf, { x: nx, y: H / 2 - nf.size * 0.55, anchor: "middle", fill: "none", stroke: $.rgba(c.fg, 0.13), sw: 3 * k })));
+    s += M.part("number", { at: tin, in: "drop", distance: 90, box: { x: nx - nw / 2, y: midY($, nf, H / 2), w: nw, h: nf.size } },
+      // A soft watermark, not an outline: thin strokes would run through the title and the line under it.
+      $.text(String(p.number), Object.assign({}, nf, { x: nx, y: midY($, nf, H / 2), anchor: "middle", fill: $.rgba(c.fg, 0.055) })));
   }
   if (kick) {
     s += M.part("kicker", { at: tin + 0.14, in: "rise", distance: 18, box: { x: left ? x : x - chip.w / 2, y: y, w: chip.w, h: chip.h } }, $.chip(kick, x, y, { size: 30 * k, anchor: anchor, dot: true }));

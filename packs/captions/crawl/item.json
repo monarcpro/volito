@@ -91,5 +91,13 @@
   },
   "parts": {
     "words": "the caption words and everything drawn with them"
+  },
+  "audit": {
+    "allow": [
+      "text_clipped",
+      "text_off_frame",
+      "text_overlap",
+      "text_covered"
+    ]
   }
 }

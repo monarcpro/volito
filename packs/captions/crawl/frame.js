@@ -1,6 +1,6 @@
 // A news crawl: the whole transcript on one line in a band, sliding so the word being said sits at the reading point, lit in the accent.
 function frame(t, $) {
-  const p = $.data, c = $.c, k = $.k, W = $.W, H = $.H;
+  const p = $.data, c = videoColors($), k = $.k, W = $.W, H = $.H;
   const A = safeArea($), M = motion($, t);
   const ws = captionWords($, p, $.beat("in", 0.05));
   if (!ws.length) return "";
@@ -25,9 +25,9 @@ function frame(t, $) {
     const x = u.x + offset;
     if (x > W + size || x + u.ww < labelW - size) return;
     const said = t >= u.s - 0.05;
-    words += $.text(u.w, Object.assign({}, font, { x: x, y: by + (bandH - size) / 2, fill: j === i && said ? c.accent : u.accent ? c.accent2 : "#FFFFFF", op: said ? 1 : 0.55, within: { x: -1e7, y: -1e7, w: 2e7, h: 2e7 } }));
+    words += $.text(u.w, Object.assign({}, font, { x: x, y: by + (bandH - size) / 2, fill: j === i && said ? c.accent : said && u.accent ? c.accent2 : "#FFFFFF", op: said ? 1 : 0.6, within: { x: -1e7, y: -1e7, w: 2e7, h: 2e7 } }));
   });
-  let s = $.rect(0, by, W, bandH, { fill: "#000000", op: 0.62 });
+  let s = $.rect(0, by, W, bandH, { fill: "#000000", op: 0.82 });
   s += $.clip(labelW, by, W - labelW, bandH, 0, words);
   if (label) {
     s += $.rect(0, by, labelW, bandH, { fill: c.accent });

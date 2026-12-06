@@ -25,7 +25,7 @@ function frame(t, $) {
   if (t >= hit) s += M.part("confetti", { at: hit, in: "none", out: "fade" }, $.burst(t, hit, cx, cy, { n: 28, r: R * 2.4, colors: [c.accent, c.accent2, "#FFD23F", "#3DD6FF"], size: 14 * k, dur: 1.2 }));
   if (p.line) {
     const tf = fitFont($, $.case(String(p.line)), "display", (A.tall ? 84 : 72) * k, A.w, { ls: -0.02 });
-    s += M.text("line", Object.assign({ at: hit + 0.15, in: "rise", distance: 30, out: "fade" }, tf, { x: cx, y: cy + R + 50 * k, anchor: "middle", fill: c.fg, shadow: "sm" }), $.case(String(p.line)));
+    s += $.g({ extra: videoShadow($, tf.size) }, M.text("line", Object.assign({ at: hit + 0.15, in: "rise", distance: 30, out: "fade" }, tf, { x: cx, y: cy + R + 50 * k, anchor: "middle", fill: videoColors($).text }), $.case(String(p.line))));
   }
   return s;
 }

@@ -44,9 +44,9 @@ function frame(t, $) {
       card += $.path("M" + (bx + badge * 0.24) + " " + (by + badge * 0.52) + "L" + (bx + badge * 0.43) + " " + (by + badge * 0.7) + "L" + (bx + badge * 0.78) + " " + (by + badge * 0.32), { stroke: $.on(c.accent), sw: badge * 0.11, draw: done });
     } else {
       card += $.rect(bx, by, badge, badge, { r: badge * 0.28, fill: c.accent });
-      card += $.text(String(i + 1).padStart(2, "0"), Object.assign({}, $.font("mono"), { size: badge * 0.42, x: bx + badge / 2, y: by + badge * 0.27, anchor: "middle", fill: $.on(c.accent) }));
+      card += $.text(String(i + 1).padStart(2, "0"), Object.assign({}, $.font("mono"), { size: badge * 0.42, x: bx + badge / 2, y: midY($, { family: $.font("mono").family, size: badge * 0.42 }, by + badge / 2), anchor: "middle", fill: $.on(c.accent) }));
     }
-    card += $.text(label, Object.assign({}, lf, { x: ox + rh * 0.95, y: ry + (rh - lf.size) / 2 - lf.size * 0.04 }));
+    card += $.text(label, Object.assign({}, lf, { x: ox + rh * 0.95, y: midY($, lf, ry + rh / 2) }));
     s += M.part("steps", { at: at, in: "slide", from: "left", distance: 33, box: { x: ox, y: ry, w: w, h: rh } }, card);
   });
   return s;
