@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://volito.dev"><img src=".github/assets/banner.jpg" alt="Volito: motion graphics, from one sentence. Motion graphics as code for developers and AI agents, by MONARC PRO." width="100%"></a>
+  <a href="https://volito.dev"><img src=".github/assets/banner.jpg" alt="Volito: make videos with code. Fast motion graphics for AI agents and developers, by MONARC PRO." width="100%"></a>
 </p>
 
 <h1 align="center">Volito</h1>
 
-<p align="center"><strong>Brand-aware, voice-synced motion graphics as code — for developers and AI agents.</strong></p>
+<p align="center"><strong>Make videos with code. The fast motion graphics engine for AI agents and developers.</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/volito"><img src="https://img.shields.io/npm/v/volito?color=2433e8&label=npm" alt="npm version"></a>
