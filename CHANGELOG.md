@@ -29,6 +29,13 @@
   filter) and shapes that reach far past the frame, as a lit stage's beams do. The outgoing scene is now drawn whole
   under the incoming one, which fades in over it, and is dropped once it is covered. The picture is the same cross
   zoom without the dip toward the film's ground.
+- **A faded card with words on it can leave the frame.** resvg aborts the whole process on an element that needs a
+  layer of its own (anything faded, clipped, masked or filtered) once it lies more than two frame sizes off the
+  frame, so Volito cuts such elements out before drawing. It never cut one that held text: the runtime writes
+  every line as a `tspan` with its own `x`, and a text placed by its tspans was treated as unmeasurable. Lines are
+  now bounded one by one, so a faded group goes with its label. `camera/zoom-cards` at 9:16 found it: its
+  neighbour cards slide far past the edges as the camera closes in. `node scripts/raster-sweep.mjs` draws every
+  item at every aspect and several moments, each in a process of its own: run it before a release.
 
 ## 0.6.0 — 2026-12-06
 
