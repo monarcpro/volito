@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volito: a film and a Graphic spec in the browser</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; background: #101012; color: #ececec; }
+  main { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+  volito-player { display: block; }
+  code { font: 13px ui-monospace, monospace; color: #c7f36b; }
+</style>
+<!-- From this repo's build; on a page of your own: https://cdn.jsdelivr.net/npm/volito/dist/player.js -->
+<script type="module" src="../dist/player.js"></script>
+</head>
+<body>
+<main>
+  <section>
+    <h1>A film</h1>
+    <p><code>&lt;volito-player film="launch.film.json" controls&gt;</code>: four scenes on one timeline, a push and a cross zoom between them, a lower third riding on the title. <code>base="../"</code> serves fonts and the registry from this repo instead of the CDN.</p>
+    <volito-player id="film" film="launch.film.json" base="../" controls loading="eager"></volito-player>
+  </section>
+  <section>
+    <h1>A Graphic spec</h1>
+    <p>The <code>spec</code> property takes a whole Graphic spec; change it and the graphic rebuilds in place.</p>
+    <volito-player id="spec" base="../" controls loop loading="eager"></volito-player>
+  </section>
+</main>
+<script type="module">
+  document.getElementById("spec").spec = {
+    volito: 1,
+    item: "essentials/lower-third",
+    props: { name: "Grace Hopper", role: "Rear admiral" },
+    style: "cobalt",
+    aspect: "9:16",
+  };
+</script>
+</body>
+</html>

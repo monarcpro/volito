@@ -10,7 +10,7 @@
  * add optional fields. This module is pure (no Node APIs) so the browser player and editors can use it.
  */
 import { z } from "zod";
-import { MOODS } from "./kit.js";
+import { MOODS } from "./motion-names.js";
 
 export const SPEC_VERSION = 1;
 export const SPEC_SCHEMA_URL = "https://volito.dev/schema/graphic.v1.json";

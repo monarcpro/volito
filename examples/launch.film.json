@@ -1,0 +1,13 @@
+{
+  "$schema": "https://volito.dev/schema/film.v1.json",
+  "volito": 1,
+  "name": "Launch",
+  "aspect": "16:9",
+  "style": "premiere",
+  "scenes": [
+    { "id": "hook", "item": "moments/question-typed", "duration": 4, "props": { "question": "Still editing videos by hand?", "answer": "Describe it. *Volito draws it.*" } },
+    { "id": "title", "item": "essentials/title-card", "transition": { "kind": "push", "direction": "left" }, "props": { "kicker": "Volito", "title": "Make videos with code", "subtitle": "471 graphics, any brand, any aspect", "number": "" } },
+    { "id": "name", "item": "essentials/lower-third", "start": "title.start + 0.8", "duration": 3, "props": { "name": "Ada Lovelace", "role": "First programmer" } },
+    { "id": "close", "item": "essentials/end-card", "duration": 5, "transition": "zoom", "props": { "title": "Watch next", "first": "Films in the browser", "second": "Edit with the SDK" } }
+  ]
+}

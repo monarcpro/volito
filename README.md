@@ -70,6 +70,14 @@ Volito was first published as `@monarcpro/motion`; that package is deprecated in
 Node 20.10 or newer. Video formats need [ffmpeg](https://ffmpeg.org) on your `PATH` (or `VOLITO_FFMPEG`);
 stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with libvpx.
 
+| Package | For |
+| --- | --- |
+| [`volito`](https://www.npmjs.com/package/volito) | the renderer, the CLI, the Node API, the MCP server and the packs (also `volito/browser` and `volito/player`) |
+| [`@monarcpro/volito-sdk`](packages/sdk) | editing films and Graphic specs from code: typed edits, undo, JSON Patch, saving, templates |
+| [`@monarcpro/volito-player`](packages/player) | `<volito-player>` on its own, for pages that only play graphics and films |
+
+All three are released together, at one version.
+
 ## The packs
 
 <img src=".github/assets/packs.jpg" alt="A render from each of the twenty-one packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Orbs, Promo, UI, Product, Camera, Code, Sketch, Effects and Moments" width="100%">
@@ -540,6 +548,22 @@ const result = await renderVideo(item, {
 console.log(result.file, result.frames, result.warnings);
 ```
 
+## SDK
+
+[`@monarcpro/volito-sdk`](packages/sdk) edits a film or a Graphic spec the way an editor, an agent or a template product
+needs to: scenes named by id, every change undoable and sent as JSON Patch, saved as you go, checked against the
+library, and shown live in a `<volito-player>`. It runs in browsers, Workers and Node, and never renders.
+
+```js
+import { editFilm, loadLibrary, playerPreview } from "@monarcpro/volito-sdk";
+
+const film = editFilm(json, { library: await loadLibrary(), preview: playerPreview(player) });
+film.setProps("hook", { question: "Still keyframing by hand?" });
+film.addScene({ item: "essentials/end-card" }, { after: "title" });
+film.undo();
+film.on("patch", ({ patches }) => sync(patches));
+```
+
 ## Browser
 
 ```js
@@ -576,7 +600,8 @@ for readers who prefer reduced motion.
 
 | Attribute | What it does |
 | --- | --- |
-| `item` | `pack/id` or an id (or set the `program` property to your own `frame(t, $)` code) |
+| `item` | `pack/id` or an id (or set the `program` property to your own `frame(t, $)` code, or `spec` to a Graphic spec) |
+| `film` | a film's URL: its scenes play on one timeline with their transitions (or set the `film` property to the film itself) |
 | `props` | the item's props as JSON |
 | `brand` | a built-in style; the `brand` property also takes DESIGN.md text. `accent`, `accent2`, `ink`, `paper`, `mode` override colours |
 | `aspect` · `aspects` | the aspect shown (`16:9`, `9:16`, `1:1`, `4:5`, `WIDTHxHEIGHT`) · the tabs to offer (`all` or a list) |
@@ -589,13 +614,33 @@ for readers who prefer reduced motion.
 | `base` · `loading` · `resolution` | where `fonts/` and `dist/registry.json` live · `eager` to load at once · the canvas's longest side (1920) |
 
 Properties and methods: `play()`, `pause()`, `seek(t)`, `load()`, `currentTime`, `duration`, `paused`,
-`ended`, `ready`, `playbackRate`, `props`, `brand`, `aspect`, `options` (anything else a build takes:
-`words`, `media`, `beats`), `program`, `warnings` and `player` (the `MotionPlayer` underneath). Events,
+`ended`, `ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `film`, `options` (anything else a build
+takes: `words`, `media`, `beats`), `program`, `warnings` and `player` (the `MotionPlayer` or `FilmPlayer`
+underneath). Events,
 none of which bubble: `ready`, `play`, `pause`, `ended`, `timeupdate` (about ten a second),
 `durationchange`, `aspectchange`, `warnings` and `error`. Style it with CSS custom properties
 (`--volito-accent`, `--volito-stage`, `--volito-max-height`, …) or `::part()`; Space, ←/→ (a frame,
 Shift for a second), Home and End work when it has focus. `examples/player.html` shows each of these.
 
+
+#### Films
+
+A film plays in the page with its transitions, each scene in its own worker, composed by the same code the
+renderer uses (a frame matches `volito still` at that time). Set `film` again and only the scenes that changed
+restart, so it doubles as an editor's live preview. Films play silent here; a render carries the sound.
+
+```html
+<volito-player film="launch.film.json" controls></volito-player>
+<script type="module">
+  const player = document.querySelector("volito-player");
+  const film = structuredClone(player.film);
+  film.scenes[1].props.title = "Edited live";
+  player.film = film;
+</script>
+```
+
+`createFilmPlayer(canvas, film, { base })` in `volito/browser` does the same without the element.
+`examples/film.html` plays `examples/launch.film.json` and a Graphic spec.
 
 #### Interactive states
 
@@ -768,6 +813,8 @@ faces (`src/fonts-extra.ts`), styles (`src/styles-extra.ts`) and patterns (`src/
 ## Contributing
 
 Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the tests and
-how items and packs are written. Report security problems privately, as [SECURITY.md](SECURITY.md) says.
+how items and packs are written, and [volito.dev/docs/contributing](https://volito.dev/docs/contributing) walks
+through it. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Report security problems
+privately, as [SECURITY.md](SECURITY.md) says.
 
 Made by [MONARC STUDIOS](https://monarcpro.app), the team behind [MONARC PRO](https://monarcpro.app).

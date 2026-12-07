@@ -1,0 +1,48 @@
+{
+  "name": "@monarcpro/volito-player",
+  "version": "0.8.0",
+  "description": "<volito-player>: play Volito motion graphics, Graphic specs and whole films live in any web page. One self-contained module, no dependencies; the graphics run in a sandboxed worker and draw exactly as they render.",
+  "type": "module",
+  "license": "MIT",
+  "author": "MONARC STUDIOS <hello@monarcpro.app>",
+  "homepage": "https://volito.dev/docs/player",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monarcpro/volito.git",
+    "directory": "packages/player"
+  },
+  "bugs": {
+    "url": "https://github.com/monarcpro/volito/issues"
+  },
+  "keywords": [
+    "volito",
+    "motion graphics",
+    "video",
+    "web component",
+    "custom element",
+    "player",
+    "film",
+    "animation"
+  ],
+  "sideEffects": [
+    "./dist/player.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "browser": "./dist/player.js",
+  "jsdelivr": "./dist/player.js",
+  "unpkg": "./dist/player.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

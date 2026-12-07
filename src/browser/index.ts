@@ -25,6 +25,8 @@ export { BUILTIN_STYLES, MG_API_REFERENCE } from "../engine.js";
 export { PATTERN_NAMES } from "../patterns.js";
 export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOTION_KIT_CODE, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, parseMotionArgs } from "../kit.js";
 
+export { type FilmDoc, type FilmPlayerOptions, FilmPlayer, createFilmPlayer } from "./film.js";
+
 export const VERSION = __MOTION_VERSION__;
 /** Where fonts/ and dist/registry.json are fetched from unless told otherwise. */
 export const CDN_BASE = `https://cdn.jsdelivr.net/npm/${__MOTION_NAME__}@${__MOTION_VERSION__}/`;
@@ -66,9 +68,18 @@ async function preloadLibraries(item: MotionItem, base: string): Promise<void> {
   );
 }
 
+/** A base given relative to the page ("/volito/", "../") as a full URL; a full URL as it is. */
+export function absoluteBase(base: string): string {
+  try {
+    return new URL(base, typeof document !== "undefined" ? document.baseURI : undefined).href;
+  } catch {
+    return base;
+  }
+}
+
 /** Every pack's items and code (dist/registry.json under `base`). */
 export function loadRegistry(base = CDN_BASE): Promise<Registry> {
-  const url = new URL("dist/registry.json", base).href;
+  const url = new URL("dist/registry.json", absoluteBase(base)).href;
   let p = registries.get(url);
   if (!p) {
     p = fetch(url).then(async (r) => {
@@ -310,7 +321,30 @@ export interface PlayerOptions extends BuildOptions {
   onError?: (err: Error) => void;
   /** Called on every drawn frame with its time. */
   onFrame?: (t: number) => void;
+  /**
+   * Run the graphic without drawing on the canvas: read its frames with markup(t) and compose them yourself
+   * (the film player does, one offscreen player a scene).
+   */
+  offscreen?: boolean;
 }
+
+/** One frame as SVG parts, for composing frames yourself. */
+export interface FrameMarkup {
+  /** The frame's drawing: SVG elements for a viewBox of width × height. */
+  svg: string;
+  /** What the drawing refers to (gradients, clips, filters). The runtime's standard shadows are not in it: see STD_DEFS. */
+  defs: string;
+  /** @font-face rules for the faces this frame's text uses, as data: URLs. */
+  css: string;
+  width: number;
+  height: number;
+  /** The style's accent colour (films flash and burn in it). */
+  accent: string;
+  warnings: string[];
+}
+
+/** Definitions every frame may refer to (the runtime's standard shadows); put them once in a composed frame. */
+export const STD_DEFS = MG_STD_DEFS;
 
 function frameDocument(p: TitleProgram, f: WorkerFrame, css: string, w: number, h: number, bg?: string): string {
   const body = p.region ? `<clipPath id="__mm_region"><rect x="${p.region.x}" y="${p.region.y}" width="${p.region.w}" height="${p.region.h}"/></clipPath>` : "";
@@ -378,7 +412,7 @@ export class MotionPlayer {
   }
 
   private get base(): string {
-    return this.opts.base ?? CDN_BASE;
+    return absoluteBase(this.opts.base ?? CDN_BASE);
   }
 
   private async load(): Promise<void> {
@@ -411,7 +445,7 @@ export class MotionPlayer {
     if (this.gone) return worker.stop();
     this.worker = worker;
     this.loaded = have;
-    await this.draw(this.offset);
+    if (!this.opts.offscreen) await this.draw(this.offset);
   }
 
   private async startWorker(faces: Face[]): Promise<ProgramWorker> {
@@ -485,6 +519,17 @@ export class MotionPlayer {
   async setItem(item: MotionItem | string): Promise<void> {
     this.item = typeof item === "string" ? customItem(item) : item;
     await this.load();
+  }
+
+  /** The frame at `t` seconds as SVG parts, without drawing it. */
+  async markup(t: number): Promise<FrameMarkup> {
+    if (!this.worker) throw new MotionError("the graphic is not loaded yet");
+    const p = this.built.program;
+    const f = await this.worker.frame(Math.max(0, Math.min(this.duration, t)));
+    this.report([...this.built.warnings, ...f.warnings]);
+    const faces = this.facesOf(f);
+    if (faces.some((x) => !this.loaded.has(x.file))) void this.widen(faces);
+    return { svg: f.svg, defs: f.defs, css: await this.cssOf(faces), width: p.width, height: p.height, accent: this.built.style.colors.accent, warnings: f.warnings };
   }
 
   /** Draw the frame at `t` seconds. */

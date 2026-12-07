@@ -1,0 +1,55 @@
+{
+  "name": "@monarcpro/volito-sdk",
+  "version": "0.8.0",
+  "description": "Edit Volito films and Graphic specs from code: typed edits, undo and redo, JSON Patch events, autosave and template overrides, with a live <volito-player> preview. Headless and framework-neutral; runs in browsers, Workers and Node.",
+  "type": "module",
+  "license": "MIT",
+  "author": "MONARC STUDIOS <hello@monarcpro.app>",
+  "homepage": "https://volito.dev/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monarcpro/volito.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/monarcpro/volito/issues"
+  },
+  "keywords": [
+    "volito",
+    "motion graphics",
+    "video",
+    "sdk",
+    "editor",
+    "json patch",
+    "undo",
+    "film",
+    "timeline",
+    "agents"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./adapters/fs": {
+      "types": "./dist/adapters/fs.d.ts",
+      "import": "./dist/adapters/fs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

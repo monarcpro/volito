@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.8.0 — 2026-12-07
+
+- **`@monarcpro/volito-sdk`: edit films and Graphic specs from code.** A new package, released with volito at its version.
+  `editFilm` and `editGraphic` open a document as an editing session: typed edits that name scenes by id (add,
+  remove, move, duplicate, rename, props, item or code, timing, transitions, motion, style and colours), the same
+  edits as data (`dispatch`, `can`, `batch`), undo and redo, JSON Patch events and `applyPatches`, saving as you go
+  through an adapter (in memory, or files on disk with the last 20 versions kept), template mode (sparse overrides
+  over a template, field by field), a live preview in a `<volito-player>`, and, given the library, an exact timeline
+  and checks against the real items, props, aspects and styles. An edit that would make a valid film invalid (a
+  negative rate, a start that names no scene, a circle of starts) is refused with the reason, and renaming a scene
+  rewrites the starts that name it. Pure: it runs in browsers, Workers and Node; zod is its only dependency.
+- **`@monarcpro/volito-player`: the element on its own.** `<volito-player>` as a package with no dependencies (the same
+  module as `volito/dist/player.js`), for pages that play graphics and need none of the renderer, CLI or MCP server.
+- **Films play in the browser.** `<volito-player film="launch.film.json">` (or its `film` property) and
+  `createFilmPlayer(canvas, film)` in `volito/browser`: each scene runs in its own worker, started as the playhead
+  nears it, and the scenes are layered and mixed by the same timeline and transition code the renderer uses, so
+  a frame matches `volito still` at the same time. Setting `film` again restarts only the scenes that changed. Paths
+  in a film loaded from a URL (program files, DESIGN.md styles, transcripts, pictures) are fetched from beside it.
+  Films play silent in the browser; a render carries the sound.
+- **`<volito-player>` plays a Graphic spec.** Its `spec` property takes a whole spec; setting it again with the same
+  graphic rebuilds it in place, laid out again when the aspect changed.
+- **`<volito-player>` and frameworks.** React 19 sets a custom element's attributes as properties once the element is
+  defined, which overwrote the player's own `base` and fed `props` a string: `base` is now a property that reflects
+  the attribute, `props` takes JSON text as well as an object, and `film` takes a URL. A player with nothing to play
+  yet waits quietly instead of showing an error, and plays what is set on it later.
+- **`dist/catalog.json`**: every item's facts without its code (578 KB, 108 KB gzipped, beside the registry's 7.8
+  MB), read by the SDK's `loadLibrary()`.
+- `volito/browser`: `MotionPlayer.markup(t)` gives a frame as SVG parts to compose yourself, and the `offscreen`
+  option runs a graphic without drawing it; `STD_DEFS`. A `base` relative to the page (`"/volito/"`) now works in
+  the JavaScript API too, not only on the element.
+- Inside, with every old import still working: the motion vocabulary's names moved to `src/motion-names.ts`, the
+  film timeline and mixes to `src/film-timeline.ts` (no zod: the browser player stays 430 KB, not 1.2 MB) and
+  `normalizeWords` to `src/words.ts`.
+- In the repo: `pnpm build` also builds `packages/sdk` and `packages/player`; `node scripts/player-check.mjs` plays
+  the browser player in headless Chrome and checks films, specs and errors; `examples/film.html` with
+  `examples/launch.film.json`; a code of conduct.
+
 ## 0.7.0 — 2026-12-07
 
 - **A registry of names, and 230 new graphics behind it.** The registry holds 460 names a graphic is known by

@@ -1,19 +1,49 @@
 /**
- * <volito-player>: a Volito graphic playing live in any web page, with optional controls and aspect
- * tabs. It wraps volito/browser's MotionPlayer (the same sandboxed engine a render uses) and keeps
- * its own clock, so it can play at any rate, inside a range, and stop with an `ended` event.
+ * <volito-player>: a Volito graphic, Graphic spec or whole film playing live in any web page, with optional
+ * controls and aspect tabs. It wraps volito/browser's MotionPlayer and FilmPlayer (the same sandboxed engine a
+ * render uses) and keeps its own clock, so it can play at any rate, inside a range, and stop with `ended`.
  *
  *   <script type="module" src="https://cdn.jsdelivr.net/npm/volito/dist/player.js"></script>
  *   <volito-player item="essentials/lower-third" props='{"name":"Ada Lovelace"}' aspects="all" controls autoplay loop></volito-player>
+ *   <volito-player film="/films/launch.film.json" controls></volito-player>
  *
  * It starts when it comes near the screen (loading="eager" to start at once), pauses off screen
  * and in a hidden tab, and does not autoplay for readers who prefer reduced motion.
  */
-import { CDN_BASE, type MotionPlayer, type PlayerOptions, createPlayer, customItem, findItem, loadRegistry } from "../browser/index.js";
+import { CDN_BASE, type FilmPlayer, type FilmPlayerOptions, type MotionPlayer, type PlayerOptions, createFilmPlayer, createPlayer, customItem, findItem, loadRegistry } from "../browser/index.js";
+import type { FilmSpec } from "../film.js";
+import { normalizeWords } from "../words.js";
 import { type BuildOptions, type MotionItem, type StyleInput, type StyleOverrides, parseAspect } from "../pack.js";
 import { advance, aspectSize, canvasSize, formatTime, groundOf, numberAttr, parseAspects, parseBeats, parseJsonObject, parseMotionAttr, playRange } from "./attrs.js";
 import { type ResolvedState, type StateDef, type StateTrigger, initialState, parseStates, parseTriggers, reducedPlay, resolveState, triggerTarget } from "./states.js";
 import { PAUSE_ICON, PLAYER_CSS, PLAY_ICON } from "./styles.js";
+
+/**
+ * A Graphic spec as the player reads it (the whole format: volito.dev/docs/specs). Its fields win over the
+ * element's attributes.
+ */
+export interface PlayerSpec {
+  volito?: 1;
+  item?: string;
+  code?: string;
+  program?: string;
+  placement?: "overlay" | "full";
+  props?: Record<string, unknown>;
+  style?: string;
+  colors?: StyleOverrides;
+  aspect?: string;
+  duration?: number;
+  fps?: number;
+  background?: string;
+  words?: Array<{ w: string; s: number; e: number }> | string;
+  offset?: number;
+  beats?: Record<string, number>;
+  motion?: Record<string, Record<string, unknown>>;
+  mood?: string;
+  seed?: number;
+  speed?: number;
+  [field: string]: unknown;
+}
 
 /** Events a <volito-player> fires. None bubbles, like a media element's. */
 export interface VolitoPlayerEventMap {
@@ -46,7 +76,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 
 export class VolitoPlayer extends Base {
   static get observedAttributes(): string[] {
-    return ["item", "aspect", "base", "loading", "states", "state", "on", ...BUILD_ATTRS, ...UI_ATTRS];
+    return ["item", "film", "aspect", "base", "loading", "states", "state", "on", ...BUILD_ATTRS, ...UI_ATTRS];
   }
 
   private readonly shadow: ShadowRoot;
@@ -63,7 +93,13 @@ export class VolitoPlayer extends Base {
     time: HTMLElement;
   };
 
-  private mp: MotionPlayer | null = null;
+  private mp: MotionPlayer | FilmPlayer | null = null;
+  /** True while `mp` is a film's player. */
+  private filmPlaying = false;
+  private jsFilm: unknown = null;
+  private jsSpec: PlayerSpec | null = null;
+  /** The film being played, once read (from the film property, or fetched from the film attribute). */
+  private filmDoc: FilmSpec | null = null;
   private itemName = "";
   private starting: Promise<void> | null = null;
   /** Bumped whenever a load is abandoned (a new item, disconnecting), so a late one throws itself away. */
@@ -176,12 +212,62 @@ export class VolitoPlayer extends Base {
     this.queue("item");
   }
 
+  /**
+   * A film to play: the film object (or its JSON text), in place of an item. Setting it again with changes
+   * restarts only the scenes that changed. The film attribute loads one from a URL instead.
+   */
+  get film(): unknown {
+    return this.jsFilm ?? this.filmDoc;
+  }
+  set film(v: unknown) {
+    // A string that is not JSON is the film's URL, as the attribute takes it.
+    if (typeof v === "string" && !v.trim().startsWith("{")) {
+      this.jsFilm = null;
+      if (this.getAttribute("film") !== v.trim()) this.setAttribute("film", v.trim());
+      else this.queue("item");
+      return;
+    }
+    this.jsFilm = v ?? null;
+    this.queue(this.filmPlaying && this.jsFilm ? "build" : "item");
+  }
+
+  /** Where fonts/ and dist/registry.json live (the base attribute): the package on jsDelivr when unset. */
+  get base(): string {
+    return this.getAttribute("base") ?? "";
+  }
+  set base(v: string) {
+    if (v) this.setAttribute("base", v);
+    else this.removeAttribute("base");
+  }
+
+  /**
+   * A Graphic spec to play: { volito: 1, item | code, props, style, colors, aspect, duration, motion, … }. Its
+   * fields win over the attributes; changing only its options keeps the graphic and rebuilds it in place.
+   */
+  get spec(): PlayerSpec | null {
+    return this.jsSpec;
+  }
+  set spec(v: PlayerSpec | null) {
+    const before = this.jsSpec;
+    this.jsSpec = v && typeof v === "object" ? v : null;
+    const same = !!before && !!this.jsSpec && before.item === this.jsSpec.item && before.code === this.jsSpec.code && before.placement === this.jsSpec.placement;
+    // Another graphic starts over; the same one is rebuilt in place, laid out again if its aspect changed.
+    if (!same || this.filmPlaying || !this.mp) {
+      this.queue("item");
+      return;
+    }
+    const aspect = this.jsSpec?.aspect?.trim().toLowerCase();
+    if (aspect && !this.hasAttribute("aspect") && aspect !== this.shownAspect) void this.showAspect(aspect);
+    else this.queue("build");
+  }
+
   /** Props as an object; setting it overrides the props attribute. */
   get props(): Record<string, unknown> | undefined {
     return this.jsProps ?? this.safe(() => parseJsonObject(this.getAttribute("props"), "props"));
   }
-  set props(v: Record<string, unknown> | undefined) {
-    this.jsProps = v;
+  set props(v: Record<string, unknown> | string | undefined) {
+    // A framework may hand over the attribute's JSON text as the property.
+    this.jsProps = typeof v === "string" ? this.safe(() => parseJsonObject(v, "props")) : v;
     this.queue("build");
   }
 
@@ -251,8 +337,8 @@ export class VolitoPlayer extends Base {
   get warnings(): string[] {
     return this.warn;
   }
-  /** The underlying volito/browser player, once ready. */
-  get player(): MotionPlayer | null {
+  /** The underlying volito/browser player (a MotionPlayer, or a FilmPlayer for a film), once ready. */
+  get player(): MotionPlayer | FilmPlayer | null {
     return this.mp;
   }
 
@@ -309,7 +395,7 @@ export class VolitoPlayer extends Base {
       if (name === "states" && this.mp) this.enterInitialState();
       return;
     }
-    if (name === "item") this.queue("item");
+    if (name === "item" || name === "film") this.queue("item");
     else if (name === "base") this.queue("item");
     else if (name === "aspect") void this.showAspect(this.initialAspect());
     else if (name === "loading") {
@@ -362,14 +448,34 @@ export class VolitoPlayer extends Base {
 
   private async start(gen: number): Promise<void> {
     this.status("");
+    // Nothing to play yet (a page or an editor sets it later): wait quietly; setting one starts it.
+    if (!this.filmMode() && !this.jsSpec && !this.jsProgram && !this.item.trim()) return;
     try {
-      const item = await this.resolveItem();
-      if (gen !== this.gen) return;
-      this.itemName = item.name;
-      this.itemObj = item;
-      this.stateNow = null;
-      this.setSize(this.shownAspect);
-      const mp = await createPlayer(this.el.canvas, item, this.playerOptions());
+      let mp: MotionPlayer | FilmPlayer;
+      if (this.filmMode()) {
+        const film = await this.resolveFilm();
+        if (gen !== this.gen) return;
+        this.filmDoc = film;
+        this.itemName = film.name ?? "Film";
+        this.itemObj = null;
+        this.stateNow = null;
+        // A film is shown in its own aspect unless the page asks for another.
+        if (!this.hasAttribute("aspect") && !this.aspects().length) this.shownAspect = this.firstAspect = (film.aspect ?? "16:9").trim().toLowerCase();
+        this.renderUI();
+        this.setSize(this.shownAspect);
+        mp = await createFilmPlayer(this.el.canvas, film, this.filmOptions());
+        this.filmPlaying = true;
+      } else {
+        const item = await this.resolveItem();
+        if (gen !== this.gen) return;
+        this.itemName = item.name;
+        this.itemObj = item;
+        this.stateNow = null;
+        if (this.jsSpec?.aspect && !this.hasAttribute("aspect") && !this.aspects().length) this.shownAspect = this.firstAspect = this.jsSpec.aspect.trim().toLowerCase();
+        this.setSize(this.shownAspect);
+        mp = await createPlayer(this.el.canvas, item, this.playerOptions());
+        this.filmPlaying = false;
+      }
       if (gen !== this.gen || !this.isConnected) return mp.destroy();
       this.mp = mp;
       this.dur = mp.duration;
@@ -507,7 +613,11 @@ export class VolitoPlayer extends Base {
       if (this.inflight) await this.inflight;
       await this.mp.seek(this.t);
       if (resize) this.setSize(this.shownAspect);
-      await this.mp.update(this.playerOptions());
+      if (this.filmPlaying) {
+        const film = this.jsFilm ? readFilm(this.jsFilm) : this.filmDoc;
+        if (film) this.filmDoc = film;
+        await (this.mp as FilmPlayer).update({ ...this.filmOptions(), ...(film ? { film } : {}) });
+      } else await (this.mp as MotionPlayer).update(this.playerOptions());
       if (this.mp.duration !== this.dur) {
         this.dur = this.mp.duration;
         this.t = Math.min(this.t, this.dur);
@@ -562,7 +672,8 @@ export class VolitoPlayer extends Base {
   private initialAspect(): string {
     const a = (this.getAttribute("aspect") ?? "").trim().toLowerCase();
     if (a) return a;
-    return this.aspects()[0] ?? "16:9";
+    const own = this.filmMode() ? this.filmDoc?.aspect : this.jsSpec?.aspect;
+    return this.aspects()[0] ?? own?.trim().toLowerCase() ?? "16:9";
   }
 
   private aspects(): string[] {
@@ -591,6 +702,7 @@ export class VolitoPlayer extends Base {
 
   /** The states this graphic has: the states attribute, else the item's own. */
   stateDefs(): Record<string, StateDef> | undefined {
+    if (this.filmPlaying) return undefined;
     const attr = this.getAttribute("states");
     return attr ? parseStates(attr) : parseStates((this.itemObj as { states?: unknown } | null)?.states, `${this.itemObj?.ref ?? "item"} states`);
   }
@@ -671,16 +783,67 @@ export class VolitoPlayer extends Base {
     this.triggers = [];
   }
 
-  private base(): string {
+  /** Where fonts/ and dist/registry.json are fetched from, as a full URL. */
+  private assetBase(): string {
     const b = this.getAttribute("base");
     return b ? new URL(b, document.baseURI).href : CDN_BASE;
   }
 
+  private filmMode(): boolean {
+    return !!this.jsFilm || !!this.getAttribute("film")?.trim();
+  }
+
+  /** The film: the film property, else fetched from the film attribute's URL. */
+  private async resolveFilm(): Promise<FilmSpec> {
+    if (this.jsFilm) return readFilm(this.jsFilm);
+    const url = this.filmUrl()!;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`film ${url}: HTTP ${r.status}`);
+    return readFilm(await r.text());
+  }
+
+  private filmUrl(): string | undefined {
+    const a = this.getAttribute("film")?.trim();
+    return a && !this.jsFilm ? new URL(a, document.baseURI).href : undefined;
+  }
+
+  private filmOptions(): FilmPlayerOptions {
+    const colors: StyleOverrides = {};
+    for (const k of ["accent", "accent2", "ink", "paper"] as const) {
+      const v = this.getAttribute(k);
+      if (v) colors[k] = v;
+    }
+    const mode = this.getAttribute("mode");
+    if (mode === "dark" || mode === "light") colors.mode = mode;
+    const explicit = this.hasAttribute("aspect") || this.aspects().length > 0;
+    const url = this.filmUrl();
+    return {
+      base: this.assetBase(),
+      ...(url ? { url } : {}),
+      ...(explicit ? { aspect: this.shownAspect || this.initialAspect() } : {}),
+      ...(this.brand ? { style: this.brand } : {}),
+      ...(Object.keys(colors).length ? { colors } : {}),
+      ...(this.getAttribute("background") ? { background: this.getAttribute("background")! } : {}),
+      fps: numberAttr(this.getAttribute("fps")) ?? 30,
+      onWarnings: (w) => {
+        this.warn = w;
+        this.emit("warnings", { warnings: w });
+      },
+      onError: (err) => this.fail(err),
+    };
+  }
+
   private async resolveItem(): Promise<MotionItem> {
+    const spec = this.jsSpec;
+    if (spec) {
+      if (typeof spec.code === "string" && spec.code.trim()) return customItem(spec.code, { placement: spec.placement, duration: spec.duration });
+      if (typeof spec.item === "string" && spec.item.trim()) return findItem(await loadRegistry(this.assetBase()), spec.item.trim());
+      throw new Error(spec.program ? "the player cannot read a program file: put the program in the spec's code" : "the spec names no item and no code");
+    }
     if (this.jsProgram) return customItem(this.jsProgram);
     const name = this.item.trim();
     if (!name) throw new Error('set item="pack/id" (or the program property) to choose a graphic');
-    return findItem(await loadRegistry(this.base()), name);
+    return findItem(await loadRegistry(this.assetBase()), name);
   }
 
   private buildOptions(): BuildOptions {
@@ -710,15 +873,28 @@ export class VolitoPlayer extends Base {
     if (speed) o.speed = speed;
     const beats = parseBeats(this.getAttribute("beats"));
     if (beats) o.beats = { ...(this.extra.beats ?? {}), ...beats };
+    const s = this.jsSpec;
+    if (s) {
+      if (s.props) o.props = s.props;
+      if (s.style) o.style = s.style;
+      if (s.colors) o.colors = { ...(o.colors ?? {}), ...(s.colors as StyleOverrides) };
+      if (s.duration) o.duration = s.duration;
+      if (s.beats) o.beats = { ...(o.beats ?? {}), ...s.beats };
+      if (s.motion) o.motion = s.motion as BuildOptions["motion"];
+      if (s.mood) o.mood = s.mood;
+      if (s.seed !== undefined) o.seed = s.seed;
+      if (s.speed) o.speed = s.speed;
+      if (Array.isArray(s.words)) o.words = normalizeWords(s.words, s.offset ?? 0);
+    }
     return o;
   }
 
   private playerOptions(): PlayerOptions {
     return {
       ...this.buildOptions(),
-      base: this.base(),
-      fps: numberAttr(this.getAttribute("fps")) ?? 30,
-      background: this.getAttribute("background") ?? undefined,
+      base: this.assetBase(),
+      fps: this.jsSpec?.fps ?? numberAttr(this.getAttribute("fps")) ?? 30,
+      background: (this.jsSpec?.background && this.jsSpec.background !== "transparent" ? this.jsSpec.background : undefined) ?? this.getAttribute("background") ?? undefined,
       onWarnings: (w) => {
         this.warn = w;
         this.emit("warnings", { warnings: w });
@@ -878,6 +1054,13 @@ export class VolitoPlayer extends Base {
   private emit(type: keyof VolitoPlayerEventMap, detail?: unknown): void {
     this.dispatchEvent(new CustomEvent(type, { detail }));
   }
+}
+
+/** A film from its object or JSON text (checked properly by the player when it opens it). */
+function readFilm(v: unknown): FilmSpec {
+  const doc = typeof v === "string" ? (JSON.parse(v) as unknown) : v;
+  if (!doc || typeof doc !== "object" || !Array.isArray((doc as { scenes?: unknown }).scenes)) throw new Error("a film is a JSON object with a list of scenes");
+  return doc as FilmSpec;
 }
 
 /** Register the element (done on import as <volito-player>); call with another tag to use your own. */
