@@ -72,7 +72,7 @@ stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with li
 
 ## The packs
 
-<img src=".github/assets/packs.jpg" alt="A render from each of sixteen of the packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Promo, UI, Effects and Moments" width="100%">
+<img src=".github/assets/packs.jpg" alt="A render from each of the twenty-one packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Orbs, Promo, UI, Product, Camera, Code, Sketch, Effects and Moments" width="100%">
 
 471 graphics in twenty-one packs. Every one takes any brand style and any aspect, and every part of it takes any move.
 

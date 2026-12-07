@@ -35,7 +35,7 @@ The references in `references/` are the craft behind the commands. Load only wha
 ## The loop
 
 1. **Find the item.** `volito search "a number that counts up"` ranks everything against what you describe;
-   `volito list` shows it all. 241 items in sixteen packs — `moments/…` are whole passages of a film (hooks,
+   `volito list` shows it all. 471 items in twenty-one packs — `moments/…` are whole passages of a film (hooks,
    turns, proofs, calls to action; see *Films from Moments*), the rest are single graphics:
    `essentials/…` (lower third, title card, headline, stat, chart, steps, quote, end card, logo sting, chapter, logo wall, progress bar, before/after, agenda …), `broadcast/…` (lower thirds, ticker, live badge, score bug, location, countdown),
    `social/…` (follow card, notifications, comments, chat, post, now playing, rating, poll, milestone, story frame,
@@ -59,8 +59,16 @@ The references in `references/` are the craft behind the commands. Load only wha
    (`palette: brand` swaps in the brand's accents) — on the voice with `--words transcript.json`), `backdrops/…` (any pattern, aurora, Bauhaus field, synthwave grid, lava
    blobs, colour sweep, starfield, bokeh, topographic, halftone, waves, orbits, dot grid, paper-cut hills) and `promo/…` (sale badge, price card, coupon, offer
    countdown, feature list, call to action, launch, tape ribbons), `ui/…` (button, toggle, like, loader, bell —
-   each with interactive states for `<volito-player>`) and `effects/…` (film grain, light leak, glass card,
-   chromatic split, liquid warp, neon sign).
+   each with interactive states for `<volito-player>`), `effects/…` (film grain, light leak, glass card,
+   chromatic split, liquid warp, neon sign, vignette, confetti, screen looks, ASCII and dither passes),
+   `product/…` (43 scenes a product film is cut from: app windows, phones, chat answers, feature cards, logo
+   builds, install and pricing moments), `camera/…` (15 moves over an interface: push in, pan between
+   stations, tilt reveal, filmed screen), `code/…` (editor, terminal, diff, typed snippets), `orbs/…` (voice
+   and assistant orbs) and `sketch/…` (hand-drawn: a title that writes itself, speech bubble, whiteboard,
+   decision tree, checklist card, stitched lettering). `data/…` also draws one country by region:
+   `us-map`, `india-map`, `spain-map`, `us-bubbles`, `india-bubbles`, `us-flows`, `india-flows`, `us-hex-map`.
+   Coming from HyperFrames? Every name in its registry resolves here: `volito registry <name>` says what it is
+   in Volito, and the name works wherever an item does (`volito render us-map-bubble`).
 2. **Read its props.** `volito info lower-third` — every prop's type, default and length limit.
 3. **Fill it in.** Repeat `--prop name=value`. Lists take `"a; b; c"`; chart rows take `"Label: 42; Other: 17"`.
 4. **Pick the look.** `--style <name>` (`volito styles` lists all 37: the film styles premiere (dark, the

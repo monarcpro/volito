@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-07
 
 - **The HyperFrames registry, answered in Volito.** All 460 names in the HyperFrames registry (238 components, 213
   blocks and 9 examples) now resolve here: `volito registry` lists them, `volito registry <name>`
