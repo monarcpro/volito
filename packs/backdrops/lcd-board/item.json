@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lcd-board",
+  "name": "LCD board",
+  "description": "A screen seen close: scanlines drifting slowly down a ground of fine pixels and grain, and across it a title that comes into focus with a fringe of red and blue at its edges that settles as it sharpens.",
+  "category": "title",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "lcd",
+    "screen",
+    "scanlines",
+    "retro",
+    "crt",
+    "pixels",
+    "title",
+    "tech"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "description": "Empty for the board alone",
+      "default": "Signal",
+      "maxLength": 18
+    },
+    "grid": {
+      "type": "boolean",
+      "label": "Pixel grid",
+      "default": true
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the board",
+    "title": "the title"
+  }
+}

@@ -57,8 +57,9 @@ describe("<volito-player> states", () => {
 
 describe("the ui pack's states", async () => {
   const { library } = await import("../src/node/packs.js");
-  const ui = library().items.filter((i) => i.pack === "ui");
-  it("has five items, each with states and page events that resolve on its own beats", () => {
+  // The interactive ones: the pack also holds interface motion that only plays (a sheet, tabs, a skeleton …).
+  const ui = library().items.filter((i) => i.pack === "ui" && (i as { states?: unknown }).states);
+  it("has five interactive items, each with states and page events that resolve on its own beats", () => {
     expect(ui.map((i) => i.id)).toEqual(["button", "toggle", "like", "loader", "bell"]);
     for (const it of ui) {
       const states = parseStates((it as { states?: unknown }).states)!;

@@ -54,6 +54,7 @@
   "files": [
     "dist",
     "packs",
+    "registry",
     "libs",
     "fonts",
     "skills",

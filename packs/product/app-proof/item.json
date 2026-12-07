@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "app-proof",
+  "name": "App proof",
+  "description": "The app-store close, in one quiet build: the name, five stars filling, a line of proof, three things it does as small icons, and the button — each settling a beat after the last, then still.",
+  "category": "end-card",
+  "tags": [
+    "product",
+    "demo",
+    "app",
+    "social proof",
+    "rating",
+    "stars",
+    "close",
+    "end card",
+    "features",
+    "cta"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "brand": {
+      "type": "text",
+      "label": "Name",
+      "default": "Northwind",
+      "maxLength": 18
+    },
+    "rating": {
+      "type": "number",
+      "label": "Rating",
+      "default": 4.9,
+      "min": 1,
+      "max": 5,
+      "step": 0.1
+    },
+    "proof": {
+      "type": "text",
+      "label": "Proof line",
+      "default": "Loved by 12,000 editors",
+      "maxLength": 40
+    },
+    "features": {
+      "type": "list",
+      "label": "Three things it does",
+      "default": [
+        "Auto captions",
+        "Smart trim",
+        "One-click export"
+      ],
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "cta": {
+      "type": "text",
+      "label": "Button",
+      "default": "Try it free",
+      "maxLength": 18
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "brand": "the name",
+    "stars": "the stars and the proof line",
+    "features": "the three features",
+    "cta": "the button"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

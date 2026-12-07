@@ -1,0 +1,67 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "number-pop",
+  "name": "Number pop",
+  "description": "A figure whose digits pop in one after another out of a blur, each lifting into place, with its unit in the accent beside it and a label beneath.",
+  "category": "stat",
+  "tags": [
+    "kinetic type",
+    "text",
+    "number",
+    "digits",
+    "pop",
+    "stat",
+    "metric",
+    "percent",
+    "unit"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Uptime this year",
+      "maxLength": 28
+    },
+    "value": {
+      "type": "text",
+      "label": "Figure",
+      "default": "99.98",
+      "maxLength": 10
+    },
+    "unit": {
+      "type": "text",
+      "label": "Unit",
+      "default": "%",
+      "maxLength": 6
+    },
+    "note": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "across every region",
+      "maxLength": 48
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "value": "the figure",
+    "unit": "the unit",
+    "note": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

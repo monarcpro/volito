@@ -1,0 +1,101 @@
+{
+  "$schema": "https://volito.dev/schema/film.v1.json",
+  "volito": 1,
+  "name": "Swiss grid",
+  "aspect": "16:9",
+  "style": "swiss",
+  "transition": {
+    "kind": "wipe",
+    "duration": 0.45
+  },
+  "sound": {
+    "bed": "Em"
+  },
+  "scenes": [
+    {
+      "id": "cover",
+      "item": "essentials/title-card",
+      "duration": 3.4,
+      "props": {
+        "kicker": "Northwind · Report 04",
+        "title": "The year in numbers",
+        "subtitle": "A sample report on a strict grid",
+        "number": "04",
+        "align": "left"
+      }
+    },
+    {
+      "id": "grid",
+      "item": "data/kpi-grid",
+      "duration": 5.2,
+      "props": {
+        "title": "Four figures, one page",
+        "rows": [
+          {
+            "label": "Projects shipped",
+            "value": 128,
+            "suffix": "",
+            "delta": 12
+          },
+          {
+            "label": "On time",
+            "value": 94,
+            "suffix": "%",
+            "delta": 3
+          },
+          {
+            "label": "Team",
+            "value": 36,
+            "suffix": "",
+            "delta": 8
+          },
+          {
+            "label": "Markets",
+            "value": 9,
+            "suffix": "",
+            "delta": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "story",
+      "item": "data/chart-story",
+      "duration": 5.2,
+      "props": {
+        "chart": "bars",
+        "title": "Spring carried the year",
+        "subtitle": "Projects shipped by quarter, sample data",
+        "rows": [
+          {
+            "label": "Q1",
+            "value": 24
+          },
+          {
+            "label": "Q2",
+            "value": 44
+          },
+          {
+            "label": "Q3",
+            "value": 31
+          },
+          {
+            "label": "Q4",
+            "value": 29
+          }
+        ],
+        "suffix": ""
+      }
+    },
+    {
+      "id": "close",
+      "item": "type/wordmark-close",
+      "duration": 3.6,
+      "props": {
+        "wordmark": "Northwind",
+        "tagline": "Order is a kind of kindness",
+        "url": "northwind.example"
+      }
+    }
+  ]
+}

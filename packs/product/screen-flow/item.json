@@ -1,0 +1,60 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "screen-flow",
+  "name": "Screen flow",
+  "description": "The app's screens on a rail of phones: one in the middle at full size, its neighbours stepped back, the rail thrown on to the next screen and caught softly on every cue while a caption names where you are.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "screens",
+    "flow",
+    "carousel",
+    "phones",
+    "app",
+    "onboarding",
+    "walkthrough"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6.5,
+    "min": 3,
+    "max": 40
+  },
+  "props": {
+    "captions": {
+      "type": "list",
+      "label": "Captions, one a screen",
+      "default": [
+        "Start from today",
+        "See what moved",
+        "Answer in one tap",
+        "Keep the music on"
+      ],
+      "minItems": 2,
+      "maxItems": 5
+    },
+    "hold": {
+      "type": "number",
+      "label": "Seconds a screen holds",
+      "default": 1.25,
+      "min": 0.5,
+      "max": 8,
+      "step": 0.05
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "rail": "the phones",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

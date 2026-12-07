@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "signup-flow",
+  "name": "Sign-up flow",
+  "description": "The whole sign-up in one card: a button to continue with an account you have, an email that types itself, a password that fills in as dots, and the button pressed — which turns to a tick and a welcome.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "sign up",
+    "signup",
+    "register",
+    "form",
+    "login",
+    "onboarding",
+    "account",
+    "cta"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6.5,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Card title",
+      "default": "Create your account",
+      "maxLength": 30
+    },
+    "social": {
+      "type": "text",
+      "label": "First button",
+      "default": "Continue with Google",
+      "maxLength": 28
+    },
+    "email": {
+      "type": "text",
+      "label": "Email typed",
+      "default": "maya@northwind.studio",
+      "maxLength": 34
+    },
+    "button": {
+      "type": "text",
+      "label": "Submit",
+      "default": "Create account",
+      "maxLength": 20
+    },
+    "done": {
+      "type": "text",
+      "label": "After",
+      "default": "Welcome aboard",
+      "maxLength": 24
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "card": "the card",
+    "cursor": "the pointer"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

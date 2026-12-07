@@ -1,0 +1,92 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "turntable",
+  "name": "Turntable",
+  "description": "A product on a plinth in a studio, turning once all the way round and arriving exactly where it began, so the clip loops without a seam: a box with your name on its face, or a banded can. Real depth and light, the plinth's edge catching it as it goes.",
+  "category": "scene",
+  "tags": [
+    "3d",
+    "product",
+    "turntable",
+    "plinth",
+    "studio",
+    "rotate",
+    "loop",
+    "packshot",
+    "box",
+    "can"
+  ],
+  "placement": "full",
+  "libs": [
+    "3d"
+  ],
+  "duration": {
+    "default": 6,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "product": {
+      "type": "choice",
+      "label": "Product",
+      "options": [
+        "box",
+        "can"
+      ],
+      "default": "box"
+    },
+    "name": {
+      "type": "text",
+      "label": "Name on it",
+      "default": "NORTH",
+      "maxLength": 12
+    },
+    "turns": {
+      "type": "number",
+      "label": "Turns",
+      "default": 1,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    },
+    "title": {
+      "type": "text",
+      "label": "Title above",
+      "default": "",
+      "maxLength": 40
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Camera height (degrees)",
+      "default": 14,
+      "min": 0,
+      "max": 40,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the studio",
+    "title": "the title",
+    "product": "the product and its plinth"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

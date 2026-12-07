@@ -1,0 +1,64 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scroll-feed",
+  "name": "Scrolling feed",
+  "description": "The endless feed, as the problem it is: a column of post cards runs up the frame without stopping, a little too fast, each trailing a ghost of itself; a line can cut across it at the end.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "feed",
+    "scroll",
+    "social",
+    "endless",
+    "doomscroll",
+    "problem",
+    "loop",
+    "posts"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1
+    },
+    "line": {
+      "type": "text",
+      "label": "Line across it",
+      "description": "Mark the accent word with *stars*; empty for the feed alone",
+      "default": "Another hour, *gone*",
+      "maxLength": 40
+    },
+    "lineAt": {
+      "type": "number",
+      "label": "Line at (s)",
+      "default": 2.4,
+      "min": 0.3,
+      "max": 25,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "feed": "the feed",
+    "line": "the line across it"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

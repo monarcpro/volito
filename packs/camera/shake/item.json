@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "shake",
+  "name": "Camera shake",
+  "description": "A scene held by a camera that is not on a tripod: handheld breathing, a long lens's nervous tremble, a rig's steady sway, footsteps, a vehicle, an impact that rings out, or a quake — each a different mix of drift, jitter and turn, and the same on every render.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "shake",
+    "handheld",
+    "camera",
+    "jitter",
+    "impact",
+    "earthquake",
+    "telephoto",
+    "realism"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*",
+      "default": "Shot by *hand*",
+      "maxLength": 32
+    },
+    "profile": {
+      "type": "choice",
+      "label": "Profile",
+      "options": [
+        "handheld",
+        "telephoto",
+        "rig",
+        "walk",
+        "vehicle",
+        "breath",
+        "impact",
+        "earthquake",
+        "jitter"
+      ],
+      "default": "handheld"
+    },
+    "intensity": {
+      "type": "number",
+      "label": "Intensity",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "rotation": {
+      "type": "boolean",
+      "label": "Let it turn as well",
+      "default": true
+    },
+    "image": {
+      "type": "image",
+      "label": "Your picture",
+      "description": "Shaken in place of the built-in scene"
+    }
+  },
+  "parts": {
+    "scene": "everything the camera sees"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

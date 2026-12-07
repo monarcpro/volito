@@ -1,0 +1,96 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "terminal",
+  "name": "Terminal",
+  "description": "A terminal running a session: each command types at the prompt behind a blinking block, runs after a beat, and its output prints line by line before the next prompt appears. Plain window, or the classic black profile with a lime cursor.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "terminal",
+    "shell",
+    "cli",
+    "command line",
+    "install",
+    "console",
+    "prompt",
+    "output"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 40
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Window title",
+      "default": "zsh — launch-film",
+      "maxLength": 32
+    },
+    "steps": {
+      "type": "list",
+      "label": "Commands",
+      "description": "A command and what it prints (use ; between lines)",
+      "of": {
+        "cmd": "text",
+        "out": "text"
+      },
+      "default": [
+        {
+          "cmd": "npm install volito",
+          "out": "added 1 package in 2s"
+        },
+        {
+          "cmd": "volito render launch.json --sound",
+          "out": "4 scenes, 19.2 s; done: launch.mp4 written"
+        },
+        {
+          "cmd": "open launch.mp4",
+          "out": ""
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "prompt": {
+      "type": "text",
+      "label": "Prompt",
+      "default": "$",
+      "maxLength": 4
+    },
+    "look": {
+      "type": "choice",
+      "label": "Look",
+      "options": [
+        "window",
+        "pro"
+      ],
+      "default": "window"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Characters a second",
+      "default": 24,
+      "min": 6,
+      "max": 80,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the terminal",
+    "session": "the session"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

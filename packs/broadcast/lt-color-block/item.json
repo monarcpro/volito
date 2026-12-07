@@ -1,0 +1,59 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lt-color-block",
+  "name": "Lower third — colour block",
+  "description": "A block in the brand's accent slides in and overshoots, the name set tight across it and the role in spaced capitals beneath: loud, for shorts and sport.",
+  "category": "lower-third",
+  "tags": [
+    "lower-third",
+    "overlay",
+    "podcast",
+    "interview",
+    "bold",
+    "accent"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Maya Lindqvist",
+      "maxLength": 30
+    },
+    "role": {
+      "type": "text",
+      "label": "Role",
+      "default": "Head of Product, Northwind",
+      "maxLength": 44
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "block": "the accent block",
+    "edge": "the darker edge",
+    "name": "the name",
+    "role": "the role"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

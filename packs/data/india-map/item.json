@@ -1,0 +1,263 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "india-map",
+  "name": "India map",
+  "description": "India by state and union territory, drawn with the country's official boundaries: every one given a value fills in west to east, shaded on one scale from a pale tint to the accent, the largest carrying their code, with the ranking beside the map, a gradient legend, the source and the map's credit.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "india",
+    "states",
+    "choropleth",
+    "geo",
+    "bharat",
+    "union territories"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Orders by state",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Orders per 1,000 households, last quarter",
+      "maxLength": 80
+    },
+    "states": {
+      "type": "list",
+      "label": "States (name or code: value)",
+      "description": "Names as written today or before (Odisha, Orissa), or codes: MH, UP, TN …",
+      "of": {
+        "name": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "name": "Andaman and Nicobar Islands",
+          "value": 53
+        },
+        {
+          "name": "Andhra Pradesh",
+          "value": 81
+        },
+        {
+          "name": "Arunachal Pradesh",
+          "value": 53
+        },
+        {
+          "name": "Assam",
+          "value": 34
+        },
+        {
+          "name": "Bihar",
+          "value": 25
+        },
+        {
+          "name": "Chandigarh",
+          "value": 48
+        },
+        {
+          "name": "Chhattisgarh",
+          "value": 15
+        },
+        {
+          "name": "Dadra and Nagar Haveli and Daman and Diu",
+          "value": 61
+        },
+        {
+          "name": "Delhi",
+          "value": 78
+        },
+        {
+          "name": "Goa",
+          "value": 70
+        },
+        {
+          "name": "Gujarat",
+          "value": 18
+        },
+        {
+          "name": "Haryana",
+          "value": 69
+        },
+        {
+          "name": "Himachal Pradesh",
+          "value": 13
+        },
+        {
+          "name": "Jammu and Kashmir",
+          "value": 15
+        },
+        {
+          "name": "Jharkhand",
+          "value": 74
+        },
+        {
+          "name": "Karnataka",
+          "value": 46
+        },
+        {
+          "name": "Kerala",
+          "value": 57
+        },
+        {
+          "name": "Ladakh",
+          "value": 66
+        },
+        {
+          "name": "Lakshadweep",
+          "value": 24
+        },
+        {
+          "name": "Madhya Pradesh",
+          "value": 65
+        },
+        {
+          "name": "Maharashtra",
+          "value": 86
+        },
+        {
+          "name": "Manipur",
+          "value": 82
+        },
+        {
+          "name": "Meghalaya",
+          "value": 25
+        },
+        {
+          "name": "Mizoram",
+          "value": 81
+        },
+        {
+          "name": "Nagaland",
+          "value": 32
+        },
+        {
+          "name": "Odisha",
+          "value": 29
+        },
+        {
+          "name": "Puducherry",
+          "value": 57
+        },
+        {
+          "name": "Punjab",
+          "value": 34
+        },
+        {
+          "name": "Rajasthan",
+          "value": 67
+        },
+        {
+          "name": "Sikkim",
+          "value": 85
+        },
+        {
+          "name": "Tamil Nadu",
+          "value": 36
+        },
+        {
+          "name": "Telangana",
+          "value": 81
+        },
+        {
+          "name": "Tripura",
+          "value": 44
+        },
+        {
+          "name": "Uttar Pradesh",
+          "value": 60
+        },
+        {
+          "name": "Uttarakhand",
+          "value": 64
+        },
+        {
+          "name": "West Bengal",
+          "value": 19
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "labels": {
+      "type": "number",
+      "label": "States labelled",
+      "default": 14,
+      "min": 0,
+      "max": 36,
+      "step": 1,
+      "description": "The top states that carry their code, where there is room"
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    },
+    "legend": {
+      "type": "boolean",
+      "label": "Legend",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the shaded states",
+    "labels": "the labels on the map",
+    "list": "the ranking",
+    "legend": "the legend and the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

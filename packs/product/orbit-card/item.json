@@ -1,0 +1,87 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "orbit-card",
+  "name": "Orbit card",
+  "description": "A sphere made of nothing but dots, turning slowly in the dark, and one feature card going round it: it swings out in front, large and bright, passes across, shrinks away behind the dots and comes round again — one thing your product does, held in orbit.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "orbit",
+    "sphere",
+    "dots",
+    "globe",
+    "card",
+    "feature",
+    "3d",
+    "satellite",
+    "points"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 3,
+    "max": 60
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Card title",
+      "default": "Edits from a prompt",
+      "maxLength": 40
+    },
+    "body": {
+      "type": "text",
+      "label": "Card line",
+      "default": "Say what you want. Watch it cut.",
+      "maxLength": 80
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "default": "",
+      "maxLength": 40
+    },
+    "dots": {
+      "type": "number",
+      "label": "Dots",
+      "default": 520,
+      "min": 120,
+      "max": 1200,
+      "step": 1
+    },
+    "laps": {
+      "type": "number",
+      "label": "Times round",
+      "default": 1,
+      "min": 0.5,
+      "max": 4,
+      "step": 0.5
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "headline": "the headline",
+    "sphere": "the sphere of dots",
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

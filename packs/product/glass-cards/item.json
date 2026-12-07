@@ -1,0 +1,96 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "glass-cards",
+  "name": "Glass cards",
+  "description": "Cards of frosted glass floating over slow northern lights: the colour behind each one is blurred and lifted through it, a bright edge runs along its rim, and it hangs there turning very slightly. As notifications they drop in one under another; as widgets they are figures, a panel and a row of pills.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "glass",
+    "frosted",
+    "liquid glass",
+    "glassmorphism",
+    "aurora",
+    "notifications",
+    "widgets",
+    "cards",
+    "blur"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "kind": {
+      "type": "choice",
+      "label": "The cards are",
+      "options": [
+        "notifications",
+        "widgets"
+      ],
+      "default": "notifications"
+    },
+    "items": {
+      "type": "list",
+      "label": "Cards (title: line, value)",
+      "of": {
+        "title": "text",
+        "line": "text",
+        "value": "text"
+      },
+      "default": [
+        {
+          "title": "Calendar",
+          "line": "Design review in 10 minutes",
+          "value": "now"
+        },
+        {
+          "title": "Messages",
+          "line": "Sam: the cut looks great",
+          "value": "2m"
+        },
+        {
+          "title": "Payments",
+          "line": "You were paid $240.00",
+          "value": "9m"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "pills": {
+      "type": "text",
+      "label": "Pills (widgets)",
+      "default": "Today | This week | All time",
+      "maxLength": 60,
+      "description": "Split by |"
+    }
+  },
+  "parts": {
+    "ground": "the lights",
+    "cards": "the glass cards",
+    "pills": "the pills"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

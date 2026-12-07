@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "notes-typing",
+  "name": "Notes typing",
+  "description": "A notes app, and someone writing in it: a bold title, then lines typed letter by letter in a human rhythm — quick inside a word, a breath between them — the caret riding every letter and dropping to each new line.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "notes",
+    "typing",
+    "confession",
+    "diary",
+    "note",
+    "phone",
+    "human",
+    "story"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 40
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Note title",
+      "default": "Things I stopped doing",
+      "maxLength": 30
+    },
+    "lines": {
+      "type": "list",
+      "label": "Lines",
+      "default": [
+        "Editing until 2 am.",
+        "Exporting four versions.",
+        "Captioning by hand.",
+        "Dreading the next one."
+      ],
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 15,
+      "min": 6,
+      "max": 40,
+      "step": 1
+    },
+    "device": {
+      "type": "choice",
+      "label": "Shown on",
+      "options": [
+        "phone",
+        "page"
+      ],
+      "default": "phone"
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "note": "the note"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "avatar-mosaic",
+  "name": "Avatar mosaic",
+  "description": "An offer over a wall of faces: rows of avatar tiles slide past each other behind the frame's upper half, fading into the ground, and under them the offer sets in heavy type with its callout and a button. Give it your own pictures of presenters, or leave the tiles as initials.",
+  "category": "scene",
+  "tags": [
+    "promo",
+    "offer",
+    "avatars",
+    "mosaic",
+    "presenters",
+    "faces",
+    "grid",
+    "ad",
+    "portrait",
+    "cta"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "default": "New this week",
+      "maxLength": 30
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "default": "A presenter for every story",
+      "maxLength": 50
+    },
+    "callout": {
+      "type": "text",
+      "label": "Callout",
+      "default": "50% off your first month",
+      "maxLength": 40
+    },
+    "button": {
+      "type": "text",
+      "label": "Button",
+      "default": "Try it free",
+      "maxLength": 20
+    },
+    "names": {
+      "type": "list",
+      "label": "Names on the tiles",
+      "of": {
+        "name": "text"
+      },
+      "default": [
+        {
+          "name": "Ava"
+        },
+        {
+          "name": "Noor"
+        },
+        {
+          "name": "Kenji"
+        },
+        {
+          "name": "Lucia"
+        },
+        {
+          "name": "Omar"
+        },
+        {
+          "name": "Mei"
+        },
+        {
+          "name": "Tariq"
+        },
+        {
+          "name": "Zoe"
+        },
+        {
+          "name": "Ivan"
+        },
+        {
+          "name": "Sana"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 16
+    },
+    "image1": {
+      "type": "image",
+      "label": "Picture 1",
+      "description": "An AI presenter or an illustration"
+    },
+    "image2": {
+      "type": "image",
+      "label": "Picture 2",
+      "description": "An AI presenter or an illustration"
+    },
+    "image3": {
+      "type": "image",
+      "label": "Picture 3",
+      "description": "An AI presenter or an illustration"
+    },
+    "image4": {
+      "type": "image",
+      "label": "Picture 4",
+      "description": "An AI presenter or an illustration"
+    },
+    "image5": {
+      "type": "image",
+      "label": "Picture 5",
+      "description": "An AI presenter or an illustration"
+    },
+    "image6": {
+      "type": "image",
+      "label": "Picture 6",
+      "description": "An AI presenter or an illustration"
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "mosaic": "the wall of tiles",
+    "kicker": "the kicker",
+    "headline": "the headline",
+    "callout": "the callout",
+    "button": "the button"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

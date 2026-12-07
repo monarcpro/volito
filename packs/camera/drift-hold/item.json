@@ -1,0 +1,69 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "drift-hold",
+  "name": "Drift hold",
+  "description": "A card that holds the frame without sitting dead: it turns a degree either way, breathes in and out, and a band of light crosses it now and then — all on a loop that closes exactly.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "hold",
+    "drift",
+    "idle",
+    "loop",
+    "card",
+    "ambient",
+    "sheen",
+    "breathe"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Small label",
+      "default": "Now in beta",
+      "maxLength": 24
+    },
+    "text": {
+      "type": "text",
+      "label": "Words on the card",
+      "description": "Mark the accent word with *stars*",
+      "default": "Films that *finish* themselves",
+      "maxLength": 44
+    },
+    "intensity": {
+      "type": "number",
+      "label": "How much it moves",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "loop": {
+      "type": "number",
+      "label": "Seconds a loop",
+      "default": 5,
+      "min": 2,
+      "max": 20,
+      "step": 0.5
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

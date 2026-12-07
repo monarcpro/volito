@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "glyph-trail",
+  "name": "Cursor trail",
+  "description": "A tutorial's path: the cursor clicks through a few steps, leaving evenly spaced dots behind it and a numbered marker at every click; each step's trail fades as the next begins. Places in % of the frame.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "trail",
+    "tutorial",
+    "steps",
+    "path",
+    "numbered",
+    "walkthrough",
+    "dots"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 20
+  },
+  "props": {
+    "points": {
+      "type": "list",
+      "label": "Clicks",
+      "description": "Each row: left and top, in % of the frame",
+      "of": {
+        "x": "number",
+        "y": "number"
+      },
+      "default": [
+        {
+          "x": 24,
+          "y": 34
+        },
+        {
+          "x": 58,
+          "y": 28
+        },
+        {
+          "x": 70,
+          "y": 66
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "fade": {
+      "type": "boolean",
+      "label": "Fade each step's trail",
+      "default": true
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "description": "The accent when empty",
+      "default": ""
+    }
+  },
+  "parts": {
+    "trail": "the dots, the markers and the cursor"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

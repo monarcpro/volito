@@ -1,0 +1,67 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "hover-card",
+  "name": "Hover card",
+  "description": "A card that answers a pointer: it tilts toward it with its layers parting in depth, or a spotlight follows the pointer across it and lights the border nearest to it.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "card",
+    "tilt",
+    "spotlight",
+    "hover",
+    "parallax",
+    "depth",
+    "glow"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 20
+  },
+  "props": {
+    "eyebrow": {
+      "type": "text",
+      "label": "Small label",
+      "default": "New",
+      "maxLength": 16
+    },
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Scenes that cut themselves",
+      "maxLength": 34
+    },
+    "body": {
+      "type": "text",
+      "label": "Line",
+      "default": "Drop in footage and get a first edit back.",
+      "maxLength": 56
+    },
+    "effect": {
+      "type": "choice",
+      "label": "Effect",
+      "options": [
+        "tilt",
+        "spotlight"
+      ],
+      "default": "tilt"
+    }
+  },
+  "parts": {
+    "card": "the card",
+    "cursor": "the pointer"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

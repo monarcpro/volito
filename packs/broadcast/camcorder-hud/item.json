@@ -1,0 +1,89 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "camcorder-hud",
+  "name": "Camcorder HUD",
+  "category": "banner",
+  "placement": "overlay",
+  "description": "A camcorder's viewfinder over your footage: corner brackets, a blinking REC dot, a battery, the tape mode, a date stamp and a timecode that runs with the clip.",
+  "tags": [
+    "camcorder",
+    "camera",
+    "recording",
+    "hud",
+    "overlay",
+    "retro",
+    "vhs",
+    "viewfinder",
+    "rec"
+  ],
+  "duration": {
+    "default": 5,
+    "min": 1.5,
+    "max": 60
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Recording label",
+      "default": "REC",
+      "maxLength": 6
+    },
+    "mode": {
+      "type": "text",
+      "label": "Tape mode",
+      "default": "SP",
+      "maxLength": 6
+    },
+    "date": {
+      "type": "text",
+      "label": "Date stamp",
+      "default": "JUL 14 2026",
+      "maxLength": 16
+    },
+    "start": {
+      "type": "number",
+      "label": "Timecode starts at (s)",
+      "default": 754,
+      "min": 0,
+      "max": 35999,
+      "step": 1
+    },
+    "battery": {
+      "type": "number",
+      "label": "Battery (%)",
+      "default": 72,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "brackets": {
+      "type": "boolean",
+      "label": "Corner brackets",
+      "default": true
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "description": "The HUD's colour; white when empty",
+      "default": ""
+    }
+  },
+  "parts": {
+    "scrim": "the soft wash at the top and bottom",
+    "brackets": "the corner brackets",
+    "rec": "the REC dot and label",
+    "battery": "the battery",
+    "mode": "the tape mode",
+    "date": "the date stamp",
+    "timecode": "the running timecode"
+  },
+  "beats": {
+    "in": 0.1,
+    "out": 600
+  }
+}

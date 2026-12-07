@@ -1,0 +1,64 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "line-loader",
+  "name": "Line loader",
+  "description": "A loader drawn with one line: it traces a mark — a looped knot, a rounded square or a hexagon — chasing its own tail round and round, with a status line beneath.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "loader",
+    "loading",
+    "line draw",
+    "spinner",
+    "stroke",
+    "path",
+    "loop"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 1.5,
+    "max": 30
+  },
+  "props": {
+    "shape": {
+      "type": "choice",
+      "label": "Mark",
+      "options": [
+        "knot",
+        "square",
+        "hexagon"
+      ],
+      "default": "knot"
+    },
+    "label": {
+      "type": "text",
+      "label": "Status line",
+      "default": "Rendering your film",
+      "maxLength": 30
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "loader": "the line",
+    "label": "the status line"
+  },
+  "beats": {
+    "in": 0.1,
+    "out": 600
+  }
+}

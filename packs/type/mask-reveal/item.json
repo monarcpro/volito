@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "mask-reveal",
+  "name": "Picture in type",
+  "description": "Your footage, seen only through a word: the frame is a flat field of the brand's colour with the letters cut out of it, filled in at first, and a soft front passes across them and clears them one after another so the picture shows through the type. It can end by opening the whole frame.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "mask",
+    "knockout",
+    "video in text",
+    "cut-out",
+    "window",
+    "reveal",
+    "wordmark",
+    "overlay"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Word",
+      "default": "OPEN AIR",
+      "maxLength": 20
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "A film by the sea",
+      "maxLength": 60
+    },
+    "image": {
+      "type": "image",
+      "label": "Picture",
+      "description": "Left empty, the footage under the overlay shows through the letters"
+    },
+    "open": {
+      "type": "boolean",
+      "label": "Open the whole frame at the end",
+      "default": false
+    },
+    "cover": {
+      "type": "color",
+      "label": "Field",
+      "default": "",
+      "description": "empty: the brand's ground"
+    }
+  },
+  "parts": {
+    "field": "the field of colour",
+    "fill": "the fill in the letters",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

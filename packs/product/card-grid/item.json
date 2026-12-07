@@ -1,0 +1,112 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "card-grid",
+  "name": "Card grid",
+  "description": "What it can do, as cards that assemble: each one fades and slides into its slot in the order you choose — reading order, a diagonal wave, from the centre, or scattered — as a grid or a list, with an icon, a name and one line.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "features",
+    "grid",
+    "cards",
+    "stagger",
+    "assemble",
+    "capabilities",
+    "list",
+    "cascade"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*; empty for none",
+      "default": "Everything in *one place*",
+      "maxLength": 44
+    },
+    "items": {
+      "type": "list",
+      "label": "Cards",
+      "of": {
+        "title": "text",
+        "body": "text"
+      },
+      "default": [
+        {
+          "title": "Auto captions",
+          "body": "On every cut, in your brand."
+        },
+        {
+          "title": "Smart trim",
+          "body": "Silences gone in one pass."
+        },
+        {
+          "title": "Brand kit",
+          "body": "Colours and type, locked in."
+        },
+        {
+          "title": "Stock library",
+          "body": "Footage that fits the line."
+        },
+        {
+          "title": "Voice clone",
+          "body": "Fix a word without a retake."
+        },
+        {
+          "title": "One-click export",
+          "body": "Every size, in one render."
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 9
+    },
+    "layout": {
+      "type": "choice",
+      "label": "Layout",
+      "options": [
+        "grid",
+        "list"
+      ],
+      "default": "grid"
+    },
+    "order": {
+      "type": "choice",
+      "label": "Order",
+      "options": [
+        "reading",
+        "diagonal",
+        "center",
+        "random"
+      ],
+      "default": "diagonal"
+    },
+    "gap": {
+      "type": "number",
+      "label": "Seconds between cards",
+      "default": 0.1,
+      "min": 0.03,
+      "max": 1,
+      "step": 0.01
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "headline": "the headline",
+    "cards": "the cards"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "checklist-card",
+  "name": "Marker checklist",
+  "description": "A paper card, taped up a little crooked: the headline is written in marker with a line under it and a ring drawn round the word in *stars*, then each row gets its box, its label typed out, a tick drawn through the box and a value in marker at the end of the line.",
+  "category": "list",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "checklist",
+    "card",
+    "paper",
+    "marker",
+    "ticks",
+    "list",
+    "specs",
+    "overlay",
+    "typewriter"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Ready to *ship*",
+      "maxLength": 40,
+      "description": "The word in *stars* gets the ring"
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows (label: value)",
+      "of": {
+        "label": "text",
+        "value": "text"
+      },
+      "default": [
+        {
+          "label": "Tests passing",
+          "value": "412"
+        },
+        {
+          "label": "Bundle size",
+          "value": "38 kB"
+        },
+        {
+          "label": "Launch day",
+          "value": "Friday"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "width": {
+      "type": "number",
+      "label": "Width (% of the frame)",
+      "default": 44,
+      "min": 20,
+      "max": 92,
+      "step": 1
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Tilt (degrees)",
+      "default": -2,
+      "min": -10,
+      "max": 10,
+      "step": 0.5
+    }
+  },
+  "parts": {
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_centre"
+    ]
+  }
+}

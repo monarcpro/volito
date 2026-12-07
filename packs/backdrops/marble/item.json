@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "marble",
+  "name": "Marble",
+  "description": "Dark veins winding through pale stone: a marbled field whose veins bend and drift slowly, like ink moving in milk.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "marble",
+    "veins",
+    "stone",
+    "ink",
+    "texture",
+    "luxury",
+    "organic"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "veins": {
+      "type": "number",
+      "label": "How many veins",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the marble"
+  }
+}

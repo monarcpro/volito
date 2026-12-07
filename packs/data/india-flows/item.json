@@ -1,0 +1,158 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "india-flows",
+  "name": "India flow map",
+  "description": "Routes between cities over the map of India: each one an arc that draws from origin to destination, as heavy as its value, a dot riding it again and again once it is down; the cities are named where there is room and the routes ranked beside the map. Drawn with the country's official boundaries.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "india",
+    "flows",
+    "routes",
+    "arcs",
+    "connections",
+    "origin-destination",
+    "geo",
+    "bharat"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Where the freight goes",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Truckloads a week on the busiest lanes",
+      "maxLength": 80
+    },
+    "routes": {
+      "type": "list",
+      "label": "Routes (from, to: value)",
+      "description": "Fifty large cities are known by name",
+      "of": {
+        "from": "text",
+        "to": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "from": "Mumbai",
+          "to": "Delhi",
+          "value": 960
+        },
+        {
+          "from": "Delhi",
+          "to": "Kolkata",
+          "value": 780
+        },
+        {
+          "from": "Mumbai",
+          "to": "Bengaluru",
+          "value": 730
+        },
+        {
+          "from": "Chennai",
+          "to": "Bengaluru",
+          "value": 610
+        },
+        {
+          "from": "Delhi",
+          "to": "Jaipur",
+          "value": 540
+        },
+        {
+          "from": "Mumbai",
+          "to": "Ahmedabad",
+          "value": 520
+        },
+        {
+          "from": "Hyderabad",
+          "to": "Nagpur",
+          "value": 410
+        },
+        {
+          "from": "Kolkata",
+          "to": "Guwahati",
+          "value": 330
+        },
+        {
+          "from": "Bengaluru",
+          "to": "Kochi",
+          "value": 290
+        },
+        {
+          "from": "Nagpur",
+          "to": "Delhi",
+          "value": 240
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 24
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the routes",
+    "labels": "the city names",
+    "list": "the ranking",
+    "legend": "the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

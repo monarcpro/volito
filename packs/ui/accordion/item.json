@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "accordion",
+  "name": "Accordion",
+  "description": "A stack of questions: one opens — its height growing as the chevron turns and the answer fades in — while the one that was open closes, and the rows below ride down and up with it.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "accordion",
+    "panel",
+    "expand",
+    "collapse",
+    "faq",
+    "reveal",
+    "height"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.5,
+    "min": 2.5,
+    "max": 16
+  },
+  "props": {
+    "rows": {
+      "type": "list",
+      "label": "Rows",
+      "of": {
+        "title": "text",
+        "body": "text"
+      },
+      "default": [
+        {
+          "title": "Does it work offline?",
+          "body": "Yes. Rendering runs on your own machine, with nothing to upload."
+        },
+        {
+          "title": "Which formats can I export?",
+          "body": "ProRes 4444, MP4, WebM, GIF and PNG frames, with or without alpha."
+        },
+        {
+          "title": "Can my team share a brand?",
+          "body": "One DESIGN.md re-skins every graphic for everyone."
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "open": {
+      "type": "number",
+      "label": "Row it opens",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1
+    }
+  },
+  "parts": {
+    "panel": "the rows"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

@@ -3,7 +3,7 @@
   "id": "broadcast",
   "name": "MONARC Broadcast",
   "version": "1.0.0",
-  "description": "Lower thirds in five looks, a news ticker, a live badge, a score bug, a location pin and a countdown \u2014 broadcast graphics in any brand, any aspect.",
+  "description": "Lower thirds in five looks, a news ticker, a live badge, a score bug, a location pin and a countdown — broadcast graphics in any brand, any aspect.",
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/broadcast",
@@ -18,6 +18,14 @@
     "live-badge",
     "score-bug",
     "location",
-    "countdown"
+    "countdown",
+    "lt-clean-bar",
+    "lt-dark-card",
+    "lt-accent-underline",
+    "lt-bold-block",
+    "lt-color-block",
+    "lt-side-rule",
+    "lt-neon-border",
+    "camcorder-hud"
   ]
 }

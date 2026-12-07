@@ -1,0 +1,187 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "spain-map",
+  "name": "Spain map",
+  "description": "Spain by autonomous community, the Canary Islands set in their box off the south-west: each region given a value fills in west to east on one scale from a pale tint to the accent, with the ranking, a gradient legend, the source and the map's credit.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "spain",
+    "regions",
+    "choropleth",
+    "geo",
+    "europe",
+    "communities"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Sales by region",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Share of national sales, last year",
+      "maxLength": 80
+    },
+    "regions": {
+      "type": "list",
+      "label": "Regions (name: value)",
+      "description": "English or Spanish names: Catalonia, Cataluña, Andalusia, Madrid …",
+      "of": {
+        "name": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "name": "Madrid",
+          "value": 19
+        },
+        {
+          "name": "Catalonia",
+          "value": 18
+        },
+        {
+          "name": "Andalusia",
+          "value": 14
+        },
+        {
+          "name": "Valencia",
+          "value": 10
+        },
+        {
+          "name": "Basque Country",
+          "value": 6
+        },
+        {
+          "name": "Galicia",
+          "value": 5
+        },
+        {
+          "name": "Castile and León",
+          "value": 5
+        },
+        {
+          "name": "Canary Islands",
+          "value": 4
+        },
+        {
+          "name": "Castilla-La Mancha",
+          "value": 4
+        },
+        {
+          "name": "Murcia",
+          "value": 3
+        },
+        {
+          "name": "Aragon",
+          "value": 3
+        },
+        {
+          "name": "Balearic Islands",
+          "value": 3
+        },
+        {
+          "name": "Extremadura",
+          "value": 2
+        },
+        {
+          "name": "Asturias",
+          "value": 2
+        },
+        {
+          "name": "Navarre",
+          "value": 2
+        },
+        {
+          "name": "Cantabria",
+          "value": 1
+        },
+        {
+          "name": "La Rioja",
+          "value": 1
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 19
+    },
+    "labels": {
+      "type": "number",
+      "label": "Regions labelled",
+      "default": 8,
+      "min": 0,
+      "max": 19,
+      "step": 1,
+      "description": "The top regions that carry their code, where there is room"
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "%",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    },
+    "legend": {
+      "type": "boolean",
+      "label": "Legend",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the shaded regions",
+    "labels": "the labels on the map",
+    "list": "the ranking",
+    "legend": "the legend and the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

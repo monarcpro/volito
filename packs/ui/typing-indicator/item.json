@@ -1,0 +1,62 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "typing-indicator",
+  "name": "Typing indicator",
+  "description": "Someone is writing: a chat bubble with three dots pops in at the thread's edge, the dots rise one after another while the reply is coming, then the bubble gives way to the message itself.",
+  "category": "social",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "chat",
+    "typing",
+    "dots",
+    "bubble",
+    "message",
+    "waiting"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 1.5,
+    "max": 20
+  },
+  "props": {
+    "message": {
+      "type": "text",
+      "label": "The message that lands",
+      "description": "Empty: the dots just hold",
+      "default": "On my way — two minutes",
+      "maxLength": 44
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    },
+    "waitFor": {
+      "type": "number",
+      "label": "Seconds of dots",
+      "default": 1.8,
+      "min": 0.4,
+      "max": 15,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "bubble": "the bubble"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

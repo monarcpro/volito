@@ -1,0 +1,53 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "center-build",
+  "name": "Centre build",
+  "description": "Words arrive from the right one at a time and push the phrase to the left as it grows, so the line is always centred and locks dead centre on the last word.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "build",
+    "kinetic",
+    "push",
+    "words",
+    "center",
+    "phrase"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Phrase",
+      "description": "Mark the accent word with *stars*",
+      "default": "Ship ideas *faster*",
+      "maxLength": 34
+    },
+    "gap": {
+      "type": "number",
+      "label": "Seconds between words",
+      "default": 0.42,
+      "min": 0.15,
+      "max": 2,
+      "step": 0.01
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "words": "the words"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "tile-resolve",
+  "name": "Tile resolve",
+  "description": "A name resolves out of colour noise: a grid of tiles flickers through the brand's colours, then a wave runs across it and each tile settles into its piece of the letters.",
+  "category": "logo",
+  "tags": [
+    "kinetic type",
+    "text",
+    "tiles",
+    "noise",
+    "resolve",
+    "wordmark",
+    "mosaic",
+    "wave",
+    "logo"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Name",
+      "default": "Northwind",
+      "maxLength": 14
+    },
+    "columns": {
+      "type": "number",
+      "label": "Tiles across",
+      "default": 18,
+      "min": 6,
+      "max": 30,
+      "step": 1
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "Colour, sorted.",
+      "maxLength": 48
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "tiles": "the tiles and the letters",
+    "sub": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

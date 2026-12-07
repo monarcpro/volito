@@ -1,0 +1,173 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "india-bubbles",
+  "name": "India bubble map",
+  "description": "Cities on the map of India, each a bubble sized by its value: they land largest first with a ring of arrival, the top few are called out by name and number on a line from the bubble, and the ranking sits beside the map. Drawn with the country's official boundaries.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "india",
+    "cities",
+    "bubbles",
+    "markers",
+    "geo",
+    "proportional",
+    "bharat"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Where riders are",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Weekly rides by city, thousands",
+      "maxLength": 80
+    },
+    "cities": {
+      "type": "list",
+      "label": "Cities (name: value)",
+      "description": "Fifty large cities are known by name; give lon and lat for any other place",
+      "of": {
+        "name": "text",
+        "value": "number",
+        "lon": "number",
+        "lat": "number"
+      },
+      "default": [
+        {
+          "name": "Mumbai",
+          "value": 438
+        },
+        {
+          "name": "Delhi",
+          "value": 402
+        },
+        {
+          "name": "Bengaluru",
+          "value": 356
+        },
+        {
+          "name": "Hyderabad",
+          "value": 241
+        },
+        {
+          "name": "Chennai",
+          "value": 208
+        },
+        {
+          "name": "Kolkata",
+          "value": 187
+        },
+        {
+          "name": "Pune",
+          "value": 162
+        },
+        {
+          "name": "Ahmedabad",
+          "value": 129
+        },
+        {
+          "name": "Jaipur",
+          "value": 84
+        },
+        {
+          "name": "Lucknow",
+          "value": 77
+        },
+        {
+          "name": "Nagpur",
+          "value": 58
+        },
+        {
+          "name": "Kochi",
+          "value": 52
+        },
+        {
+          "name": "Guwahati",
+          "value": 34
+        },
+        {
+          "name": "Chandigarh",
+          "value": 31
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "callouts": {
+      "type": "number",
+      "label": "Cities called out",
+      "default": 4,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "description": "The top cities named on the map itself"
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the bubbles",
+    "labels": "the callouts",
+    "list": "the ranking",
+    "legend": "the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "mark-to-wordmark",
+  "name": "Mark to wordmark",
+  "description": "From the smallest thing on the screen to the biggest thing in the film: the camera pushes into a tilted product window, straight at the tiny logo in the corner of its sidebar, and at the closest point that speck becomes the full mark. The mark slides aside and the name comes out from behind it letter by letter, the tagline under it.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "logo",
+    "wordmark",
+    "push in",
+    "match cut",
+    "window",
+    "brand",
+    "reveal",
+    "zoom",
+    "lockup"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "brand": {
+      "type": "text",
+      "label": "Name",
+      "default": "Northwind",
+      "maxLength": 24
+    },
+    "tagline": {
+      "type": "text",
+      "label": "Tagline",
+      "default": "Work that finds its way",
+      "maxLength": 60
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your mark"
+    },
+    "screenshot": {
+      "type": "image",
+      "label": "Your product",
+      "description": "A screenshot for the window; a dashboard is drawn when empty"
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "window": "the product window",
+    "mark": "the mark",
+    "name": "the name",
+    "tagline": "the tagline"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

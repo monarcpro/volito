@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "gooey-split",
+  "name": "Gooey split",
+  "description": "One dot that will not stay one: it pulls apart into the three dots of a menu, a neck of goo stretching between them before it snaps; the three whirl into a swirl, smearing as they go; they come to rest as three again, and run back together into one.",
+  "category": "cta",
+  "tags": [
+    "gooey",
+    "metaball",
+    "dots",
+    "menu",
+    "split",
+    "merge",
+    "loader",
+    "morph",
+    "liquid",
+    "swirl"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 20
+  },
+  "props": {
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "size": {
+      "type": "number",
+      "label": "Size",
+      "default": 1,
+      "min": 0.3,
+      "max": 4,
+      "step": 0.1
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "default": "",
+      "description": "empty: the brand's colour"
+    },
+    "turns": {
+      "type": "number",
+      "label": "Turns of the swirl",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 4,
+      "step": 0.5
+    }
+  },
+  "parts": {
+    "dots": "the dots"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

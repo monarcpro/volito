@@ -1,0 +1,54 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "shutter-slam",
+  "name": "Shutter slam",
+  "description": "One word thrown through six beats, each a single move under a streak of shutter blur: slammed in from the side, dropped from above, punched up in scale, turned over top to bottom, turned side to side, and spun once.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "slam",
+    "shutter",
+    "motion blur",
+    "throw",
+    "flip",
+    "spin",
+    "beats",
+    "impact"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Word",
+      "default": "Impact",
+      "maxLength": 12
+    },
+    "beat": {
+      "type": "number",
+      "label": "Seconds a beat",
+      "default": 0.62,
+      "min": 0.3,
+      "max": 2,
+      "step": 0.01
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "word": "the word"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

@@ -46,3 +46,13 @@ function glide($, t, t0, t1, a, b, bend) {
 
 /** A colour per person, from the brand's accents and fixed hues. */
 function personColor($, i) { return [$.c.accent, "#7C5CFF", "#22C55E", "#F59E0B", "#EC4899", "#06B6D4"][i % 6]; }
+
+/** A phone `h` px tall: its width, the bezel, and the scale of its 390 × 844 screen. */
+function phoneFrameSize(h) { var w = h / 2.06, bez = w * 0.032, s = (w - 2 * bez) / 390; return { w: w, h: 844 * s + 2 * bez, bez: bez, s: s }; }
+/** A phone at (x, y), `w` wide; `inner` is drawn on its 390 × 844 screen. o: screen (the screen's colour). */
+function phoneFrame($, x, y, w, inner, o) {
+  o = o || {};
+  var bez = w * 0.032, s = (w - 2 * bez) / 390, h = 844 * s + 2 * bez, r = w * 0.15, id = $.uid("pf");
+  $.def('<clipPath id="' + id + '"><rect x="0" y="0" width="390" height="844" rx="' + $.fx((r - bez) / s) + '"/></clipPath>');
+  return $.rect(x, y, w, h, { r: r, fill: "#0E0F12", stroke: "#3A3D45", sw: 3 * $.k, shadow: "lg" }) + '<g transform="translate(' + $.fx(x + bez) + " " + $.fx(y + bez) + ") scale(" + $.fx(s * 1000) / 1000 + ')"><g clip-path="url(#' + id + ')"><rect width="390" height="844" fill="' + (o.screen || $.c.surface) + '"/>' + (inner || "") + '<rect x="137" y="12" width="116" height="32" rx="16" fill="#000000"/></g></g>';
+}

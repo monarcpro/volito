@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "store-badges",
+  "name": "Store badges",
+  "description": "The mobile close: your app's icon and name, a short line, and the two store badges side by side at the same size, settling in one after the other. The badges are plain ones Volito draws, not the stores' own artwork.",
+  "category": "end-card",
+  "tags": [
+    "product",
+    "demo",
+    "app store",
+    "download",
+    "mobile",
+    "end card",
+    "cta",
+    "badges",
+    "install",
+    "close"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4.5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "app": {
+      "type": "text",
+      "label": "App name",
+      "default": "Northwind",
+      "maxLength": 18
+    },
+    "icon": {
+      "type": "image",
+      "label": "App icon",
+      "description": "A square picture; a monogram when empty"
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*; empty for none",
+      "default": "Edit anywhere. *Finish* on your phone.",
+      "maxLength": 44
+    },
+    "apple": {
+      "type": "boolean",
+      "label": "App Store badge",
+      "default": true
+    },
+    "google": {
+      "type": "boolean",
+      "label": "Google Play badge",
+      "default": true
+    },
+    "note": {
+      "type": "text",
+      "label": "Small line beneath",
+      "default": "Free to start · No card needed",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "icon": "the app icon and name",
+    "headline": "the headline",
+    "badges": "the store badges",
+    "note": "the small line"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

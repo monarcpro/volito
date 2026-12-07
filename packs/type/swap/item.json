@@ -1,0 +1,89 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "swap",
+  "name": "Swap",
+  "description": "One line becomes another: words changing places up a shared axis, a push through depth, a blur and a lift, a line rolling over behind a mask with an underline for the new word, or a match cut that hard-swaps at the fastest moment of a scale, a tracking or a slide.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "swap",
+    "replace",
+    "shared axis",
+    "match cut",
+    "line swap",
+    "text change"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "from": {
+      "type": "text",
+      "label": "First line",
+      "default": "Editing takes days.",
+      "maxLength": 40
+    },
+    "to": {
+      "type": "text",
+      "label": "Second line",
+      "default": "Now it takes minutes.",
+      "maxLength": 40
+    },
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "",
+      "maxLength": 28
+    },
+    "move": {
+      "type": "choice",
+      "label": "Move",
+      "options": [
+        "axis-y",
+        "axis-z",
+        "blur-lift",
+        "line-mask",
+        "match-scale",
+        "match-tracking",
+        "match-slide"
+      ],
+      "default": "axis-y"
+    },
+    "underline": {
+      "type": "text",
+      "label": "Underlined word",
+      "description": "A word of the second line to underline (line-mask); empty for none",
+      "default": "minutes.",
+      "maxLength": 24
+    },
+    "swapAt": {
+      "type": "number",
+      "label": "Swap at (s)",
+      "default": 2.1,
+      "min": 0.6,
+      "max": 25,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "from": "the first line",
+    "to": "the second line",
+    "underline": "the underline"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

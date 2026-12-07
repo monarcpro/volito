@@ -1,0 +1,83 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scroll-story",
+  "name": "Scroll story",
+  "description": "A tall page travels past the camera from top to bottom in one pass: each section comes up into place as the camera reaches it, the layers behind sliding by more slowly, and the pass slows to a stop on the last one.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "scroll",
+    "story",
+    "page",
+    "sections",
+    "parallax",
+    "vertical",
+    "tour",
+    "long form"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6.5,
+    "min": 3,
+    "max": 40
+  },
+  "props": {
+    "sections": {
+      "type": "list",
+      "label": "Sections",
+      "of": {
+        "title": "text",
+        "body": "text"
+      },
+      "default": [
+        {
+          "title": "The problem",
+          "body": "An edit eats a whole day."
+        },
+        {
+          "title": "The idea",
+          "body": "Let the first cut make itself."
+        },
+        {
+          "title": "The proof",
+          "body": "12,000 films shipped this year."
+        },
+        {
+          "title": "The ask",
+          "body": "Try it on your next one."
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "travel": {
+      "type": "number",
+      "label": "Seconds for the pass",
+      "default": 4.6,
+      "min": 1.5,
+      "max": 30,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the layers behind",
+    "sections": "the sections",
+    "progress": "the progress rail"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

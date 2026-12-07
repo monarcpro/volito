@@ -1,0 +1,74 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "hub",
+  "name": "Feature hub",
+  "description": "Everything the product connects, drawn from the middle out: a hub with your mark, lines that draw themselves to each feature in turn, and each node lighting as its line arrives.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "hub",
+    "constellation",
+    "features",
+    "integrations",
+    "nodes",
+    "connections",
+    "diagram"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "hub": {
+      "type": "text",
+      "label": "The hub",
+      "default": "Northwind",
+      "maxLength": 16
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your mark",
+      "description": "Drawn in the hub; a monogram when empty"
+    },
+    "nodes": {
+      "type": "list",
+      "label": "Features",
+      "default": [
+        "Captions",
+        "Colour",
+        "Sound",
+        "Stock",
+        "Voice",
+        "Export"
+      ],
+      "minItems": 3,
+      "maxItems": 8
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*; empty for none",
+      "default": "",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "lines": "the connecting lines",
+    "nodes": "the features",
+    "hub": "the hub",
+    "headline": "the headline"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

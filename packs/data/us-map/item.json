@@ -1,0 +1,321 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "us-map",
+  "name": "US map",
+  "description": "The United States by state: every state given a value fills in west to east, shaded on one scale from a pale tint to the accent, the largest carrying their postal code, with the ranking beside the map, a gradient legend and the source.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "usa",
+    "states",
+    "choropleth",
+    "geo",
+    "america"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Orders by state",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Orders per 1,000 households, last quarter",
+      "maxLength": 80
+    },
+    "states": {
+      "type": "list",
+      "label": "States (name or code: value)",
+      "of": {
+        "name": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "name": "Alabama",
+          "value": 81
+        },
+        {
+          "name": "Alaska",
+          "value": 56
+        },
+        {
+          "name": "Arizona",
+          "value": 61
+        },
+        {
+          "name": "Arkansas",
+          "value": 84
+        },
+        {
+          "name": "California",
+          "value": 71
+        },
+        {
+          "name": "Colorado",
+          "value": 16
+        },
+        {
+          "name": "Connecticut",
+          "value": 77
+        },
+        {
+          "name": "Delaware",
+          "value": 30
+        },
+        {
+          "name": "District of Columbia",
+          "value": 20
+        },
+        {
+          "name": "Florida",
+          "value": 57
+        },
+        {
+          "name": "Georgia",
+          "value": 30
+        },
+        {
+          "name": "Hawaii",
+          "value": 58
+        },
+        {
+          "name": "Idaho",
+          "value": 80
+        },
+        {
+          "name": "Illinois",
+          "value": 84
+        },
+        {
+          "name": "Indiana",
+          "value": 58
+        },
+        {
+          "name": "Iowa",
+          "value": 44
+        },
+        {
+          "name": "Kansas",
+          "value": 66
+        },
+        {
+          "name": "Kentucky",
+          "value": 60
+        },
+        {
+          "name": "Louisiana",
+          "value": 23
+        },
+        {
+          "name": "Maine",
+          "value": 31
+        },
+        {
+          "name": "Maryland",
+          "value": 56
+        },
+        {
+          "name": "Massachusetts",
+          "value": 53
+        },
+        {
+          "name": "Michigan",
+          "value": 48
+        },
+        {
+          "name": "Minnesota",
+          "value": 26
+        },
+        {
+          "name": "Mississippi",
+          "value": 59
+        },
+        {
+          "name": "Missouri",
+          "value": 21
+        },
+        {
+          "name": "Montana",
+          "value": 26
+        },
+        {
+          "name": "Nebraska",
+          "value": 16
+        },
+        {
+          "name": "Nevada",
+          "value": 30
+        },
+        {
+          "name": "New Hampshire",
+          "value": 84
+        },
+        {
+          "name": "New Jersey",
+          "value": 54
+        },
+        {
+          "name": "New Mexico",
+          "value": 19
+        },
+        {
+          "name": "New York",
+          "value": 24
+        },
+        {
+          "name": "North Carolina",
+          "value": 78
+        },
+        {
+          "name": "North Dakota",
+          "value": 49
+        },
+        {
+          "name": "Ohio",
+          "value": 37
+        },
+        {
+          "name": "Oklahoma",
+          "value": 82
+        },
+        {
+          "name": "Oregon",
+          "value": 18
+        },
+        {
+          "name": "Pennsylvania",
+          "value": 70
+        },
+        {
+          "name": "Rhode Island",
+          "value": 48
+        },
+        {
+          "name": "South Carolina",
+          "value": 28
+        },
+        {
+          "name": "South Dakota",
+          "value": 54
+        },
+        {
+          "name": "Tennessee",
+          "value": 63
+        },
+        {
+          "name": "Texas",
+          "value": 58
+        },
+        {
+          "name": "Utah",
+          "value": 41
+        },
+        {
+          "name": "Vermont",
+          "value": 51
+        },
+        {
+          "name": "Virginia",
+          "value": 84
+        },
+        {
+          "name": "Washington",
+          "value": 19
+        },
+        {
+          "name": "West Virginia",
+          "value": 53
+        },
+        {
+          "name": "Wisconsin",
+          "value": 14
+        },
+        {
+          "name": "Wyoming",
+          "value": 68
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 60
+    },
+    "labels": {
+      "type": "number",
+      "label": "States labelled",
+      "default": 12,
+      "min": 0,
+      "max": 51,
+      "step": 1,
+      "description": "The top states that carry their code, where there is room"
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    },
+    "legend": {
+      "type": "boolean",
+      "label": "Legend",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the shaded regions",
+    "labels": "the labels on the map",
+    "list": "the ranking",
+    "legend": "the legend and the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "dither-pass",
+  "name": "Dither pass",
+  "description": "An ordered dither over your footage: the frame starts as a field of two-tone pixels laid out on the classic eight-by-eight pattern and thins out cell by cell, in the pattern's own order, until the picture is clean — or builds the other way, the picture dissolving into pixels. A front can carry it across the frame.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "dither",
+    "bayer",
+    "pixels",
+    "1-bit",
+    "retro",
+    "dissolve",
+    "print",
+    "halftone"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3,
+    "min": 0.5,
+    "max": 30
+  },
+  "props": {
+    "direction": {
+      "type": "choice",
+      "label": "Direction",
+      "options": [
+        "in",
+        "out"
+      ],
+      "default": "in",
+      "description": "in: pixels clear to the picture · out: the picture goes to pixels"
+    },
+    "sweep": {
+      "type": "choice",
+      "label": "Across the frame",
+      "options": [
+        "all at once",
+        "left to right",
+        "top to bottom",
+        "from the middle"
+      ],
+      "default": "left to right"
+    },
+    "cell": {
+      "type": "number",
+      "label": "Pixel size",
+      "default": 10,
+      "min": 3,
+      "max": 40,
+      "step": 1
+    },
+    "ink": {
+      "type": "color",
+      "label": "Dark tone",
+      "default": "",
+      "description": "empty: the brand's ink"
+    },
+    "paper": {
+      "type": "color",
+      "label": "Light tone",
+      "default": "",
+      "description": "empty: none, the picture shows between the dark pixels"
+    }
+  },
+  "beats": {}
+}

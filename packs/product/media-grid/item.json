@@ -1,0 +1,84 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "media-grid",
+  "name": "Media grid",
+  "description": "Pictures in a tidy grid of rounded frames — two up, three up, four up, three by two, or a hero with two beside it — each frame opening in turn while the picture inside settles from a little too close.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "grid",
+    "gallery",
+    "media",
+    "photos",
+    "collage",
+    "layout",
+    "frames",
+    "b-roll"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "layout": {
+      "type": "choice",
+      "label": "Layout",
+      "options": [
+        "hero-2",
+        "2-up",
+        "3-up",
+        "4-up",
+        "3x2"
+      ],
+      "default": "hero-2"
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "description": "A small line under the grid; empty for none",
+      "default": "Shot on location, cut in an afternoon",
+      "maxLength": 52
+    },
+    "image1": {
+      "type": "image",
+      "label": "Picture 1"
+    },
+    "image2": {
+      "type": "image",
+      "label": "Picture 2"
+    },
+    "image3": {
+      "type": "image",
+      "label": "Picture 3"
+    },
+    "image4": {
+      "type": "image",
+      "label": "Picture 4"
+    },
+    "image5": {
+      "type": "image",
+      "label": "Picture 5"
+    },
+    "image6": {
+      "type": "image",
+      "label": "Picture 6"
+    }
+  },
+  "parts": {
+    "stage": "the ground",
+    "frames": "the frames",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

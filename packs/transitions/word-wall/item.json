@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "word-wall",
+  "name": "Word wall",
+  "description": "One word, set over and over in rows that slide in from alternate sides until the frame is a wall of it; on the cut the wall flips its colours, then the rows slide away.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "cut",
+    "cover",
+    "word",
+    "wall",
+    "type",
+    "kinetic",
+    "repeat",
+    "poster",
+    "typographic"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 1.6,
+    "min": 0.7,
+    "max": 6
+  },
+  "props": {
+    "word": {
+      "type": "text",
+      "label": "The word",
+      "default": "Next",
+      "maxLength": 14
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows",
+      "default": 7,
+      "min": 3,
+      "max": 14,
+      "step": 1
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the shapes that cover the frame",
+    "label": "the word at the cut"
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "pan-stations",
+  "name": "Pan between stations",
+  "description": "One long row of stations, and a camera that travels along it: it glides to each in turn, rests there while its card is read, and moves on, a marker above keeping count.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "pan",
+    "stations",
+    "tour",
+    "features",
+    "lateral",
+    "travel",
+    "sequence",
+    "walkthrough"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 40
+  },
+  "props": {
+    "stations": {
+      "type": "list",
+      "label": "Stations",
+      "of": {
+        "title": "text",
+        "body": "text"
+      },
+      "default": [
+        {
+          "title": "Script",
+          "body": "Write it or paste one in."
+        },
+        {
+          "title": "Voice",
+          "body": "Record, or clone your own."
+        },
+        {
+          "title": "Edit",
+          "body": "The first cut is waiting."
+        },
+        {
+          "title": "Publish",
+          "body": "Every size from one render."
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "dwell": {
+      "type": "number",
+      "label": "Seconds at each",
+      "default": 1.1,
+      "min": 0.4,
+      "max": 6,
+      "step": 0.05
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "stations": "the stations",
+    "marker": "the marker above"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

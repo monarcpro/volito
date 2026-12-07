@@ -1,0 +1,60 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "hanging-sign",
+  "name": "Hanging sign",
+  "description": "A sign on two cords drops from a pin and swings itself to rest, each swing smaller than the last, like a shop sign settling on its hook.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "pendulum",
+    "swing",
+    "sign",
+    "hang",
+    "gravity",
+    "playful",
+    "announcement"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Now open",
+      "maxLength": 28
+    },
+    "text": {
+      "type": "text",
+      "label": "Words on the sign",
+      "default": "Season two",
+      "maxLength": 22
+    },
+    "swing": {
+      "type": "number",
+      "label": "First swing (degrees)",
+      "default": 24,
+      "min": 4,
+      "max": 60,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "sign": "the sign, its cords and the pin"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

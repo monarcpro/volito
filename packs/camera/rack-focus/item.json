@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "rack-focus",
+  "name": "Rack focus with bokeh",
+  "description": "A focus pull through lights: with the lens on the near words, the far ones are a field of soft many-sided discs; as focus travels back the discs close down to points and the far words come up sharp, while the near ones bloom out of focus in turn.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "rack focus",
+    "bokeh",
+    "aperture",
+    "lens",
+    "depth of field",
+    "lights",
+    "cinematic",
+    "blades"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "near": {
+      "type": "text",
+      "label": "Near words",
+      "default": "Before",
+      "maxLength": 18
+    },
+    "far": {
+      "type": "text",
+      "label": "Far words",
+      "default": "After",
+      "maxLength": 18
+    },
+    "blades": {
+      "type": "number",
+      "label": "Aperture blades",
+      "default": 6,
+      "min": 5,
+      "max": 9,
+      "step": 1
+    },
+    "pullAt": {
+      "type": "number",
+      "label": "Pull at (s)",
+      "default": 1.5,
+      "min": 0.3,
+      "max": 20,
+      "step": 0.1
+    },
+    "length": {
+      "type": "number",
+      "label": "Seconds the pull takes",
+      "default": 1.4,
+      "min": 0.4,
+      "max": 10,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "lights": "the lights",
+    "far": "the far words",
+    "near": "the near words"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

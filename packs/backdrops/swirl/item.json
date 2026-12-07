@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "swirl",
+  "name": "Swirl",
+  "description": "Two colour fields turning into each other: broad bands of the accents wound round a slow centre, their edges smeared where one flows into the next.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "swirl",
+    "flow",
+    "gradient",
+    "liquid",
+    "paint",
+    "colour",
+    "abstract"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "twist": {
+      "type": "number",
+      "label": "Twist",
+      "default": 1,
+      "min": 0.3,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the swirl"
+  }
+}

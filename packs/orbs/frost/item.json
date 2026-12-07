@@ -1,0 +1,95 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "frost",
+  "name": "Frost orb",
+  "description": "A frozen ball of blue ice: frost creeps in from its edge in feathery crystals until only a clear window is left in the middle, and tiny sparks of light catch in the ice.",
+  "category": "scene",
+  "tags": [
+    "orb",
+    "sphere",
+    "object",
+    "hero",
+    "loop",
+    "frost",
+    "ice",
+    "frozen",
+    "winter",
+    "crystal",
+    "cold",
+    "blue"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "freezeFor": {
+      "type": "number",
+      "label": "Seconds to freeze over",
+      "default": 5,
+      "min": 1,
+      "max": 30,
+      "step": 0.5
+    },
+    "size": {
+      "type": "number",
+      "label": "Size (share of the frame)",
+      "default": 0.56,
+      "min": 0.15,
+      "max": 1.2,
+      "step": 0.02
+    },
+    "x": {
+      "type": "number",
+      "label": "Centre, left (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Centre, top (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "ground": {
+      "type": "choice",
+      "label": "Ground",
+      "options": [
+        "black",
+        "brand"
+      ],
+      "default": "black"
+    },
+    "glow": {
+      "type": "boolean",
+      "label": "Glow round it",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "orb": "the orb"
+  },
+  "beats": {
+    "in": 0.2
+  }
+}

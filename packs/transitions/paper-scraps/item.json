@@ -1,0 +1,63 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "paper-scraps",
+  "name": "Paper scraps",
+  "description": "Torn scraps of paper land one over another, each at its own tilt and in its own tone, until they patch the whole frame; after the cut they flutter off in a scatter.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "cut",
+    "cover",
+    "paper",
+    "collage",
+    "scraps",
+    "patchwork",
+    "scrapbook",
+    "handmade",
+    "torn"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 1.8,
+    "min": 0.8,
+    "max": 6
+  },
+  "props": {
+    "scraps": {
+      "type": "number",
+      "label": "Scraps",
+      "default": 16,
+      "min": 6,
+      "max": 36,
+      "step": 1
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the shapes that cover the frame",
+    "label": "the word at the cut"
+  }
+}

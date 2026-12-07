@@ -1,0 +1,90 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "cursor-light",
+  "name": "Cursor light",
+  "description": "A black stage and a headline lit by the pointer: wherever the cursor goes it throws light on the letters nearest it, and long shadows of the type fan out behind them away from it, their edges splitting into colour. Move the light and the whole thing turns.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "cursor",
+    "light",
+    "shadow",
+    "rays",
+    "chromatic",
+    "stage",
+    "spotlight",
+    "dramatic",
+    "pointer"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Follow the light",
+      "maxLength": 40
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "path": {
+      "type": "choice",
+      "label": "The cursor",
+      "options": [
+        "sweep",
+        "orbit",
+        "rest"
+      ],
+      "default": "sweep"
+    },
+    "reach": {
+      "type": "number",
+      "label": "Shadow length",
+      "default": 1,
+      "min": 0.3,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "pointer": {
+      "type": "boolean",
+      "label": "Show the pointer",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the stage",
+    "rays": "the shadows",
+    "line": "the headline",
+    "cursor": "the cursor",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

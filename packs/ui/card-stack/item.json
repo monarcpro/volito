@@ -1,0 +1,69 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "card-stack",
+  "name": "Card stack",
+  "description": "A stack of cards dealt one on another, each a beat after the last and a little off the one beneath: they spring up, fan slightly, and the top one takes the accent.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "stack",
+    "cards",
+    "deal",
+    "sequence",
+    "offset",
+    "fan",
+    "list"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.2,
+    "min": 2,
+    "max": 16
+  },
+  "props": {
+    "cards": {
+      "type": "list",
+      "label": "Cards",
+      "default": [
+        "Import the footage",
+        "Pick the best takes",
+        "Cut to the beat",
+        "Publish everywhere"
+      ],
+      "minItems": 2,
+      "maxItems": 5
+    },
+    "gap": {
+      "type": "number",
+      "label": "Seconds between cards",
+      "default": 0.28,
+      "min": 0.08,
+      "max": 2,
+      "step": 0.01
+    },
+    "ease": {
+      "type": "choice",
+      "label": "How they land",
+      "options": [
+        "spring",
+        "smooth",
+        "snappy"
+      ],
+      "default": "spring"
+    }
+  },
+  "parts": {
+    "stack": "the cards"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

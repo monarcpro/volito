@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "camera",
+  "name": "MONARC Camera",
+  "version": "1.0.0",
+  "description": "Camera moves as scenes: a slow push in, a pull back that reveals, a pan between stations, a rack of focus, a dolly zoom, a dive through a screen, handheld shake and a move over your own picture.",
+  "author": "MONARC STUDIOS",
+  "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
+  "homepage": "https://volito.dev/docs/packs/camera",
+  "style": "premiere",
+  "shared": "shared.js",
+  "items": [
+    "push-in",
+    "pull-back",
+    "pan-stations",
+    "drift-hold",
+    "focus-rack",
+    "device-dive",
+    "scroll-story",
+    "dolly-zoom",
+    "rack-focus",
+    "shake",
+    "depth-stack",
+    "zoom-cards",
+    "move",
+    "filmed-screen",
+    "tilt-reveal"
+  ]
+}

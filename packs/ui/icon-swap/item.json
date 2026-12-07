@@ -1,0 +1,68 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "icon-swap",
+  "name": "Icon swap",
+  "description": "A toolbar button changes its mind: the icon shrinks into a blur as the next grows out of one, the button's colour following it — copy to copied, play to pause, save to saved.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "icon",
+    "swap",
+    "toolbar",
+    "state change",
+    "button",
+    "blur"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3,
+    "min": 1.6,
+    "max": 15
+  },
+  "props": {
+    "from": {
+      "type": "icon",
+      "label": "First icon",
+      "default": "link"
+    },
+    "to": {
+      "type": "icon",
+      "label": "Second icon",
+      "default": "check"
+    },
+    "label": {
+      "type": "text",
+      "label": "Label",
+      "default": "Copy link",
+      "maxLength": 18
+    },
+    "done": {
+      "type": "text",
+      "label": "Label after",
+      "default": "Copied",
+      "maxLength": 18
+    },
+    "swapAt": {
+      "type": "number",
+      "label": "Swap at (s)",
+      "default": 1.2,
+      "min": 0.3,
+      "max": 15,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "button": "the button"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

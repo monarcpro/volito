@@ -1,0 +1,169 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "headline-ring",
+  "name": "Headline ring",
+  "description": "A headline comes up word by word as a ring of cards closes in from outside the frame and circles it, the cards passing behind the words and then in front of them; the ring falls into the middle, and on a hard cut a second line lands, large, and settles.",
+  "category": "title",
+  "tags": [
+    "carousel",
+    "gallery",
+    "images",
+    "cards",
+    "headline",
+    "kinetic text",
+    "title card",
+    "ring",
+    "threading",
+    "opener",
+    "reveal"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3.5,
+    "max": 40
+  },
+  "props": {
+    "line1": {
+      "type": "text",
+      "label": "First line",
+      "description": "Mark the accent word with *stars*",
+      "default": "Every frame, *found*",
+      "maxLength": 36
+    },
+    "line2": {
+      "type": "text",
+      "label": "Second line",
+      "default": "Now cut it together",
+      "maxLength": 36
+    },
+    "count": {
+      "type": "number",
+      "label": "Cards",
+      "default": 10,
+      "min": 6,
+      "max": 16,
+      "step": 1
+    },
+    "ring": {
+      "type": "choice",
+      "label": "Ring",
+      "options": [
+        "round",
+        "tall",
+        "wide",
+        "right",
+        "large"
+      ],
+      "default": "round"
+    },
+    "cutAt": {
+      "type": "number",
+      "label": "Cut to the second line at (s)",
+      "default": 3.4,
+      "min": 1.5,
+      "max": 30,
+      "step": 0.1
+    },
+    "cards": {
+      "type": "list",
+      "label": "Cards",
+      "of": {
+        "title": "text",
+        "tag": "text"
+      },
+      "default": [
+        {
+          "title": "Morning light",
+          "tag": "Lookbook 01"
+        },
+        {
+          "title": "City nights",
+          "tag": "Lookbook 02"
+        },
+        {
+          "title": "Studio session",
+          "tag": "Behind the scenes"
+        },
+        {
+          "title": "Open road",
+          "tag": "Travel"
+        },
+        {
+          "title": "Quiet hours",
+          "tag": "Journal"
+        },
+        {
+          "title": "Summer drop",
+          "tag": "New in"
+        },
+        {
+          "title": "On location",
+          "tag": "Field notes"
+        },
+        {
+          "title": "Last look",
+          "tag": "Archive"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Shown when a card has no picture"
+    },
+    "image1": {
+      "type": "image",
+      "label": "Picture 1"
+    },
+    "image2": {
+      "type": "image",
+      "label": "Picture 2"
+    },
+    "image3": {
+      "type": "image",
+      "label": "Picture 3"
+    },
+    "image4": {
+      "type": "image",
+      "label": "Picture 4"
+    },
+    "image5": {
+      "type": "image",
+      "label": "Picture 5"
+    },
+    "image6": {
+      "type": "image",
+      "label": "Picture 6"
+    },
+    "image7": {
+      "type": "image",
+      "label": "Picture 7"
+    },
+    "image8": {
+      "type": "image",
+      "label": "Picture 8"
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "ring": "the ring of cards",
+    "line1": "the first line",
+    "line2": "the second line"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "audit": {
+    "allow": [
+      "text_covered",
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_past_edge"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "move",
+  "name": "Camera move on a picture",
+  "description": "A still that moves: a slow zoom in or out, a slide to either side, or a tilt that swings the picture as if on a hinge — on your own picture or screenshot — with a soft focus pulse at the edges as the move begins.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "ken burns",
+    "zoom",
+    "pan",
+    "tilt",
+    "photo",
+    "screenshot",
+    "still",
+    "b-roll"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "image": {
+      "type": "image",
+      "label": "Your picture",
+      "description": "A stand-in scene when empty"
+    },
+    "move": {
+      "type": "choice",
+      "label": "Move",
+      "options": [
+        "zoom in",
+        "zoom out",
+        "slide left",
+        "slide right",
+        "tilt"
+      ],
+      "default": "zoom in"
+    },
+    "amount": {
+      "type": "number",
+      "label": "How far",
+      "default": 1,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "",
+      "maxLength": 48
+    },
+    "pulse": {
+      "type": "boolean",
+      "label": "Edge focus pulse",
+      "default": true
+    }
+  },
+  "parts": {
+    "picture": "the picture",
+    "edges": "the soft edges",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

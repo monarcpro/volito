@@ -9,5 +9,31 @@
   "homepage": "https://volito.dev/docs/packs/ui",
   "style": "studio",
   "shared": "shared.js",
-  "items": ["button", "toggle", "like", "loader", "bell"]
+  "items": [
+    "button",
+    "toggle",
+    "like",
+    "loader",
+    "bell",
+    "avatar-group",
+    "card-expand",
+    "icon-swap",
+    "icon-morph",
+    "input-feedback",
+    "menu-morph",
+    "accordion",
+    "skeleton",
+    "success-check",
+    "line-loader",
+    "tabs",
+    "hover-card",
+    "sheet",
+    "typing-indicator",
+    "gloss-card",
+    "card-exit",
+    "focus-swap",
+    "card-stack",
+    "micro",
+    "gooey-split"
+  ]
 }

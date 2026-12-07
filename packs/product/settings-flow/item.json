@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "settings-flow",
+  "name": "Settings flow",
+  "description": "A settings card where things get switched on: a pointer works down the rows, each switch sliding across as it is pressed, its row lighting and a small word confirming it.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "settings",
+    "toggles",
+    "preferences",
+    "switches",
+    "flow",
+    "enable",
+    "control"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Card title",
+      "default": "Export settings",
+      "maxLength": 28
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows",
+      "of": {
+        "label": "text",
+        "hint": "text"
+      },
+      "default": [
+        {
+          "label": "Burn in captions",
+          "hint": "In your brand's type"
+        },
+        {
+          "label": "Remove silences",
+          "hint": "Anything over half a second"
+        },
+        {
+          "label": "Match loudness",
+          "hint": "To −14 LUFS for every platform"
+        },
+        {
+          "label": "Add end card",
+          "hint": "With your handle and a button"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 5
+    },
+    "turnOn": {
+      "type": "text",
+      "label": "Rows it switches on",
+      "description": "Row numbers, in order",
+      "default": "1 2 4",
+      "maxLength": 16
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "card": "the card",
+    "cursor": "the pointer"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

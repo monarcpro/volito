@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "focus-swap",
+  "name": "Focus swap",
+  "description": "Two cards side by side, and attention moving between them: one comes forward sharp and bright as the other steps back, smaller, dimmer and out of focus; then they change places.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "focus",
+    "compare",
+    "two cards",
+    "blur",
+    "depth",
+    "attention",
+    "swap"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.4,
+    "min": 2.5,
+    "max": 15
+  },
+  "props": {
+    "titleA": {
+      "type": "text",
+      "label": "Left card",
+      "default": "Draft",
+      "maxLength": 20
+    },
+    "bodyA": {
+      "type": "text",
+      "label": "Left line",
+      "default": "Rough cut, no sound",
+      "maxLength": 40
+    },
+    "titleB": {
+      "type": "text",
+      "label": "Right card",
+      "default": "Final",
+      "maxLength": 20
+    },
+    "bodyB": {
+      "type": "text",
+      "label": "Right line",
+      "default": "Graded, captioned, mixed",
+      "maxLength": 40
+    },
+    "first": {
+      "type": "choice",
+      "label": "Starts on",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    },
+    "swapAt": {
+      "type": "number",
+      "label": "Swap at (s)",
+      "default": 1.8,
+      "min": 0.5,
+      "max": 15,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "left": "the left card",
+    "right": "the right card"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

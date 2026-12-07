@@ -1,0 +1,64 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "snow",
+  "name": "Snow",
+  "category": "scene",
+  "placement": "overlay",
+  "description": "Snow over your footage: flakes drifting down at their own pace, the big near ones fast and soft, the small far ones slow and sharp, swaying as they fall, and thinned out in the middle so they never cover a face.",
+  "tags": [
+    "snow",
+    "snowfall",
+    "winter",
+    "weather",
+    "overlay",
+    "particles",
+    "christmas",
+    "holiday"
+  ],
+  "duration": {
+    "default": 6,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "density": {
+      "type": "choice",
+      "label": "How much",
+      "options": [
+        "light",
+        "steady",
+        "heavy"
+      ],
+      "default": "steady"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1
+    },
+    "wind": {
+      "type": "number",
+      "label": "Wind",
+      "default": 0.3,
+      "min": -2,
+      "max": 2,
+      "step": 0.1
+    },
+    "clear": {
+      "type": "boolean",
+      "label": "Keep the middle clear",
+      "default": true
+    }
+  },
+  "parts": {
+    "snow": "the flakes"
+  }
+}

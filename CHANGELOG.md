@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- **The HyperFrames registry, answered in Volito.** All 460 names in the HyperFrames registry (238 components, 213
+  blocks and 9 examples) now resolve here: `volito registry` lists them, `volito registry <name>`
+  says what one is in Volito, and the name itself works wherever an item does (`volito render us-map-bubble`).
+  228 are answered by graphics written for them, 99 by graphics Volito already had, 78 by one look of a graphic
+  (its props filled in), 42 by a film transition, 6 by example films in `examples/films/` and 7 by the motion kit
+  itself; an entry's note says where Volito does a thing another way. Five new packs came with it — `product` (43
+  scenes a product film is cut from), `camera` (15 moves over an interface), `code` (10), `orbs` (14) and `sketch`
+  (13 hand-drawn graphics: titles that write themselves, a speech bubble, a whiteboard, a decision tree, stitched
+  lettering) — and the others grew: 471 graphics in 21 packs. Films gained 30 transitions (`shatter`, `cube`,
+  `whip`, `burn`, `ripple`, `lens` … 38 kinds and `cut`). Node: `registryMap`, `registryEntry`, `registryTally`.
+- **Maps of one country: the United States, India and Spain.** A `regions` library beside `world`:
+  `regionMap($, "us" | "india" | "spain", box)` fits the 50 states and DC, India's 28 states and 8 union territories
+  (drawn with India's official boundaries) or Spain's autonomous communities into a box, with paths, label points
+  and a projection for cities. On it: `data/us-map`, `data/india-map` and `data/spain-map` (choropleths with a
+  ranking and a legend), `us-bubbles`, `india-bubbles` (cities sized by value), `us-flows`, `india-flows` (routes as
+  arcs) and `us-hex-map` (the states as equal tiles). Names as people write them resolve (`Orissa`, `UP`, `J&K`,
+  `Cataluña`, `TX`). The Spain and India maps credit their sources on the frame. Also new in `data`: `combo-chart`,
+  `decline`, `chart-story`, `stat-track`, `money-count`, `oscilloscope`, `bounce-race` and `country-focus`.
+- **A scene now holds to its cut.** In 0.6.0 every part of a moment faded out in its last quarter second, in a film
+  and alone, although a moment's `out` beat is past its end: the motion kit pulled a late exit back inside the clip
+  before checking that there was none. An exit that begins at the clip's end or after it is now no exit; one that
+  begins inside the clip but would be cut off still starts early enough to finish.
+- **A cross zoom no longer aborts the render.** `zoom` drew the outgoing scene as a faded group at up to 1.9× its
+  size, and resvg aborts the process on such a group when it holds a layer of its own (a faded word, a clip, a
+  filter) and shapes that reach far past the frame, as a lit stage's beams do. The outgoing scene is now drawn whole
+  under the incoming one, which fades in over it, and is dropped once it is covered. The picture is the same cross
+  zoom without the dip toward the film's ground.
+
 ## 0.6.0 — 2026-12-06
 
 - **Moments: a library of film passages.** A sixteenth pack, `moments`, with 24 composed full-frame scenes that

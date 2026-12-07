@@ -82,6 +82,18 @@
       "max": 3,
       "step": 0.1
     },
+    "path": {
+      "type": "choice",
+      "label": "Path",
+      "options": [
+        "s-curve",
+        "arc",
+        "v",
+        "diagonal",
+        "wave"
+      ],
+      "default": "s-curve"
+    },
     "image1": {
       "type": "image",
       "label": "Picture 1",

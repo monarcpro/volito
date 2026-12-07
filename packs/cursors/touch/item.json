@@ -1,0 +1,115 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "touch",
+  "name": "Touch",
+  "description": "A finger on glass: a soft contact circle touches the screen and lifts — a tap, a double tap, a press and hold, or a swipe to another point — with a ring where it lands. Give it a label and it presses a button that changes state. Places in % of the frame.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "touch",
+    "overlay",
+    "tap",
+    "swipe",
+    "gesture",
+    "mobile",
+    "finger"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3,
+    "min": 1.5,
+    "max": 12
+  },
+  "props": {
+    "gesture": {
+      "type": "choice",
+      "label": "Gesture",
+      "options": [
+        "tap",
+        "double tap",
+        "hold",
+        "swipe"
+      ],
+      "default": "tap"
+    },
+    "x": {
+      "type": "number",
+      "label": "Left (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Top (%)",
+      "default": 56,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "toX": {
+      "type": "number",
+      "label": "Swipe to, left (%)",
+      "default": 22,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "when": {
+        "prop": "gesture",
+        "is": [
+          "swipe"
+        ]
+      }
+    },
+    "toY": {
+      "type": "number",
+      "label": "Swipe to, top (%)",
+      "default": 56,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "when": {
+        "prop": "gesture",
+        "is": [
+          "swipe"
+        ]
+      }
+    },
+    "label": {
+      "type": "text",
+      "label": "Button under it",
+      "description": "Draws a pill button there that the touch presses; empty for the touch alone",
+      "default": "",
+      "maxLength": 18
+    },
+    "done": {
+      "type": "text",
+      "label": "Button once pressed",
+      "default": "Following",
+      "maxLength": 18
+    },
+    "tone": {
+      "type": "choice",
+      "label": "Tone",
+      "options": [
+        "light",
+        "dark"
+      ],
+      "default": "light"
+    }
+  },
+  "parts": {
+    "button": "the button",
+    "touch": "the contact circle and its ring"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

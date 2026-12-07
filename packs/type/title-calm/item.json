@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "title-calm",
+  "name": "Calm title",
+  "description": "The breather: a small kicker fades up, the title settles in one restrained move, a hairline rule draws under it and a quiet label follows. Then nothing moves.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title card",
+    "calm",
+    "lockup",
+    "minimal",
+    "chapter",
+    "wordmark"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4.5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Chapter two",
+      "maxLength": 28
+    },
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "The quiet part",
+      "maxLength": 34
+    },
+    "label": {
+      "type": "text",
+      "label": "Label beneath",
+      "default": "Where the work gets done",
+      "maxLength": 52
+    },
+    "rule": {
+      "type": "boolean",
+      "label": "Hairline rule",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "title": "the title",
+    "rule": "the hairline rule",
+    "label": "the label beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

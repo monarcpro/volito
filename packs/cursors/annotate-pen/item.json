@@ -1,0 +1,95 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "annotate-pen",
+  "name": "Annotating pen",
+  "description": "A marker glides onto the frame and draws by hand round the thing you point at — a loose loop, an underline or an arrow — the ink appearing under its tip; then it lifts and leaves. Places in % of the frame.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "annotate",
+    "pen",
+    "marker",
+    "circle",
+    "underline",
+    "arrow",
+    "hand-drawn"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.5,
+    "min": 2,
+    "max": 20
+  },
+  "props": {
+    "shape": {
+      "type": "choice",
+      "label": "Shape",
+      "options": [
+        "loop",
+        "underline",
+        "arrow"
+      ],
+      "default": "loop"
+    },
+    "x": {
+      "type": "number",
+      "label": "Left (%)",
+      "default": 34,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Top (%)",
+      "default": 38,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "w": {
+      "type": "number",
+      "label": "Width (%)",
+      "default": 32,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "h": {
+      "type": "number",
+      "label": "Height (%)",
+      "default": 22,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "label": {
+      "type": "text",
+      "label": "Note",
+      "description": "A handwritten word beside the mark; empty for none",
+      "default": "this one",
+      "maxLength": 22
+    },
+    "color": {
+      "type": "color",
+      "label": "Ink",
+      "description": "The second accent when empty",
+      "default": ""
+    }
+  },
+  "parts": {
+    "mark": "the drawn mark and the pen",
+    "label": "the note"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

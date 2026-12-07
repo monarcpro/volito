@@ -1,0 +1,61 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "avatar-group",
+  "name": "Avatar group",
+  "description": "A row of overlapping avatars: a pointer passes along it and each one lifts as it nears, the neighbours rising a little less, then drops back with a bounce; the one under the pointer shows its name.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "avatars",
+    "team",
+    "hover",
+    "people",
+    "presence",
+    "stack"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 20
+  },
+  "props": {
+    "names": {
+      "type": "list",
+      "label": "People",
+      "default": [
+        "Ana Ruiz",
+        "Kenji Sato",
+        "Priya Nair",
+        "Tom Becker",
+        "Lena Novak"
+      ],
+      "minItems": 2,
+      "maxItems": 7
+    },
+    "more": {
+      "type": "number",
+      "label": "And how many more",
+      "default": 12,
+      "min": 0,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "parts": {
+    "avatars": "the avatars",
+    "tip": "the name",
+    "cursor": "the pointer"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

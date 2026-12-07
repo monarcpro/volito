@@ -1,0 +1,92 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "zoom-cards",
+  "name": "Zoom through cards",
+  "description": "A wall of cards and one in the middle that matters: the camera closes on it until it fills the frame while its neighbours slide out past the edges — or the reverse, starting inside one card and pulling back to find it among the rest.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "zoom",
+    "grid",
+    "cards",
+    "parallax",
+    "hero",
+    "reveal",
+    "transition",
+    "wall"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "The card in the middle",
+      "default": "Your film",
+      "maxLength": 22
+    },
+    "body": {
+      "type": "text",
+      "label": "Its line",
+      "default": "Finished while you were reading this",
+      "maxLength": 52
+    },
+    "others": {
+      "type": "list",
+      "label": "The cards round it",
+      "default": [
+        "Draft 1",
+        "Draft 2",
+        "Notes",
+        "B-roll",
+        "Voice",
+        "Music",
+        "Titles",
+        "Export"
+      ],
+      "minItems": 4,
+      "maxItems": 8
+    },
+    "direction": {
+      "type": "choice",
+      "label": "Direction",
+      "options": [
+        "zoom in",
+        "zoom out"
+      ],
+      "default": "zoom in"
+    },
+    "zoomAt": {
+      "type": "number",
+      "label": "Zoom at (s)",
+      "default": 1.3,
+      "min": 0.3,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "wall": "the cards round it",
+    "hero": "the card in the middle"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "nebula",
+  "name": "Nebula orb",
+  "description": "A small world of gas in a glass ball: pink and blue clouds turning slowly through each other, stars in the dark between them, and the glass catching a light at its edge.",
+  "category": "scene",
+  "tags": [
+    "orb",
+    "sphere",
+    "object",
+    "hero",
+    "loop",
+    "nebula",
+    "space",
+    "gas",
+    "cosmic",
+    "stars",
+    "glass",
+    "galaxy"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "size": {
+      "type": "number",
+      "label": "Size (share of the frame)",
+      "default": 0.56,
+      "min": 0.15,
+      "max": 1.2,
+      "step": 0.02
+    },
+    "x": {
+      "type": "number",
+      "label": "Centre, left (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Centre, top (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "ground": {
+      "type": "choice",
+      "label": "Ground",
+      "options": [
+        "black",
+        "brand"
+      ],
+      "default": "black"
+    },
+    "glow": {
+      "type": "boolean",
+      "label": "Glow round it",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "orb": "the orb"
+  },
+  "beats": {
+    "in": 0.2
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "sine-wave",
+  "name": "Sine wave",
+  "description": "A glowing wave crossing a dark frame: a bright line riding a sum of sines, with fainter echoes of itself above and below and a soft bloom along its length.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "wave",
+    "sine",
+    "line",
+    "audio",
+    "signal",
+    "glow",
+    "oscillate"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "height": {
+      "type": "number",
+      "label": "Height",
+      "default": 1,
+      "min": 0.2,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "waves": {
+      "type": "number",
+      "label": "Waves across",
+      "default": 2.2,
+      "min": 0.5,
+      "max": 8,
+      "step": 0.1
+    },
+    "echoes": {
+      "type": "number",
+      "label": "Echoes",
+      "default": 3,
+      "min": 0,
+      "max": 6,
+      "step": 1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the wave"
+  }
+}

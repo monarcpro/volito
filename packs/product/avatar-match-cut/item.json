@@ -1,0 +1,87 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "avatar-match-cut",
+  "name": "Avatar match cut",
+  "description": "One face that never moves while everything around it changes: the same avatar holds its place and size as the app cuts hard from scene to scene behind it — a message, a profile, a comment, a call, a leaderboard, a mention — and on the last cut it turns into your mark, with the name sliding out beside it.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "avatar",
+    "match cut",
+    "hard cut",
+    "profile",
+    "scenes",
+    "montage",
+    "logo",
+    "identity"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "person": {
+      "type": "text",
+      "label": "Their name",
+      "default": "Maya Chen",
+      "maxLength": 24
+    },
+    "photo": {
+      "type": "image",
+      "label": "Their picture",
+      "description": "An AI presenter or an illustration; initials when empty"
+    },
+    "brand": {
+      "type": "text",
+      "label": "The name at the end",
+      "default": "Northwind",
+      "maxLength": 24
+    },
+    "tagline": {
+      "type": "text",
+      "label": "Tagline",
+      "default": "Everyone, in one place",
+      "maxLength": 60
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your mark"
+    },
+    "pace": {
+      "type": "number",
+      "label": "Seconds a scene",
+      "default": 0.6,
+      "min": 0.3,
+      "max": 2,
+      "step": 0.05
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "scenes": "the scenes round the avatar",
+    "avatar": "the avatar",
+    "brand": "the name and tagline"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

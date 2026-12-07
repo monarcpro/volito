@@ -1,0 +1,66 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "particle-reveal",
+  "name": "Particle reveal",
+  "description": "A field of specks drifting over a dark frame gathers itself: every one of them heads for its place, trailing a thin line, and as they settle the picture comes up underneath — your footage, or a still you give it. The trails thin, the specks go out, and the picture holds clean.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "particles",
+    "reveal",
+    "converge",
+    "dots",
+    "specks",
+    "assemble",
+    "image",
+    "intro"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 1.5,
+    "max": 30
+  },
+  "props": {
+    "image": {
+      "type": "image",
+      "label": "Picture",
+      "description": "Left empty, the footage under the overlay is what is revealed"
+    },
+    "count": {
+      "type": "number",
+      "label": "Specks",
+      "default": 320,
+      "min": 60,
+      "max": 900,
+      "step": 1
+    },
+    "veil": {
+      "type": "color",
+      "label": "Dark before",
+      "default": "",
+      "description": "empty: near black"
+    },
+    "tint": {
+      "type": "color",
+      "label": "Specks",
+      "default": "",
+      "description": "empty: white and the brand's colour"
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "beats": {}
+}

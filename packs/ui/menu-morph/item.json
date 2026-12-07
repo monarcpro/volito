@@ -1,0 +1,58 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "menu-morph",
+  "name": "Menu morph",
+  "description": "A round button whose plus turns into a close as its actions spring out above it one after another, each with its label; one is chosen, and they fold back in.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "menu",
+    "fab",
+    "plus",
+    "speed dial",
+    "actions",
+    "morph",
+    "hamburger"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.6,
+    "min": 3,
+    "max": 16
+  },
+  "props": {
+    "actions": {
+      "type": "list",
+      "label": "Actions",
+      "default": [
+        "New clip",
+        "Add captions",
+        "Record voice"
+      ],
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "pick": {
+      "type": "number",
+      "label": "The one it picks",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1
+    }
+  },
+  "parts": {
+    "menu": "the button and its actions"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

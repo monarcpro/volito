@@ -1,0 +1,58 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "magnetic",
+  "name": "Magnetic cursor",
+  "description": "A soft dot pointer crosses a toolbar: each button pulls it in, the dot spreads into the button's rounded plate while the icon leans toward it, one button is pressed, and it leaves as a dot.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "magnetic",
+    "toolbar",
+    "hover",
+    "dot",
+    "morph",
+    "editor",
+    "buttons"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 16
+  },
+  "props": {
+    "press": {
+      "type": "number",
+      "label": "Button it presses",
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "step": 1
+    },
+    "position": {
+      "type": "choice",
+      "label": "Where",
+      "options": [
+        "center",
+        "top",
+        "bottom"
+      ],
+      "default": "center"
+    }
+  },
+  "parts": {
+    "toolbar": "the toolbar",
+    "cursor": "the dot and its plate"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

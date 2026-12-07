@@ -321,8 +321,11 @@ function motion($, t) {
     var omv = s.out === "none" ? null : MM_MOVES[s.out];
     var outDur = omv ? (s.outDur > 0 ? Number(s.outDur) : Math.min(0.45, Math.max(0.2, omv.dur * 0.7))) / speed : 0;
     var outAt = isFinite(s.outAt) ? (s.outAt < 0 ? $.dur + Number(s.outAt) : Number(s.outAt)) : outDefault;
-    if (omv && outAt + outDur > $.dur) outAt = $.dur - outDur;
+    // An exit that begins at the clip's end or after it is no exit: the part holds to the cut (a moment's "out"
+    // is past its end for exactly this, and a film puts every held scene's there). One that begins inside the
+    // clip but would be cut off starts early enough to finish.
     if (outAt >= $.dur - 0.02) omv = null;
+    else if (omv && outAt + outDur > $.dur) outAt = $.dur - outDur;
     return { at: at, dur: dur, ease: mmEase(s.ease || mv.ease, brand), mv: mv, omv: omv, outAt: outAt, outDur: outDur, oease: mmEase(s.outEase || "in", brand) };
   }
 

@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "ascii-pass",
+  "name": "ASCII pass",
+  "description": "Your footage seen through a screen of characters: the frame is blacked out and the picture shows only through the letterforms, in big coarse cells that step finer and finer until it resolves clean. Or a wall of characters that an S-shaped front sweeps away across the frame, a bright trail of glyphs along its edge.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "ascii",
+    "terminal",
+    "characters",
+    "glyphs",
+    "matrix",
+    "reveal",
+    "retro",
+    "hacker"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 0.5,
+    "max": 60
+  },
+  "props": {
+    "mode": {
+      "type": "choice",
+      "label": "How it clears",
+      "options": [
+        "resolve",
+        "sweep"
+      ],
+      "default": "resolve",
+      "description": "resolve: coarse to fine, then clean · sweep: a front crosses the frame and takes the characters with it"
+    },
+    "chars": {
+      "type": "text",
+      "label": "Characters",
+      "default": " .:-=+*#%@",
+      "maxLength": 24,
+      "description": "From the emptiest to the fullest"
+    },
+    "cell": {
+      "type": "number",
+      "label": "Finest cell",
+      "default": 20,
+      "min": 12,
+      "max": 60,
+      "step": 1
+    },
+    "ground": {
+      "type": "color",
+      "label": "Screen",
+      "default": "",
+      "description": "empty: near black"
+    },
+    "glow": {
+      "type": "color",
+      "label": "Trail",
+      "default": "",
+      "description": "empty: the brand's colour"
+    }
+  },
+  "beats": {},
+  "audit": {
+    "allow": [
+      "bare_on_video",
+      "low_contrast",
+      "text_small",
+      "text_off_frame",
+      "text_clipped",
+      "text_past_edge",
+      "text_overlap"
+    ]
+  }
+}

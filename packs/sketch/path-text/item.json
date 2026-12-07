@@ -1,0 +1,95 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "path-text",
+  "name": "Writing on a path",
+  "description": "Handwriting that follows a line: a wave, an arch, a circle, a spiral, a hill or a rise. The letters arrive one by one along the path, each turned to sit on it, with the line itself pencilled in underneath if you want it.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "path",
+    "text on a path",
+    "curve",
+    "wave",
+    "circle",
+    "spiral",
+    "letters"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Text",
+      "default": "follow the line wherever it goes",
+      "maxLength": 80
+    },
+    "path": {
+      "type": "choice",
+      "label": "Path",
+      "options": [
+        "wave",
+        "arch",
+        "circle",
+        "spiral",
+        "hill",
+        "rise"
+      ],
+      "default": "wave"
+    },
+    "size": {
+      "type": "number",
+      "label": "Letter size",
+      "default": 120,
+      "min": 40,
+      "max": 200,
+      "step": 2,
+      "description": "The largest the letters may be; they shrink to fit the path"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 16,
+      "min": 4,
+      "max": 60,
+      "step": 1
+    },
+    "guide": {
+      "type": "boolean",
+      "label": "Pencil the path",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "guide": "the pencilled path",
+    "letters": "the letters",
+    "mark": "the mark at the end"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_past_edge",
+      "text_off_centre"
+    ]
+  }
+}

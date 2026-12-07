@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "glass-shards",
+  "name": "Glass shards",
+  "description": "The headline arrives in pieces: shards of glass come spinning in through a haze from every side, each carrying its fragment of the words, and lock together edge to edge until the type is whole and the cracks between them fade.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "glass",
+    "shards",
+    "shatter",
+    "assemble",
+    "fragments",
+    "pieces",
+    "fog",
+    "mosaic"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Piece by piece",
+      "maxLength": 40
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "pieces": {
+      "type": "number",
+      "label": "Shards",
+      "default": 44,
+      "min": 12,
+      "max": 90,
+      "step": 1
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "shards": "the shards",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

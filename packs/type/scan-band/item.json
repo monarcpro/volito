@@ -1,0 +1,89 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scan-band",
+  "name": "Scan band",
+  "description": "A clean wordmark, and one pass of something reading it: a leaning band crosses the letters once, and only inside it they come apart into red and cyan, shifted out of line, snapping back to clean the moment it has gone by.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "scan",
+    "band",
+    "glitch",
+    "rgb",
+    "chromatic",
+    "wordmark",
+    "sweep",
+    "distortion"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Wordmark",
+      "default": "SIGNAL",
+      "maxLength": 20
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "Checked once. Clean.",
+      "maxLength": 70
+    },
+    "lean": {
+      "type": "number",
+      "label": "Lean (degrees)",
+      "default": 24,
+      "min": -50,
+      "max": 50,
+      "step": 1
+    },
+    "at": {
+      "type": "number",
+      "label": "Pass starts at (s)",
+      "default": 1.1,
+      "min": 0,
+      "max": 20,
+      "step": 0.1
+    },
+    "seconds": {
+      "type": "number",
+      "label": "Seconds to cross",
+      "default": 0.9,
+      "min": 0.2,
+      "max": 5,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "word": "the wordmark",
+    "band": "the band",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "wordmark-close",
+  "name": "Wordmark close",
+  "description": "The film's last frame, in type alone: the name cascades in letter by letter, the brand's full stop lands last in the accent, the tagline and a spaced address settle beneath, and it all holds dead still.",
+  "category": "logo",
+  "tags": [
+    "kinetic type",
+    "text",
+    "logo",
+    "wordmark",
+    "outro",
+    "end card",
+    "close",
+    "brand",
+    "url"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4.5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "wordmark": {
+      "type": "text",
+      "label": "Name",
+      "default": "Northwind",
+      "maxLength": 16
+    },
+    "period": {
+      "type": "boolean",
+      "label": "Full stop in the accent",
+      "default": true
+    },
+    "tagline": {
+      "type": "text",
+      "label": "Tagline",
+      "default": "Films that finish themselves",
+      "maxLength": 48
+    },
+    "url": {
+      "type": "text",
+      "label": "Address",
+      "default": "northwind.studio",
+      "maxLength": 36
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "wordmark": "the name",
+    "period": "the full stop",
+    "tagline": "the tagline",
+    "url": "the address"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": 600
+  }
+}

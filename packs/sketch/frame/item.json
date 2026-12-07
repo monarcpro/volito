@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "frame",
+  "name": "Sketched frame",
+  "description": "A picture in a hand-drawn frame: the border is pencilled round it twice over, a star, a few sparks and a curl are doodled at its corners, and a handwritten caption is written underneath with an arrow up to the picture. The whole thing sits a little crooked and boils.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "frame",
+    "picture",
+    "photo",
+    "border",
+    "doodle",
+    "caption",
+    "polaroid",
+    "boil"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "image": {
+      "type": "image",
+      "label": "Picture"
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "day one at the new studio",
+      "maxLength": 60
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Tilt (degrees)",
+      "default": -2.5,
+      "min": -12,
+      "max": 12,
+      "step": 0.5
+    },
+    "doodles": {
+      "type": "boolean",
+      "label": "Corner doodles",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "picture": "the picture",
+    "border": "the border",
+    "doodles": "the doodles",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ]
+}

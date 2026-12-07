@@ -1,0 +1,76 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "morph",
+  "name": "Code morph",
+  "description": "One version of a snippet becomes the next: every word both versions share glides to its new place, the ones that go fade where they stand, and the new ones fade in where they belong.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "morph",
+    "refactor",
+    "transition",
+    "magic move",
+    "before after",
+    "transform"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "before": {
+      "type": "longtext",
+      "label": "Before",
+      "default": "const user = getUser(id);\nconst name = user.name;\nconst email = user.email;\nsend(email, name);",
+      "maxLength": 2400
+    },
+    "after": {
+      "type": "longtext",
+      "label": "After",
+      "default": "const { name, email } = getUser(id);\n\nsend(email, name);",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "notify.js",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "morphAt": {
+      "type": "number",
+      "label": "Morph at (s)",
+      "default": 1.6,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -29,6 +29,7 @@ import { THREE_MODES, type ThreeMode } from "./node/three-gl.js";
 import { loadImage, loadMedia, readStyleArg, readWords } from "./node/inputs.js";
 import { findItem, library, searchItems } from "./node/packs.js";
 import { packageVersion, packsDir } from "./node/paths.js";
+import { REGISTRY_HOW_NOTES, describeRegistryEntry, registryEntry, registryMap, registryProblems, registryTally } from "./node/registry.js";
 import { type LoadedSpec, formatIssues, isSpecFile, itemOfSpec, loadSpecFile, specFrom, specToOptions, validateSpec } from "./node/spec.js";
 import { specJsonSchema } from "./spec.js";
 import { bundleSpec, isBundleFile, loadBundleFile } from "./node/bundle.js";
@@ -63,6 +64,8 @@ Commands
   film <item> <item> … [--out film.json]          start a film from moments or items, in order (then edit the file)
   timeline <film.json>                            a film's scenes as bars on a timeline
   search <words> [--json]                         the closest graphics and moments to what you describe, best first
+  registry [name | words] [--json]                every entry of the HyperFrames registry and what does its job
+                                                  here; a registry name works wherever an item goes
   list [--search words] [--category c] [--json]   the graphics in the packs
   info <item> [--json] [--code]                   what an item is and every prop it takes
   styles [--json]                                 the built-in brand styles
@@ -541,6 +544,29 @@ async function main(argv: string[]): Promise<number> {
       if (v.json) process.stdout.write(`${JSON.stringify(hits.map((h) => ({ ref: h.item.ref, name: h.item.name, description: h.item.description, moment: h.item.moment?.role ?? null, score: Math.round(h.score * 100) / 100, matched: h.matched })), null, 2)}\n`);
       else if (!hits.length) process.stdout.write("nothing close — try other words, or volito list\n");
       else for (const h of hits) process.stdout.write(`  ${h.item.ref.padEnd(30)} ${h.item.moment ? `${h.item.moment.role} moment` : h.item.placement === "overlay" ? "overlay" : "full"} · ${h.item.name} — ${h.item.description.slice(0, 90)}\n`);
+      return 0;
+    }
+    case "registry": {
+      const map = registryMap(), tally = registryTally(map);
+      const q = (target ?? "").toLowerCase();
+      const one = q ? registryEntry(q) : undefined;
+      const rows = one ? [one] : q ? map.entries.filter((e) => [e.name, e.title, e.item ?? "", e.transition ?? "", e.how ?? ""].join(" ").toLowerCase().includes(q)) : map.entries;
+      if (v.json) {
+        process.stdout.write(`${JSON.stringify(q ? rows : { source: map.source, tally, problems: registryProblems(lib.items, MIX_KINDS), entries: rows }, null, 2)}\n`);
+        return 0;
+      }
+      if (!rows.length) {
+        process.stdout.write(`no registry entry matches "${q}"\n`);
+        return 1;
+      }
+      for (const kind of ["component", "block", "example"] as const) {
+        const mine = rows.filter((e) => e.kind === kind);
+        if (!mine.length) continue;
+        if (!one) process.stdout.write(`\n${kind}s (${mine.length})\n`);
+        for (const e of mine) process.stdout.write(`  ${describeRegistryEntry(e)}\n`);
+      }
+      if (one?.how) process.stdout.write(`  ${REGISTRY_HOW_NOTES[one.how]}${one.item ? ` · volito info ${one.name}` : ""}\n`);
+      if (!q) process.stdout.write(`\n${tally.mapped} of ${tally.entries} entries of the ${map.source.name} have a place in Volito, on ${tally.items} graphics: ${Object.entries(tally.by).filter(([, n]) => n).map(([h, n]) => `${n} ${h}`).join(" · ")}${tally.unmapped.length ? `\nnot yet: ${tally.unmapped.join(", ")}` : ""}\n`);
       return 0;
     }
     case "film": {

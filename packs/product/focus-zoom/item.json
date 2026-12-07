@@ -1,0 +1,102 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "focus-zoom",
+  "name": "Focus zoom",
+  "description": "The whole app first, then the one part that matters: the window settles, the camera pushes in and across to the place you name, a soft ring lights it and a note says what it is. Places in % of the window.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "zoom",
+    "camera",
+    "focus",
+    "ui",
+    "detail",
+    "window",
+    "screenshot",
+    "callout"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "url": {
+      "type": "text",
+      "label": "Address",
+      "default": "app.northwind.studio",
+      "maxLength": 40
+    },
+    "screenshot": {
+      "type": "image",
+      "label": "Your screenshot",
+      "description": "Drawn on the screen in place of the built-in one"
+    },
+    "x": {
+      "type": "number",
+      "label": "Focus, left (%)",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Focus, top (%)",
+      "default": 42,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "zoom": {
+      "type": "number",
+      "label": "Zoom",
+      "default": 2.1,
+      "min": 1.2,
+      "max": 4,
+      "step": 0.1
+    },
+    "zoomAt": {
+      "type": "number",
+      "label": "Zoom at (s)",
+      "default": 1.4,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    },
+    "note": {
+      "type": "text",
+      "label": "Note at the focus",
+      "default": "128 hours saved",
+      "maxLength": 28
+    },
+    "halo": {
+      "type": "boolean",
+      "label": "Light the focus",
+      "default": true
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "window": "the window",
+    "halo": "the ring at the focus",
+    "note": "the note"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

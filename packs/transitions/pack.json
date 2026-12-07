@@ -20,6 +20,12 @@
     "pixels",
     "stripes",
     "slices",
-    "whip"
+    "whip",
+    "curtain",
+    "paper-rip",
+    "paper-scraps",
+    "scribble-wipe",
+    "word-wall",
+    "portal"
   ]
 }

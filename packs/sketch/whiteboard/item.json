@@ -1,0 +1,95 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "whiteboard",
+  "name": "Whiteboard drawing",
+  "description": "A drawing made on a whiteboard one stroke at a time, the marker's nib leading every line: a light bulb, a flowchart, a rocket, a chart or a target — or your own drawing, given as SVG paths, with the strokes you mark drawn in the accent. A title is written above and a caption lands below.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "whiteboard",
+    "marker",
+    "draw-on",
+    "explainer",
+    "doodle",
+    "pen",
+    "strokes",
+    "svg"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "sketch": {
+      "type": "choice",
+      "label": "Drawing",
+      "options": [
+        "bulb",
+        "flow",
+        "rocket",
+        "chart",
+        "target"
+      ],
+      "default": "bulb"
+    },
+    "paths": {
+      "type": "list",
+      "label": "Your own strokes",
+      "description": "SVG path data, one stroke a row, drawn in this order; accent 1 draws a row in the accent colour. Leave empty for the drawing chosen above",
+      "of": {
+        "d": "text",
+        "accent": "number"
+      },
+      "default": [],
+      "maxItems": 40
+    },
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Here's the idea",
+      "maxLength": 50
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "one drawing, one point",
+      "maxLength": 80
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0.3,
+      "max": 4,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the board",
+    "title": "the title",
+    "drawing": "the drawing",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "style": "whiteboard",
+  "audit": {
+    "allow": [
+      "text_off_centre"
+    ]
+  }
+}

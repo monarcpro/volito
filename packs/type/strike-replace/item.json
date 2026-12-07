@@ -1,0 +1,67 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "strike-replace",
+  "name": "Strike and replace",
+  "description": "The old claim is struck through with a drawn line and steps back; the new one rises under it in the accent. For a price, a time, a habit you are replacing.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "strike",
+    "strikethrough",
+    "replace",
+    "correction",
+    "old new",
+    "price"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Render time",
+      "maxLength": 28
+    },
+    "from": {
+      "type": "text",
+      "label": "Old",
+      "default": "4 hours",
+      "maxLength": 24
+    },
+    "to": {
+      "type": "text",
+      "label": "New",
+      "default": "4 minutes",
+      "maxLength": 24
+    },
+    "note": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "Same film. Same laptop.",
+      "maxLength": 48
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "from": "the old words",
+    "strike": "the line through them",
+    "to": "the new words",
+    "note": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

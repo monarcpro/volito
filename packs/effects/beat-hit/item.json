@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "beat-hit",
+  "name": "Beat hit",
+  "description": "A hit on the beat, over your footage: a flash that is gone in a few frames, a ring thrown out from the middle, streaks at the edges and the corners closing in for an instant. Once, or again on every beat at a tempo.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "beat",
+    "hit",
+    "flash",
+    "impact",
+    "sting",
+    "music",
+    "pulse",
+    "accent"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 2,
+    "min": 0.4,
+    "max": 60
+  },
+  "props": {
+    "every": {
+      "type": "number",
+      "label": "Seconds between hits",
+      "default": 0,
+      "min": 0,
+      "max": 10,
+      "step": 0.05,
+      "description": "0: one hit, at the hit beat"
+    },
+    "bpm": {
+      "type": "number",
+      "label": "Or beats a minute",
+      "default": 0,
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "description": "Overrides seconds between hits when set"
+    },
+    "strength": {
+      "type": "number",
+      "label": "Strength",
+      "default": 1,
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1
+    },
+    "ring": {
+      "type": "boolean",
+      "label": "Ring",
+      "default": true
+    },
+    "streaks": {
+      "type": "boolean",
+      "label": "Edge streaks",
+      "default": true
+    },
+    "tint": {
+      "type": "color",
+      "label": "Flash",
+      "default": "",
+      "description": "empty: white"
+    }
+  },
+  "beats": {
+    "hit": 0.35
+  }
+}

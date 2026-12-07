@@ -1,0 +1,90 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "parallax-layers",
+  "name": "Parallax layers",
+  "description": "One word stacked in depth over your footage: it drops in stretched tall and snaps to its height, and behind it hang outlined copies of itself, each a step further back and drifting at its own pace as the shot moves — type that seems to stand inside the picture.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "parallax",
+    "layers",
+    "depth",
+    "stretch",
+    "stack",
+    "caption",
+    "outline",
+    "overlay"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Word",
+      "default": "MOVE",
+      "maxLength": 16
+    },
+    "layers": {
+      "type": "number",
+      "label": "Layers behind",
+      "default": 4,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    "stretch": {
+      "type": "number",
+      "label": "Stretch on the way in",
+      "default": 2.4,
+      "min": 1,
+      "max": 5,
+      "step": 0.1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 50,
+      "min": 10,
+      "max": 90,
+      "step": 1
+    },
+    "drift": {
+      "type": "number",
+      "label": "Drift",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "layers": "the copies behind",
+    "word": "the word"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "bare_on_video"
+    ]
+  }
+}

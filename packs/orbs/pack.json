@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "orbs",
+  "name": "MONARC Orbs",
+  "version": "1.0.0",
+  "description": "One lit sphere in fourteen materials, for a hero shot or behind a title: chrome, plastic, obsidian, soap film, foil, a hologram, thermal, a nebula in glass, water, liquid metal, goo, frost, a ring of racing light and a small planet. Drawn with gradients and noise, so they render anywhere and loop.",
+  "author": "MONARC STUDIOS",
+  "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
+  "homepage": "https://volito.dev/docs/packs/orbs",
+  "style": "premiere",
+  "shared": "shared.js",
+  "items": [
+    "chrome",
+    "plastic",
+    "obsidian",
+    "thin-film",
+    "holographic",
+    "hologram",
+    "thermal",
+    "nebula",
+    "water",
+    "liquid-metal",
+    "goo",
+    "frost",
+    "light-edge",
+    "cosmic"
+  ]
+}

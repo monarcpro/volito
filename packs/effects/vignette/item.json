@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "vignette",
+  "name": "Vignette",
+  "description": "The corners of the frame fall away into shadow and the eye goes to the middle: a soft radial darkening that eases in over your footage, holds, and can breathe a little while it does.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "vignette",
+    "edges",
+    "cinematic",
+    "focus",
+    "darken",
+    "film",
+    "frame"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 0.5,
+    "max": 60
+  },
+  "props": {
+    "strength": {
+      "type": "number",
+      "label": "Strength",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+    },
+    "reach": {
+      "type": "number",
+      "label": "How far in",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05,
+      "description": "Smaller: the shadow comes further toward the middle"
+    },
+    "tint": {
+      "type": "color",
+      "label": "Colour",
+      "default": "",
+      "description": "empty: black"
+    },
+    "breathe": {
+      "type": "number",
+      "label": "Breathing",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "fade": {
+      "type": "number",
+      "label": "Seconds to fade in",
+      "default": 0.6,
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    }
+  },
+  "beats": {}
+}

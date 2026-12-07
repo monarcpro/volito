@@ -1,0 +1,70 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "light-sweep",
+  "name": "Light sweep",
+  "description": "A key light passing over the picture: a soft leaning band of light crosses the frame once, a breath of shadow behind it, and settles as a faint glow in the corner it was heading for — as if someone had walked a lamp past the scene.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "light",
+    "sweep",
+    "shine",
+    "sheen",
+    "key light",
+    "relight",
+    "glint",
+    "pass"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 0.5,
+    "max": 60
+  },
+  "props": {
+    "angle": {
+      "type": "number",
+      "label": "Lean (degrees)",
+      "default": 20,
+      "min": -60,
+      "max": 60,
+      "step": 1
+    },
+    "strength": {
+      "type": "number",
+      "label": "Strength",
+      "default": 0.6,
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05
+    },
+    "seconds": {
+      "type": "number",
+      "label": "Seconds to cross",
+      "default": 1.6,
+      "min": 0.3,
+      "max": 10,
+      "step": 0.1
+    },
+    "tint": {
+      "type": "color",
+      "label": "Light",
+      "default": "",
+      "description": "empty: warm white"
+    },
+    "settle": {
+      "type": "boolean",
+      "label": "Stay as a glow",
+      "default": true
+    }
+  },
+  "beats": {
+    "sweep": 0.3
+  }
+}

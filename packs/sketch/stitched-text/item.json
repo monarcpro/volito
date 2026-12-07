@@ -1,0 +1,73 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "stitched-text",
+  "name": "Stitched text",
+  "description": "Words embroidered on cloth: every letter is sewn stitch by stitch along a single line, the needle leading and pulling the thread through, each stitch sitting a touch askew between its two needle holes, with a loose tail of thread left where a letter ends.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "stitch",
+    "embroidery",
+    "thread",
+    "needle",
+    "sewn",
+    "fabric",
+    "textile",
+    "craft",
+    "title"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Text",
+      "default": "MADE BY HAND",
+      "maxLength": 40,
+      "description": "Letters, numbers and . , ! ? - '"
+    },
+    "color": {
+      "type": "color",
+      "label": "Thread",
+      "default": "",
+      "description": "empty: the brand's colour"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Stitches a second",
+      "default": 30,
+      "min": 4,
+      "max": 120,
+      "step": 1
+    },
+    "needle": {
+      "type": "boolean",
+      "label": "Needle",
+      "default": true
+    },
+    "tails": {
+      "type": "boolean",
+      "label": "Loose tails",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the cloth",
+    "stitches": "the stitching",
+    "needle": "the needle"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": []
+}

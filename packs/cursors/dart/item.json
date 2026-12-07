@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "dart",
+  "name": "Dart cursor",
+  "description": "A bold arrowhead dives in from close to the camera, flies nose-first along its path with a streak behind it, squashes on two clicks and whips out of the frame.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "dart",
+    "arrow",
+    "fly",
+    "motion blur",
+    "click",
+    "bold",
+    "fast"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3.6,
+    "min": 2.4,
+    "max": 12
+  },
+  "props": {
+    "x1": {
+      "type": "number",
+      "label": "First click, left (%)",
+      "default": 34,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y1": {
+      "type": "number",
+      "label": "First click, top (%)",
+      "default": 44,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "x2": {
+      "type": "number",
+      "label": "Second click, left (%)",
+      "default": 68,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y2": {
+      "type": "number",
+      "label": "Second click, top (%)",
+      "default": 60,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "tone": {
+      "type": "choice",
+      "label": "Tone",
+      "options": [
+        "accent",
+        "light",
+        "dark"
+      ],
+      "default": "accent"
+    }
+  },
+  "parts": {
+    "dart": "the arrowhead, its streak and its clicks"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

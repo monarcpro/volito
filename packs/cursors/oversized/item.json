@@ -1,0 +1,76 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "oversized",
+  "name": "Oversized cursor",
+  "description": "The look-here pointer: an arrow three and a half times its usual size comes in from the edge, lands its tip on one control and clicks it on, rests just under it so the result stays in view, then leaves.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "big cursor",
+    "look here",
+    "click",
+    "control",
+    "theatrical",
+    "demo"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 2.5,
+    "max": 14
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Label on the control",
+      "default": "Generate",
+      "maxLength": 18
+    },
+    "done": {
+      "type": "text",
+      "label": "Label once clicked",
+      "default": "Generating…",
+      "maxLength": 20
+    },
+    "x": {
+      "type": "number",
+      "label": "Left (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Top (%)",
+      "default": 46,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "tone": {
+      "type": "choice",
+      "label": "Cursor",
+      "options": [
+        "dark",
+        "light"
+      ],
+      "default": "dark"
+    }
+  },
+  "parts": {
+    "control": "the control",
+    "cursor": "the cursor"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

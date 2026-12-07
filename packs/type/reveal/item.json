@@ -1,0 +1,91 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "reveal",
+  "name": "Reveal",
+  "description": "One line revealed by the move you pick: out of a blur, a focus pull, letters rising from the baseline or falling in a staircase, lines sliding, words crossfading or fading up, tracking closing in. A small kicker sits above, on a lit ground.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "reveal",
+    "blur in",
+    "fade up",
+    "letters",
+    "tracking",
+    "stagger",
+    "headline"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "longtext",
+      "label": "Text",
+      "default": "Motion that means something.",
+      "maxLength": 90
+    },
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Introducing",
+      "maxLength": 28
+    },
+    "move": {
+      "type": "choice",
+      "label": "Move",
+      "options": [
+        "blur",
+        "soft-blur",
+        "focus",
+        "blur-out-up",
+        "letters-up",
+        "letters-down",
+        "lines-slide",
+        "crossfade",
+        "fade-up",
+        "tracking",
+        "stagger",
+        "rise"
+      ],
+      "default": "blur"
+    },
+    "size": {
+      "type": "choice",
+      "label": "Size",
+      "options": [
+        "medium",
+        "small",
+        "large"
+      ],
+      "default": "medium"
+    },
+    "align": {
+      "type": "choice",
+      "label": "Align",
+      "options": [
+        "center",
+        "left"
+      ],
+      "default": "center"
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "text": "the line"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

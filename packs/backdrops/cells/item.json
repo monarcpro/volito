@@ -1,0 +1,74 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "cells",
+  "name": "Cells",
+  "description": "A field of cells that shift and reshape: each has a glowing centre and darkens toward its walls, and the walls move as the centres drift past one another.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "voronoi",
+    "worley",
+    "cells",
+    "organic",
+    "pattern",
+    "biology",
+    "glow"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "count": {
+      "type": "number",
+      "label": "Cells",
+      "default": 22,
+      "min": 6,
+      "max": 60,
+      "step": 1
+    },
+    "look": {
+      "type": "choice",
+      "label": "Look",
+      "options": [
+        "glow",
+        "soft"
+      ],
+      "default": "glow"
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the cells"
+  }
+}

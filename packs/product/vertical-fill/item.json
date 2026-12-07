@@ -1,0 +1,66 @@
+{
+  "aspects": [
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "id": "vertical-fill",
+  "name": "Vertical fill",
+  "description": "A phone-shaped clip on a wide frame, without black bars: the picture sits tall in the middle and the sides are filled with itself — blown up and blurred, mirrored, or repeated dimmed — with an optional caption.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "vertical",
+    "portrait",
+    "fill",
+    "blur",
+    "mirror",
+    "pillarbox",
+    "phone video",
+    "repurpose"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "image": {
+      "type": "image",
+      "label": "The portrait picture",
+      "description": "A stand-in when empty"
+    },
+    "fill": {
+      "type": "choice",
+      "label": "Side fill",
+      "options": [
+        "blur",
+        "mirror",
+        "copies"
+      ],
+      "default": "blur"
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "Shot on a phone",
+      "maxLength": 40
+    },
+    "frame": {
+      "type": "boolean",
+      "label": "Rounded frame and shadow",
+      "default": true
+    }
+  },
+  "parts": {
+    "fill": "the side fill",
+    "picture": "the picture",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

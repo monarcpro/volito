@@ -1,0 +1,87 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "telemetry-hud",
+  "name": "Telemetry HUD",
+  "category": "callout",
+  "placement": "overlay",
+  "description": "Quiet readouts round whatever is in the shot: corner brackets draw on, lines of label and value tick their figures up one after another, and one of them takes the accent. The subject is yours; the HUD never moves over it.",
+  "tags": [
+    "product",
+    "hud",
+    "telemetry",
+    "readout",
+    "overlay",
+    "debug",
+    "data",
+    "tech",
+    "metrics"
+  ],
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "readouts": {
+      "type": "list",
+      "label": "Readouts",
+      "of": {
+        "label": "text",
+        "value": "text"
+      },
+      "default": [
+        {
+          "label": "FPS",
+          "value": "60"
+        },
+        {
+          "label": "Latency",
+          "value": "18 ms"
+        },
+        {
+          "label": "Tracked",
+          "value": "12 objects"
+        },
+        {
+          "label": "Confidence",
+          "value": "0.97"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "emphasize": {
+      "type": "number",
+      "label": "The one in the accent",
+      "default": 4,
+      "min": 0,
+      "max": 6,
+      "step": 1
+    },
+    "title": {
+      "type": "text",
+      "label": "Tag at the top",
+      "default": "Live view",
+      "maxLength": 22
+    },
+    "brackets": {
+      "type": "boolean",
+      "label": "Corner brackets",
+      "default": true
+    }
+  },
+  "parts": {
+    "brackets": "the corner brackets",
+    "title": "the tag at the top",
+    "readouts": "the readouts"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

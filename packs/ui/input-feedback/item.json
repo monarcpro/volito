@@ -1,0 +1,69 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "input-feedback",
+  "name": "Input feedback",
+  "description": "A field that answers: the value types in, is refused with a shake and a red line under a short reason, is cleared and typed again, then accepted with a tick as the border turns green.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "input",
+    "field",
+    "form",
+    "validation",
+    "error",
+    "shake",
+    "success"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 6,
+    "min": 4,
+    "max": 20
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Field label",
+      "default": "Work email",
+      "maxLength": 24
+    },
+    "wrong": {
+      "type": "text",
+      "label": "First try",
+      "default": "maya@northwind",
+      "maxLength": 28
+    },
+    "hint": {
+      "type": "text",
+      "label": "Why it is refused",
+      "default": "That address is missing its ending",
+      "maxLength": 44
+    },
+    "right": {
+      "type": "text",
+      "label": "Second try",
+      "default": "maya@northwind.studio",
+      "maxLength": 28
+    },
+    "ok": {
+      "type": "text",
+      "label": "Once accepted",
+      "default": "Looks good",
+      "maxLength": 30
+    }
+  },
+  "parts": {
+    "field": "the field"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

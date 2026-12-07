@@ -1,0 +1,72 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "dissolve",
+  "name": "Code out of noise",
+  "description": "The code compiles into existence: it comes up out of grain, a bright edge in the accent running through it where it is still forming, until every character is solid and the last of the noise is gone.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "dissolve",
+    "noise",
+    "shader",
+    "compile",
+    "reveal",
+    "grain",
+    "glow",
+    "generative"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "resolveFor": {
+      "type": "number",
+      "label": "Seconds it takes",
+      "default": 2.2,
+      "min": 0.6,
+      "max": 10,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

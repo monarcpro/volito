@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "sketch",
+  "name": "MONARC Sketch",
+  "version": "1.0.0",
+  "description": "Hand-drawn graphics: handwritten titles that highlight and underline themselves, writing that follows a path, speech bubbles, sketched picture frames, flowcharts and decision trees on sticky notes, whiteboard drawings, a marker checklist and stitched lettering — lines that wobble and boil, a pen that leads.",
+  "author": "MONARC STUDIOS",
+  "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
+  "homepage": "https://volito.dev/docs/packs/sketch",
+  "style": "sketch",
+  "shared": "shared.js",
+  "items": [
+    "title",
+    "write-title",
+    "path-text",
+    "speech-bubble",
+    "frame",
+    "flow",
+    "whiteboard",
+    "stroke-trace",
+    "checklist-card",
+    "decision-tree",
+    "stitched-text",
+    "stop-motion",
+    "walk-and-point"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "headline-slam",
+  "name": "Headline slam",
+  "description": "A heavyweight headline falls into the frame from far too close, lands with a three-frame shake and a flash, then drifts in slowly while it holds; one word takes the accent. It whips away upwards.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "slam",
+    "headline",
+    "impact",
+    "shake",
+    "bold",
+    "punch",
+    "hook"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*",
+      "default": "Stop *scrolling*",
+      "maxLength": 30
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "This one is worth nine seconds.",
+      "maxLength": 52
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "headline": "the headline",
+    "sub": "the line beneath"
+  },
+  "beats": {
+    "in": 0.25,
+    "out": -0.4
+  }
+}

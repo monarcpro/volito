@@ -1,0 +1,9 @@
+function frame(t, $) {
+  var p = $.data, c = $.c, k = $.k, W = $.W, H = $.H, M = motion($, t), tt = t * p.speed, O = orbPlace($, p), R = O.R, cx = O.cx, cy = O.cy;
+  var id = $.uid("lm"), sc = 1 / Math.max(0.5, k), dx = tt * 26 * k, dy = -tt * 16 * k, x0 = cx - R + dx, y0 = cy - R + dy;
+  $.def('<filter id="' + id + '" filterUnits="userSpaceOnUse" x="' + $.fx(x0) + '" y="' + $.fx(y0) + '" width="' + $.fx(R * 2) + '" height="' + $.fx(R * 2) + '" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="' + (0.0034 * sc).toFixed(5) + " " + (0.0048 * sc).toFixed(5) + '" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="h"/><feDiffuseLighting in="h" surfaceScale="70" diffuseConstant="1.3" lighting-color="#AEB6C4" result="d"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feSpecularLighting in="h" surfaceScale="70" specularConstant="1.6" specularExponent="18" lighting-color="#FFFFFF" result="sp"><feDistantLight azimuth="225" elevation="46"/></feSpecularLighting><feComposite in="sp" in2="d" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/></filter>');
+  var surf = '<g transform="translate(' + $.fx(-dx) + " " + $.fx(-dy) + ')"><rect x="' + $.fx(x0) + '" y="' + $.fx(y0) + '" width="' + $.fx(R * 2) + '" height="' + $.fx(R * 2) + '" fill="#000000" filter="url(#' + id + ')"/></g>';
+  var m = '<circle cx="' + $.fx(cx) + '" cy="' + $.fx(cy) + '" r="' + $.fx(R) + '" fill="#20232B"/>' + inOrb($, O, surf);
+  m += orbShade($, O, [[0, "#FFFFFF", 0.35], [0.4, "#FFFFFF", 0], [0.78, "#000000", 0.35], [1, "#000000", 0.9]], -0.3, -0.42) + orbSpec($, O, -0.38, -0.5, 0.22, 0.1, 0.9, -26) + orbRim($, O, "#9FB4D8", 0.3, 0.9);
+  return orbGround($, M, p, O, "#AEB6C4", 0.2) + orbPart($, M, t, O, m);
+}

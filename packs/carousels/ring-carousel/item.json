@@ -91,6 +91,19 @@
       ],
       "default": "right"
     },
+    "ring": {
+      "type": "choice",
+      "label": "Ring",
+      "options": [
+        "round",
+        "tall",
+        "wide",
+        "right",
+        "large"
+      ],
+      "default": "round",
+      "description": "round as it stands, a tall or a wide ellipse, set to the right, or so large that only its near arc is in the frame"
+    },
     "image1": {
       "type": "image",
       "label": "Picture 1",
@@ -143,7 +156,9 @@
   },
   "audit": {
     "allow": [
-      "text_covered"
+      "text_clipped",
+      "text_covered",
+      "text_off_frame"
     ]
   }
 }

@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "confetti",
+  "name": "Confetti",
+  "description": "A burst of paper over your footage: strips, squares and dots in the brand's colours thrown up from the corners, from the middle or let fall from the top, each one tumbling, slowing in the air and drifting down. The same burst every time you render it.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "confetti",
+    "celebration",
+    "party",
+    "burst",
+    "win",
+    "particles",
+    "paper",
+    "congrats"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 0.5,
+    "max": 60
+  },
+  "props": {
+    "from": {
+      "type": "choice",
+      "label": "From",
+      "options": [
+        "corners",
+        "center",
+        "top"
+      ],
+      "default": "corners"
+    },
+    "count": {
+      "type": "number",
+      "label": "Pieces",
+      "default": 160,
+      "min": 20,
+      "max": 500,
+      "step": 1
+    },
+    "power": {
+      "type": "number",
+      "label": "Power",
+      "default": 1,
+      "min": 0.3,
+      "max": 2,
+      "step": 0.1
+    },
+    "size": {
+      "type": "number",
+      "label": "Size",
+      "default": 1,
+      "min": 0.4,
+      "max": 3,
+      "step": 0.1
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "beats": {
+    "burst": 0.2
+  }
+}

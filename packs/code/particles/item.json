@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "particles",
+  "name": "Code from particles",
+  "description": "Hundreds of points scattered in space fly in and land exactly where the characters go, in their syntax colours; when the last ones arrive the points give way to the code itself, sharp.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "particles",
+    "assemble",
+    "points",
+    "build",
+    "generative",
+    "reveal",
+    "ai"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "assembleFor": {
+      "type": "number",
+      "label": "Seconds it takes",
+      "default": 2.2,
+      "min": 0.6,
+      "max": 10,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the points and the code"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

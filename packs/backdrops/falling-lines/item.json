@@ -1,0 +1,73 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "falling-lines",
+  "name": "Falling lines",
+  "description": "Thin lines falling down the frame at their own speeds, each trailing off into the dark behind it: rain, data, or the quiet version of a matrix.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "lines",
+    "rain",
+    "fall",
+    "trails",
+    "matrix",
+    "digital",
+    "minimal"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "count": {
+      "type": "number",
+      "label": "Lines",
+      "default": 70,
+      "min": 10,
+      "max": 200,
+      "step": 1
+    },
+    "length": {
+      "type": "number",
+      "label": "Length of a trail",
+      "default": 1,
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the lines"
+  }
+}

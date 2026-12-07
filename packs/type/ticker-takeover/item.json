@@ -1,0 +1,64 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "ticker-takeover",
+  "name": "Ticker takeover",
+  "description": "A small ticker rolls through the options it could be, locks on the last one with a flash of the accent, and that word grows to take the whole frame as the headline.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "ticker",
+    "roll",
+    "options",
+    "lock",
+    "takeover",
+    "headline",
+    "reveal"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "lead": {
+      "type": "text",
+      "label": "Words before the ticker",
+      "default": "Built for",
+      "maxLength": 24
+    },
+    "options": {
+      "type": "list",
+      "label": "Options it rolls through",
+      "default": [
+        "editors",
+        "marketers",
+        "teachers",
+        "founders"
+      ],
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "final": {
+      "type": "text",
+      "label": "The word it locks on",
+      "default": "everyone",
+      "maxLength": 14
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "ticker": "the rolling ticker",
+    "headline": "the word that takes over"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}
