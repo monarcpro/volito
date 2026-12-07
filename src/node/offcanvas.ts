@@ -298,12 +298,43 @@ function bounds(n: Node, ctm: Matrix, stroke: number, font: number, anchor: stri
       local = [g("x"), g("y"), g("x") + g("width"), g("y") + g("height")];
       break;
     case "text": {
-      // Laid out by the renderer: bound it by its size and length, generously, unless tspans place pieces themselves.
-      const placed = (c: Node): boolean => c.children.some((k) => /^(tspan|textPath|a)$/.test(k.name) && (["x", "y", "dx", "dy", "transform", "href", "xlink:href"].some((p) => attrsOf(k).has(p)) || placed(k)));
-      if (placed(n)) return "unknown";
-      const x = num(a.get("x")) ?? 0, y = num(a.get("y")) ?? 0, w = n.chars * fs * 1.1 + fs;
-      const left = an === "middle" ? x - w / 2 : an === "end" ? x - w : x - fs;
-      local = [left, y - 1.6 * fs, left + w + fs, y + 1.6 * fs];
+      // Laid out by the renderer: bound it by its size and length, generously. The runtime sets a line per tspan
+      // (its own x, and a dy from the second line on): those are bounded line by line — left unbounded, a faded
+      // group that holds any text was never cut, however far off the frame it went. Pieces placed any other way
+      // (y, dx, a transform, a path, nested tspans) are left alone.
+      const x = num(a.get("x")) ?? 0, y = num(a.get("y")) ?? 0, ls = Math.max(0, num(prop(n, "letter-spacing")) ?? 0);
+      const span = (chars: number, at: number): [number, number] => {
+        const w = chars * (fs * 1.1 + ls) + fs;
+        const left = an === "middle" ? at - w / 2 : an === "end" ? at - w : at - fs;
+        return [left, left + w + fs];
+      };
+      const kids = n.children.filter((k) => /^(tspan|textPath|a)$/.test(k.name));
+      if (!kids.length) {
+        const [l, r] = span(n.chars, x);
+        local = [l, y - 1.6 * fs, r, y + 1.6 * fs];
+        break;
+      }
+      let l = Infinity, r = -Infinity, top = y, bottom = y, line = y, inLines = 0;
+      for (const k of kids) {
+        const ka = attrsOf(k);
+        if (k.name !== "tspan" || k.children.length || ["y", "dx", "rotate", "transform", "href", "xlink:href", "font-size", "style"].some((p) => ka.has(p))) return "unknown";
+        const dy = ka.get("dy");
+        if (dy !== undefined && !/^\s*[-+]?(?:\d*\.\d+|\d+\.?)(?:px)?\s*$/.test(dy)) return "unknown";
+        line += dy === undefined ? 0 : Number.parseFloat(dy);
+        const [a0, a1] = span(k.chars, num(ka.get("x")) ?? x);
+        l = Math.min(l, a0);
+        r = Math.max(r, a1);
+        top = Math.min(top, line);
+        bottom = Math.max(bottom, line);
+        inLines += k.chars;
+      }
+      // Characters outside the tspans follow on from the text's own x.
+      if (n.chars > inLines) {
+        const [a0, a1] = span(n.chars, x);
+        l = Math.min(l, a0);
+        r = Math.max(r, a1);
+      }
+      local = [l, top - 1.6 * fs, r, bottom + 1.6 * fs];
       break;
     }
     default:

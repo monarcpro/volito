@@ -12,8 +12,9 @@ describe("carousels and cursors", () => {
     const ids = library().packs.map((p) => p.id);
     expect(ids.indexOf("carousels")).toBe(ids.indexOf("3d") + 1);
     expect(ids.indexOf("cursors")).toBe(ids.indexOf("annotate") + 1);
-    expect(library().packs.find((p) => p.id === "carousels")!.entries.map((e) => e.id)).toEqual(["ring-carousel", "orbit-carousel", "path-carousel", "text-ring", "cover-flow"]);
-    expect(library().packs.find((p) => p.id === "cursors")!.entries.map((e) => e.id)).toEqual(["agent-cursor", "multiplayer", "drag-drop", "text-select", "context-menu"]);
+    // The first five of each are the ones the packs began with; more have joined them since.
+    expect(library().packs.find((p) => p.id === "carousels")!.entries.map((e) => e.id).slice(0, 5)).toEqual(["ring-carousel", "orbit-carousel", "path-carousel", "text-ring", "cover-flow"]);
+    expect(library().packs.find((p) => p.id === "cursors")!.entries.map((e) => e.id).slice(0, 5)).toEqual(["agent-cursor", "multiplayer", "drag-drop", "text-select", "context-menu"]);
   });
 
   it("carousel cards are tiles with their titles when there are no pictures", async () => {

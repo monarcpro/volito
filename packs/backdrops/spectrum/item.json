@@ -1,0 +1,73 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "spectrum",
+  "name": "Spectrum",
+  "description": "A wide gradient sliding slowly through the colours of the rainbow, each hue melting into the next, with a soft fall-off top and bottom so type sits on it.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "rainbow",
+    "spectrum",
+    "gradient",
+    "colour",
+    "hue",
+    "wheel",
+    "pride"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "band": {
+      "type": "number",
+      "label": "Width of one pass (frames wide)",
+      "default": 1.6,
+      "min": 0.6,
+      "max": 4,
+      "step": 0.1
+    },
+    "soften": {
+      "type": "number",
+      "label": "Soften",
+      "default": 0.35,
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the gradient"
+  }
+}

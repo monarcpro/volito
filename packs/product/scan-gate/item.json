@@ -1,0 +1,66 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scan-gate",
+  "name": "Scan gate",
+  "description": "A camera finds a code: the viewfinder's corners hunt, a line sweeps the code top to bottom, the corners lock tight round it with a pulse, and a chip says who or what was recognised.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "scan",
+    "qr",
+    "camera",
+    "viewfinder",
+    "verify",
+    "recognition",
+    "check-in",
+    "lock"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 4.5,
+    "min": 2.5,
+    "max": 20
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "While it scans",
+      "default": "Point at the code",
+      "maxLength": 28
+    },
+    "done": {
+      "type": "text",
+      "label": "Once recognised",
+      "default": "Ticket verified",
+      "maxLength": 28
+    },
+    "detail": {
+      "type": "text",
+      "label": "Smaller line",
+      "default": "Row 12 · Seat 4",
+      "maxLength": 32
+    },
+    "color": {
+      "type": "color",
+      "label": "Scan colour",
+      "description": "The accent when empty",
+      "default": ""
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "code": "the code",
+    "gate": "the viewfinder and its sweep",
+    "result": "the result"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

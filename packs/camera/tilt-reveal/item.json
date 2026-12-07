@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "tilt-reveal",
+  "name": "Tilt reveal",
+  "description": "An interface shown flat, then shown for what it is made of: the window comes up square to the lens, the camera pushes in, and the whole thing tips back into space — and as it tips its panels lift off the surface, each floating at its own height above the one beneath. It can fly off at the end.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "product",
+    "3d",
+    "tilt",
+    "perspective",
+    "layers",
+    "depth",
+    "interface",
+    "reveal",
+    "exploded"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Built in layers",
+      "maxLength": 40
+    },
+    "title": {
+      "type": "text",
+      "label": "Window title",
+      "default": "Northwind",
+      "maxLength": 24
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Tilt",
+      "default": 1,
+      "min": 0.3,
+      "max": 1.6,
+      "step": 0.05
+    },
+    "exit": {
+      "type": "boolean",
+      "label": "Fly off at the end",
+      "default": true
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "headline": "the headline",
+    "window": "the interface"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

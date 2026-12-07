@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "slab",
+  "name": "Code slab",
+  "description": "Code printed on a thick slab that turns in space: it swings round on its upright axis, its edge catching the light as it comes side-on, and settles facing you, readable.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "3d",
+    "slab",
+    "rotate",
+    "depth",
+    "extrude",
+    "hero",
+    "showcase",
+    "card"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "turns": {
+      "type": "number",
+      "label": "Half turns before it settles",
+      "default": 2,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "slab": "the slab"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

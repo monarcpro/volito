@@ -1,0 +1,68 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "slam-assemble",
+  "name": "Slam assemble",
+  "description": "A headline's letters hang scattered across the frame, then fly back together and land with an overshoot and a three-frame shake.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "slam",
+    "explode",
+    "scatter",
+    "assemble",
+    "letters",
+    "impact",
+    "headline"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "All together now",
+      "maxLength": 28
+    },
+    "spread": {
+      "type": "number",
+      "label": "Scatter",
+      "default": 1,
+      "min": 0.3,
+      "max": 2,
+      "step": 0.1
+    },
+    "slamAt": {
+      "type": "number",
+      "label": "Slam at (s)",
+      "default": 1.3,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "One timeline. Every clip in place.",
+      "maxLength": 52
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "letters": "the letters",
+    "sub": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

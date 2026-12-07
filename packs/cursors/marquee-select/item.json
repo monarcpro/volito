@@ -1,0 +1,69 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "marquee-select",
+  "name": "Marquee select",
+  "description": "The cursor drags a selection box across a grid of pictures: each tile lights with a ring and a tick the moment the box touches it, while a pill counts how many are selected.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "pointer",
+    "overlay",
+    "select",
+    "marquee",
+    "drag",
+    "multi-select",
+    "grid",
+    "photos",
+    "count"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 20
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Card title",
+      "default": "Summer shoot",
+      "maxLength": 26
+    },
+    "columns": {
+      "type": "number",
+      "label": "Tiles across",
+      "default": 4,
+      "min": 2,
+      "max": 6,
+      "step": 1
+    },
+    "rows": {
+      "type": "number",
+      "label": "Tiles down",
+      "default": 3,
+      "min": 2,
+      "max": 4,
+      "step": 1
+    },
+    "pill": {
+      "type": "text",
+      "label": "Count label",
+      "default": "selected",
+      "maxLength": 16
+    }
+  },
+  "parts": {
+    "card": "the card and its tiles",
+    "marquee": "the selection box and the cursor",
+    "pill": "the count"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

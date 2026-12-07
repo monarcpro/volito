@@ -1,0 +1,172 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "us-bubbles",
+  "name": "US bubble map",
+  "description": "Cities on the map of the states, each a bubble sized by its value: they land largest first with a ring of arrival, the top few are called out by name and number on a line from the bubble, and the ranking sits beside the map.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "usa",
+    "cities",
+    "bubbles",
+    "markers",
+    "geo",
+    "proportional"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Where riders are",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Weekly rides by city, thousands",
+      "maxLength": 80
+    },
+    "cities": {
+      "type": "list",
+      "label": "Cities (name: value)",
+      "description": "Forty large cities are known by name; give lon and lat for any other place",
+      "of": {
+        "name": "text",
+        "value": "number",
+        "lon": "number",
+        "lat": "number"
+      },
+      "default": [
+        {
+          "name": "New York",
+          "value": 412
+        },
+        {
+          "name": "Los Angeles",
+          "value": 368
+        },
+        {
+          "name": "Chicago",
+          "value": 244
+        },
+        {
+          "name": "Houston",
+          "value": 171
+        },
+        {
+          "name": "Miami",
+          "value": 163
+        },
+        {
+          "name": "Seattle",
+          "value": 142
+        },
+        {
+          "name": "Atlanta",
+          "value": 131
+        },
+        {
+          "name": "Denver",
+          "value": 118
+        },
+        {
+          "name": "Dallas",
+          "value": 109
+        },
+        {
+          "name": "Boston",
+          "value": 104
+        },
+        {
+          "name": "Phoenix",
+          "value": 88
+        },
+        {
+          "name": "Minneapolis",
+          "value": 61
+        },
+        {
+          "name": "Nashville",
+          "value": 57
+        },
+        {
+          "name": "Salt Lake City",
+          "value": 39
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "callouts": {
+      "type": "number",
+      "label": "Cities called out",
+      "default": 4,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "description": "The top cities named on the map itself"
+    },
+    "rows": {
+      "type": "number",
+      "label": "Rows listed",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "The ranking beside the map (under it on a narrow frame); 0 for the map alone"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "map": "the map",
+    "highlights": "the bubbles",
+    "labels": "the callouts",
+    "list": "the ranking",
+    "legend": "the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "libs": [
+    "regions"
+  ]
+}

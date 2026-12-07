@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "soft-blob",
+  "name": "Soft blob",
+  "description": "A soft, grainy shape that is alive: it drifts and breathes on its own; a touch arrives beside it and the shape swells toward it, held for a moment, then lets go and springs back. Nothing in it has a hard edge.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "blob",
+    "organic",
+    "soft",
+    "touch",
+    "ai",
+    "ambient",
+    "presence",
+    "assistant"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Words beneath",
+      "default": "It listens before it answers",
+      "maxLength": 44
+    },
+    "touchX": {
+      "type": "number",
+      "label": "Touch, left (%)",
+      "default": 72,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "touchY": {
+      "type": "number",
+      "label": "Touch, top (%)",
+      "default": 34,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "touchAt": {
+      "type": "number",
+      "label": "Touch at (s)",
+      "default": 1.8,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    },
+    "grain": {
+      "type": "boolean",
+      "label": "Grain",
+      "default": true
+    }
+  },
+  "parts": {
+    "stage": "the ground",
+    "blob": "the shape",
+    "touch": "the touch",
+    "label": "the words beneath"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "caret-swap",
+  "name": "Caret swap",
+  "description": "A phrase is selected by a caret that widens across it in the brand's two accents, deleted as the selection closes, and replaced letter by letter with the caret leading the new words.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "caret",
+    "select",
+    "replace",
+    "typing",
+    "edit",
+    "swap"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "lead": {
+      "type": "text",
+      "label": "Fixed words before",
+      "default": "Make videos",
+      "maxLength": 28
+    },
+    "from": {
+      "type": "text",
+      "label": "Phrase to replace",
+      "default": "the slow way",
+      "maxLength": 26
+    },
+    "to": {
+      "type": "text",
+      "label": "New phrase",
+      "default": "in one take",
+      "maxLength": 26
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 16,
+      "min": 6,
+      "max": 40,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "lead": "the fixed words",
+    "from": "the phrase that goes",
+    "selection": "the selection and the caret",
+    "to": "the phrase typed in"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

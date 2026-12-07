@@ -1,0 +1,74 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "paper-rip",
+  "name": "Paper rip",
+  "description": "A sheet of paper is drawn across the frame, torn edge first, its white core showing along the tear; it covers the cut, then is ripped away the other way and lifts off on its own shadow.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "cut",
+    "cover",
+    "paper",
+    "tear",
+    "rip",
+    "torn",
+    "collage",
+    "handmade",
+    "scrapbook"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 1.4,
+    "min": 0.6,
+    "max": 5
+  },
+  "props": {
+    "direction": {
+      "type": "choice",
+      "label": "Direction",
+      "options": [
+        "right",
+        "left",
+        "down",
+        "up"
+      ],
+      "default": "right"
+    },
+    "roughness": {
+      "type": "number",
+      "label": "Roughness of the tear",
+      "default": 1,
+      "min": 0.3,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the shapes that cover the frame",
+    "label": "the word at the cut"
+  }
+}

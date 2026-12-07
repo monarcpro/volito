@@ -351,6 +351,24 @@ describe("motion", () => {
     expect(await svgAt("lower-third", 4.98, { motion: { "*": { out: "none" } } })).toMatch(/PRIYA/i);
   });
 
+  it("holds a part to the cut when its exit is at the clip's end or past it", async () => {
+    const item = customItem("function frame(t, $) { const M = motion($, t); return M.part('box', { at: 0, in: 'fade', box: { x: 100, y: 100, w: 50, h: 50 } }, $.rect(100, 100, 50, 50, { fill: '#f00' })); }", { duration: 3 });
+    const fading = async (t: number, beats?: Record<string, number>) => /opacity="0?\.\d/.test((await openSession(item, { width: 320, ...(beats ? { beats } : {}) })).runner.frame(t).svg);
+    // By default a part leaves in the clip's last moments.
+    expect(await fading(2.7)).toBe(true);
+    expect((await openSession(item, { width: 320 })).runner.frame(2.95).svg).toBe("");
+    // With "out" at the end or past it (a moment's is 600, and a film puts every held scene's there) nothing leaves:
+    // the last frame is the whole picture.
+    expect(await fading(2.98, { out: 600 })).toBe(false);
+    expect(await fading(2.98, { out: 3 })).toBe(false);
+    // An exit that begins inside the clip but would be cut off still starts early enough to finish.
+    expect(await fading(2.85, { out: 2.9 })).toBe(true);
+    // A moment from the library: just before its end it is the same picture as half a second earlier.
+    const stat = findItem("moments/stat-punch");
+    const s = await openSession(stat, { width: 480 });
+    expect(s.runner.frame(stat.duration.default - 0.04).svg).toBe(s.runner.frame(stat.duration.default - 0.6).svg);
+  });
+
   it("follows keyframes and emphasis hits", async () => {
     const box = customItem("function frame(t, $) { const M = motion($, t); return M.part('box', { keys: [{ t: 0, x: -100 }, { t: 1, x: 0 }], emphasis: 'shake@1.5' }, $.rect(100, 100, 50, 50, { fill: '#f00' })); }", { duration: 3 });
     const s = await openSession(box, { width: 320 });
@@ -370,7 +388,8 @@ describe("motion", () => {
   it("checks clean under many seeds, on 16:9 and 9:16", async () => {
     for (const item of lib.items) {
       for (const seed of [1, 2, 3, 5, 8, 13]) {
-        const rep = await checkItem(item, { seed, fps: 4, aspects: ["16:9", "9:16"], layout: false });
+        // Only the aspects the item is laid out for: one made for wide frames is not asked to stand tall.
+        const rep = await checkItem(item, { seed, fps: 4, aspects: (["16:9", "9:16"] as const).filter((a) => (item.aspects ?? ASPECT_NAMES).includes(a)), layout: false });
         const problems = rep.aspects.flatMap((a) => [...a.errors, ...a.warnings].map((m) => `${item.ref} seed ${seed} ${a.aspect}: ${m}`));
         expect(problems).toEqual([]);
       }

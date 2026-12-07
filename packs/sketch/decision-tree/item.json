@@ -1,0 +1,121 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "decision-tree",
+  "name": "Decision tree",
+  "description": "A decision worked out on sticky notes: the question is typed on the first note — slipping once and correcting itself if you give it a slip — two branches draw down to the answers, a cursor comes in and picks one, and what follows from it fans out underneath. It stands as a tree on a wide frame and a tall one alike.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "decision",
+    "tree",
+    "flowchart",
+    "sticky notes",
+    "branches",
+    "cursor",
+    "typing",
+    "choice",
+    "diagram"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 9,
+    "min": 7,
+    "max": 30
+  },
+  "props": {
+    "question": {
+      "type": "text",
+      "label": "Question",
+      "default": "Should we build it ourselves?",
+      "maxLength": 60
+    },
+    "mistype": {
+      "type": "text",
+      "label": "Slip typed first",
+      "default": "Shoud we biuld",
+      "maxLength": 60,
+      "description": "Typed, then corrected to the question; empty for none"
+    },
+    "leftLabel": {
+      "type": "text",
+      "label": "Left branch",
+      "default": "Yes",
+      "maxLength": 12
+    },
+    "left": {
+      "type": "text",
+      "label": "Left answer",
+      "default": "Build it in-house",
+      "maxLength": 40
+    },
+    "rightLabel": {
+      "type": "text",
+      "label": "Right branch",
+      "default": "No",
+      "maxLength": 12
+    },
+    "right": {
+      "type": "text",
+      "label": "Right answer",
+      "default": "Buy a tool",
+      "maxLength": 40
+    },
+    "pick": {
+      "type": "choice",
+      "label": "The cursor picks",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    },
+    "leaves": {
+      "type": "list",
+      "label": "What follows",
+      "of": {
+        "label": "text"
+      },
+      "default": [
+        {
+          "label": "Hire two engineers"
+        },
+        {
+          "label": "Ship in the autumn"
+        },
+        {
+          "label": "Own the roadmap"
+        }
+      ],
+      "minItems": 0,
+      "maxItems": 3
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "root": "the question",
+    "branches": "the branches",
+    "answers": "the two answers",
+    "cursor": "the cursor",
+    "leaves": "what follows"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_centre",
+      "text_covered"
+    ]
+  }
+}

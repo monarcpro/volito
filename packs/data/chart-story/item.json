@@ -1,0 +1,135 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "chart-story",
+  "name": "Chart story",
+  "description": "One chart that makes one point: bars that rise in order, a line drawn left to right over its filled area, a donut swept round, or progress bars filling — built from your rows in reading order, every value exact, with the one that matters in the accent and called out by its number.",
+  "category": "chart",
+  "tags": [
+    "chart",
+    "bars",
+    "line",
+    "donut",
+    "progress",
+    "proof",
+    "stats",
+    "callout",
+    "story"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "chart": {
+      "type": "choice",
+      "label": "Chart",
+      "options": [
+        "bars",
+        "line",
+        "donut",
+        "progress"
+      ],
+      "default": "bars"
+    },
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Checkout is where we lose them",
+      "maxLength": 60
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Sessions that drop at each step, last 30 days",
+      "maxLength": 90
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows (label: value)",
+      "of": {
+        "label": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "label": "Landing",
+          "value": 18
+        },
+        {
+          "label": "Product",
+          "value": 24
+        },
+        {
+          "label": "Cart",
+          "value": 31
+        },
+        {
+          "label": "Checkout",
+          "value": 64
+        },
+        {
+          "label": "Payment",
+          "value": 22
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 10
+    },
+    "emphasis": {
+      "type": "number",
+      "label": "Row that matters",
+      "default": 0,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "description": "Counted from 1; 0 picks the largest"
+    },
+    "max": {
+      "type": "number",
+      "label": "Full scale",
+      "default": 100,
+      "min": 0,
+      "max": 1000000000,
+      "step": 0.01,
+      "description": "What a full progress bar stands for"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "%",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "chart": "the chart",
+    "labels": "the labels and values",
+    "callout": "the called-out value"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

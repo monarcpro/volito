@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "morph",
+  "name": "Liquid morph",
+  "description": "A fixed lead and one word that keeps melting into the next: the letters blur, run together like liquid and set again as the new word. Give it two to six words.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "morph",
+    "gooey",
+    "liquid",
+    "word list",
+    "swap",
+    "blend"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "lead": {
+      "type": "text",
+      "label": "Fixed words before",
+      "default": "Made for",
+      "maxLength": 28
+    },
+    "words": {
+      "type": "list",
+      "label": "Words",
+      "default": [
+        "creators",
+        "founders",
+        "teachers",
+        "everyone"
+      ],
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "hold": {
+      "type": "number",
+      "label": "Seconds a word holds",
+      "default": 0.85,
+      "min": 0.3,
+      "max": 4,
+      "step": 0.05
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "lead": "the fixed words",
+    "word": "the word that morphs"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

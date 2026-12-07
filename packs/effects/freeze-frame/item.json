@@ -1,0 +1,108 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "freeze-frame",
+  "name": "Freeze frame",
+  "description": "Dressing for the moment you stop the picture: a flash on the hit, then a torn paper frame slaps down round the subject with tape at its corners, rays behind it, and a name card written out underneath. Freeze the clip on the hit in your editor and lay this over it.",
+  "category": "scene",
+  "tags": [
+    "effect",
+    "overlay",
+    "freeze",
+    "freeze frame",
+    "paper",
+    "tape",
+    "intro",
+    "character",
+    "name",
+    "collage",
+    "hit",
+    "stop"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 1,
+    "max": 30
+  },
+  "props": {
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 44,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "w": {
+      "type": "number",
+      "label": "Width (%)",
+      "default": 38,
+      "min": 10,
+      "max": 95,
+      "step": 1
+    },
+    "h": {
+      "type": "number",
+      "label": "Height (%)",
+      "default": 62,
+      "min": 10,
+      "max": 95,
+      "step": 1
+    },
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Meet Priya",
+      "maxLength": 30
+    },
+    "line": {
+      "type": "text",
+      "label": "Line",
+      "default": "runs on chai and deadlines",
+      "maxLength": 50
+    },
+    "look": {
+      "type": "choice",
+      "label": "Look",
+      "options": [
+        "paper",
+        "hit"
+      ],
+      "default": "paper",
+      "description": "paper: the frame, tape and card · hit: the flash and corner marks only, for a cut on the beat"
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Tilt (degrees)",
+      "default": -3,
+      "min": -15,
+      "max": 15,
+      "step": 0.5
+    }
+  },
+  "beats": {
+    "hit": 0.3
+  },
+  "fonts": [
+    "Permanent Marker:400",
+    "Patrick Hand:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_centre"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "glass-os",
+  "name": "Glass home screen",
+  "description": "A device whose whole interface is glass: on a phone, a home screen of frosted icons over a glowing wallpaper, a dock, and a notification that drops out of the top edge and settles; on a desktop, a glass menu bar, a window with a frosted sidebar, and a dock along the bottom. The camera eases in the whole time.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "glass",
+    "liquid glass",
+    "home screen",
+    "phone",
+    "desktop",
+    "dock",
+    "os",
+    "icons",
+    "wallpaper",
+    "device"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "device": {
+      "type": "choice",
+      "label": "Device",
+      "options": [
+        "phone",
+        "desktop"
+      ],
+      "default": "phone"
+    },
+    "title": {
+      "type": "text",
+      "label": "Notification or window title",
+      "default": "Design review",
+      "maxLength": 30
+    },
+    "line": {
+      "type": "text",
+      "label": "Its line",
+      "default": "Starts in 10 minutes",
+      "maxLength": 50
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline beside it",
+      "default": "Clear as glass",
+      "maxLength": 40
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "device": "the device",
+    "headline": "the headline"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

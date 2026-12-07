@@ -1,0 +1,70 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "typing",
+  "name": "Code typing",
+  "description": "A snippet types itself into an editor, token by token at a coder's pace, the caret riding the newest character and the syntax taking its colours as each word completes.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "typing",
+    "editor",
+    "caret",
+    "syntax",
+    "tutorial",
+    "live coding"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 2.5,
+    "max": 40
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Characters a second",
+      "default": 34,
+      "min": 8,
+      "max": 120,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

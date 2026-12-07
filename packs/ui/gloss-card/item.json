@@ -1,0 +1,66 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "gloss-card",
+  "name": "Gloss card",
+  "description": "A card lands with a small slam, catches one diagonal streak of light across its face, and then holds perfectly still: for the moment something is unlocked, won or earned.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "card",
+    "gloss",
+    "shine",
+    "celebration",
+    "badge",
+    "premium",
+    "unlock"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3.6,
+    "min": 2,
+    "max": 15
+  },
+  "props": {
+    "eyebrow": {
+      "type": "text",
+      "label": "Small label",
+      "default": "Unlocked",
+      "maxLength": 16
+    },
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Pro plan",
+      "maxLength": 22
+    },
+    "body": {
+      "type": "text",
+      "label": "Line",
+      "default": "Everything, with no watermark.",
+      "maxLength": 46
+    },
+    "angle": {
+      "type": "number",
+      "label": "Angle of the light",
+      "default": 24,
+      "min": -60,
+      "max": 60,
+      "step": 1
+    }
+  },
+  "parts": {
+    "card": "the card",
+    "gloss": "the streak of light"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

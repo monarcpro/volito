@@ -1,0 +1,163 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "arc-wall",
+  "name": "Arc wall",
+  "description": "Large cards standing in an arc round the camera, as if you were inside the ring: the one ahead faces you square, its neighbours turn in toward the middle and step back, and the wall rolls along one card at a time.",
+  "category": "scene",
+  "tags": [
+    "carousel",
+    "gallery",
+    "images",
+    "cards",
+    "arc",
+    "wall",
+    "vision",
+    "immersive",
+    "panorama",
+    "3d",
+    "spatial"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 3,
+    "max": 60
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "",
+      "maxLength": 28
+    },
+    "count": {
+      "type": "number",
+      "label": "Cards",
+      "default": 8,
+      "min": 5,
+      "max": 16,
+      "step": 1
+    },
+    "look": {
+      "type": "choice",
+      "label": "Look",
+      "options": [
+        "arc",
+        "deep",
+        "flat",
+        "close",
+        "panorama"
+      ],
+      "default": "arc",
+      "description": "arc: a gentle curve · deep: a tight one, neighbours well back · flat: nearly a row · close: one card fills the frame · panorama: many small cards across"
+    },
+    "pace": {
+      "type": "number",
+      "label": "Seconds a card",
+      "default": 1.3,
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "cards": {
+      "type": "list",
+      "label": "Cards",
+      "of": {
+        "title": "text",
+        "tag": "text"
+      },
+      "default": [
+        {
+          "title": "Morning light",
+          "tag": "Lookbook 01"
+        },
+        {
+          "title": "City nights",
+          "tag": "Lookbook 02"
+        },
+        {
+          "title": "Studio session",
+          "tag": "Behind the scenes"
+        },
+        {
+          "title": "Open road",
+          "tag": "Travel"
+        },
+        {
+          "title": "Quiet hours",
+          "tag": "Journal"
+        },
+        {
+          "title": "Summer drop",
+          "tag": "New in"
+        },
+        {
+          "title": "On location",
+          "tag": "Field notes"
+        },
+        {
+          "title": "Last look",
+          "tag": "Archive"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Shown when a card has no picture"
+    },
+    "image1": {
+      "type": "image",
+      "label": "Picture 1"
+    },
+    "image2": {
+      "type": "image",
+      "label": "Picture 2"
+    },
+    "image3": {
+      "type": "image",
+      "label": "Picture 3"
+    },
+    "image4": {
+      "type": "image",
+      "label": "Picture 4"
+    },
+    "image5": {
+      "type": "image",
+      "label": "Picture 5"
+    },
+    "image6": {
+      "type": "image",
+      "label": "Picture 6"
+    },
+    "image7": {
+      "type": "image",
+      "label": "Picture 7"
+    },
+    "image8": {
+      "type": "image",
+      "label": "Picture 8"
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the title",
+    "wall": "the cards",
+    "name": "the front card's name"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "audit": {
+    "allow": [
+      "text_covered",
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_past_edge"
+    ]
+  }
+}

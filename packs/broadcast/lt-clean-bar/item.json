@@ -1,0 +1,59 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lt-clean-bar",
+  "name": "Lower third — clean bar",
+  "description": "A clean card with an accent tab on its edge: the card wipes open from the tab, the name rises inside it and the role follows. Quiet enough for interviews and podcasts.",
+  "category": "lower-third",
+  "tags": [
+    "lower-third",
+    "overlay",
+    "podcast",
+    "interview",
+    "minimal",
+    "card"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Maya Lindqvist",
+      "maxLength": 30
+    },
+    "role": {
+      "type": "text",
+      "label": "Role",
+      "default": "Head of Product, Northwind",
+      "maxLength": 44
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "card": "the card",
+    "tab": "the accent tab",
+    "name": "the name",
+    "role": "the role"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "canopy-part",
+  "name": "Canopy",
+  "description": "You are looking up into leaves. They sway, then swing aside to left and right like a curtain of branches being pushed open, and the headline is standing in the clearing behind them, a few leaves still nodding at the edges of the frame.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "leaves",
+    "canopy",
+    "nature",
+    "part",
+    "reveal",
+    "foliage",
+    "organic",
+    "jungle",
+    "curtain"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Into the clearing",
+      "maxLength": 50
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "New season, out now",
+      "maxLength": 70
+    },
+    "leaves": {
+      "type": "number",
+      "label": "Leaves",
+      "default": 34,
+      "min": 12,
+      "max": 70,
+      "step": 1
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "line": "the headline",
+    "sub": "the line under it",
+    "leaves": "the leaves"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

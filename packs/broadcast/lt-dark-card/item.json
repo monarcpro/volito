@@ -1,0 +1,59 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lt-dark-card",
+  "name": "Lower third — dark card",
+  "description": "A charcoal card that slides up for bright footage: the name, an accent underline that draws beneath it, then the role.",
+  "category": "lower-third",
+  "tags": [
+    "lower-third",
+    "overlay",
+    "podcast",
+    "interview",
+    "dark",
+    "card"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Maya Lindqvist",
+      "maxLength": 30
+    },
+    "role": {
+      "type": "text",
+      "label": "Role",
+      "default": "Head of Product, Northwind",
+      "maxLength": 44
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "card": "the card",
+    "name": "the name",
+    "rule": "the underline",
+    "role": "the role"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

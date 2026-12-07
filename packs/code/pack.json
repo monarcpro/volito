@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "code",
+  "name": "MONARC Code",
+  "version": "1.0.0",
+  "description": "Code as the subject of a shot: a snippet typing itself, a diff, a line picked out, one version morphing into the next, a long file scrolling to the line that matters, a whole editor, a terminal running a command, and code built from particles or out of noise. Give it your own code; it is coloured for you.",
+  "author": "MONARC STUDIOS",
+  "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
+  "homepage": "https://volito.dev/docs/packs/code",
+  "style": "premiere",
+  "shared": "shared.js",
+  "items": [
+    "typing",
+    "diff",
+    "highlight",
+    "morph",
+    "scroll",
+    "editor",
+    "terminal",
+    "slab",
+    "particles",
+    "dissolve"
+  ]
+}

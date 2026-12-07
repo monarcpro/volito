@@ -1,0 +1,108 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "money-count",
+  "name": "Money count",
+  "description": "A figure of money climbing: the counter runs up from nothing to its total, slowing as it gets there, and the instant it lands it flashes green and throws up a burst of notes and coins that tumble away. It comes with its own sound — ticks on the way up and a chime at the top.",
+  "category": "chart",
+  "tags": [
+    "money",
+    "counter",
+    "count up",
+    "revenue",
+    "earnings",
+    "cash",
+    "finance",
+    "celebrate",
+    "sound"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "to": {
+      "type": "number",
+      "label": "Total",
+      "default": 10000,
+      "min": 0,
+      "max": 1000000000000,
+      "step": 0.01
+    },
+    "from": {
+      "type": "number",
+      "label": "From",
+      "default": 0,
+      "min": -1000000000000,
+      "max": 1000000000000,
+      "step": 0.01
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before the figure",
+      "default": "$",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After the figure",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "step": 1
+    },
+    "label": {
+      "type": "text",
+      "label": "Label",
+      "default": "Earned this month",
+      "maxLength": 40
+    },
+    "seconds": {
+      "type": "number",
+      "label": "Seconds to count",
+      "default": 2.2,
+      "min": 0.4,
+      "max": 12,
+      "step": 0.1
+    },
+    "burst": {
+      "type": "boolean",
+      "label": "Burst of money",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "label": "the label",
+    "figure": "the figure",
+    "burst": "the notes and coins"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

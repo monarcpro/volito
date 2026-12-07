@@ -13,10 +13,15 @@ function frame(t, $) {
   const capH = 80 * k;
   const room = { x: A.x, y: head.y, w: A.w, h: A.y + A.h - head.y - capH };
   const cw = Math.min(room.w * (A.tall ? 0.32 : 0.2), room.h * 0.4), ch = cw * 1.25;
-  const R = Math.min(room.w / 2 - cw * 0.4, room.w * 0.4);
+  let R = Math.min(room.w / 2 - cw * 0.4, room.w * 0.4);
   // Seen from above: the ring's back rises as far as the room allows, so it reads as a ring, not a row.
-  const tilt = Math.max(0.12, Math.min(0.42, (room.h - ch * 1.05) / (2 * R)));
-  const cx = W / 2, cy = room.y + (room.h - ch * 1.05) / 2 + ch * 0.55;
+  let tilt = Math.max(0.12, Math.min(0.42, (room.h - ch * 1.05) / (2 * R)));
+  let cx = W / 2, cy = room.y + (room.h - ch * 1.05) / 2 + ch * 0.55;
+  // The ring's shape: round as it stands, or tall, wide, set to one side, or so large only its near arc is in frame.
+  if (p.ring === "tall") { R *= 0.66; tilt = Math.max(0.3, Math.min(0.85, (room.h - ch * 1.05) / (2 * R))); }
+  else if (p.ring === "wide") { R = Math.min(room.w / 2 - cw * 0.2, room.w * 0.47); tilt *= 0.55; }
+  else if (p.ring === "right") { R *= 0.78; cx += room.w * 0.15; }
+  else if (p.ring === "large") { R *= 1.55; tilt = Math.min(0.5, tilt * 1.3); cy -= R * tilt * 0.55; }
   // The ring turns one card per `slot` seconds with eased swings.
   const slot = Math.max(0.6, Number(p.pace) || 1.1);
   const pos = swings(t, tin + 0.6, slot, 0.45) * (p.direction === "left" ? -1 : 1);

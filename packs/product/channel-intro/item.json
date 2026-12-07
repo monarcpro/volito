@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "channel-intro",
+  "name": "Channel intro",
+  "description": "A creator's opening card: the logo stamps onto a ruled board with a jolt, a small line says what this is, then gives way to the episode's title with an arrow chip beside it.",
+  "category": "title",
+  "tags": [
+    "product",
+    "demo",
+    "intro",
+    "channel",
+    "creator",
+    "youtube",
+    "logo",
+    "episode",
+    "title",
+    "opener"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Channel",
+      "default": "Northwind",
+      "maxLength": 18
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your logo",
+      "description": "A monogram when empty"
+    },
+    "kicker": {
+      "type": "text",
+      "label": "First line",
+      "default": "New this week",
+      "maxLength": 28
+    },
+    "title": {
+      "type": "text",
+      "label": "Episode title",
+      "default": "The edit that took four minutes",
+      "maxLength": 48
+    },
+    "number": {
+      "type": "text",
+      "label": "Chip",
+      "default": "EP 12",
+      "maxLength": 8
+    }
+  },
+  "parts": {
+    "board": "the ruled board",
+    "logo": "the logo stamp",
+    "kicker": "the first line",
+    "title": "the title and its chip"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -1,0 +1,3527 @@
+{
+ "about": "The registry: other names a graphic is known by, and what does that job in Volito — a graphic (item, with props when it is one look of it), a film transition, an example film, or something the motion kit does for every graphic.",
+ "count": 460,
+ "entries": [
+  {
+   "name": "agent-cursor",
+   "kind": "component",
+   "title": "Agent Cursor",
+   "how": "same",
+   "item": "cursors/agent-cursor"
+  },
+  {
+   "name": "animated-bar-chart",
+   "kind": "component",
+   "title": "Animated Bar Chart",
+   "how": "same",
+   "item": "essentials/bar-chart"
+  },
+  {
+   "name": "arc-motion-path",
+   "kind": "component",
+   "title": "Arc Motion Path",
+   "how": "new",
+   "item": "product/path-traveler"
+  },
+  {
+   "name": "ascii-render-pass",
+   "kind": "component",
+   "title": "ASCII Render Pass",
+   "how": "new",
+   "item": "effects/ascii-pass",
+   "note": "The picture shows through the letterforms of a screen laid over it; characters are not picked from the picture's own brightness."
+  },
+  {
+   "name": "ascii-trail-reveal",
+   "kind": "component",
+   "title": "ASCII Trail Reveal",
+   "how": "preset",
+   "item": "effects/ascii-pass",
+   "props": {
+    "mode": "sweep"
+   }
+  },
+  {
+   "name": "aurora-drift",
+   "kind": "component",
+   "title": "Aurora Drift",
+   "how": "same",
+   "item": "backdrops/aurora"
+  },
+  {
+   "name": "avatar-cloud",
+   "kind": "component",
+   "title": "Avatar Cloud",
+   "how": "new",
+   "item": "product/avatar-cloud"
+  },
+  {
+   "name": "avatar-group-hover",
+   "kind": "component",
+   "title": "Avatar Group Hover",
+   "how": "new",
+   "item": "ui/avatar-group"
+  },
+  {
+   "name": "badge-pop",
+   "kind": "component",
+   "title": "Badge Pop",
+   "how": "same",
+   "item": "ui/bell"
+  },
+  {
+   "name": "beat-accent",
+   "kind": "component",
+   "title": "Beat Accent",
+   "how": "new",
+   "item": "effects/beat-hit",
+   "note": "The flash, ring and streaks are an overlay; a scale pulse on the footage itself is the editor's."
+  },
+  {
+   "name": "beat-pulse-background",
+   "kind": "component",
+   "title": "Beat Pulse Background",
+   "how": "new",
+   "item": "backdrops/beat-pulse"
+  },
+  {
+   "name": "beat-timeline",
+   "kind": "component",
+   "title": "Beat Timeline",
+   "how": "kit",
+   "use": "beats in item.json and in a film scene (\"beats\": { \"hit\": 1.2 }) read with $.beat(name); a film places scenes by one another (\"start\": \"hook - 0.4\")"
+  },
+  {
+   "name": "before-after-wipe",
+   "kind": "component",
+   "title": "Before After Wipe",
+   "how": "same",
+   "item": "essentials/before-after"
+  },
+  {
+   "name": "blur-in",
+   "kind": "component",
+   "title": "Blur In",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "blur"
+   },
+   "note": "Volito has a graphic of its own called blur-in (captions/blur-in), and the bare name finds that one: ask for this as type/reveal --prop move=blur."
+  },
+  {
+   "name": "blur-out-up",
+   "kind": "component",
+   "title": "Blur Out Up",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "blur-out-up"
+   }
+  },
+  {
+   "name": "bottom-up-letters",
+   "kind": "component",
+   "title": "Bottom Up Letters",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "letters-up"
+   }
+  },
+  {
+   "name": "browser-device-stage",
+   "kind": "component",
+   "title": "Browser Device Stage",
+   "how": "new",
+   "item": "product/device-stage"
+  },
+  {
+   "name": "camera-rig-depth-stack",
+   "kind": "component",
+   "title": "Camera Rig Depth Stack",
+   "how": "new",
+   "item": "camera/depth-stack"
+  },
+  {
+   "name": "camera-scan-gate",
+   "kind": "component",
+   "title": "Camera Scan Gate",
+   "how": "new",
+   "item": "product/scan-gate"
+  },
+  {
+   "name": "camera-shake",
+   "kind": "component",
+   "title": "Camera Shake",
+   "how": "new",
+   "item": "camera/shake"
+  },
+  {
+   "name": "caption-blend-difference",
+   "kind": "component",
+   "title": "Blend Difference",
+   "how": "new",
+   "item": "type/invert",
+   "note": "a transparent overlay cannot blend with the footage under it, so the inversion is drawn against the graphic's own block"
+  },
+  {
+   "name": "caption-camera-follow",
+   "kind": "component",
+   "title": "Camera Follow Captions",
+   "how": "same",
+   "item": "captions/camera-follow"
+  },
+  {
+   "name": "caption-clip-wipe",
+   "kind": "component",
+   "title": "Clip Wipe",
+   "how": "same",
+   "item": "captions/wipe-on"
+  },
+  {
+   "name": "caption-editorial-emphasis",
+   "kind": "component",
+   "title": "Editorial Emphasis",
+   "how": "same",
+   "item": "captions/editorial"
+  },
+  {
+   "name": "caption-emoji-pop",
+   "kind": "component",
+   "title": "Emoji Pop",
+   "how": "same",
+   "item": "captions/icons",
+   "note": "icons on accent badges: Volito's faces carry no emoji"
+  },
+  {
+   "name": "caption-glitch-rgb",
+   "kind": "component",
+   "title": "Glitch RGB",
+   "how": "same",
+   "item": "captions/rgb-split"
+  },
+  {
+   "name": "caption-gradient-fill",
+   "kind": "component",
+   "title": "Gradient Fill",
+   "how": "same",
+   "item": "captions/gradient-fill"
+  },
+  {
+   "name": "caption-highlight",
+   "kind": "component",
+   "title": "Highlight",
+   "how": "same",
+   "item": "captions/tile-step"
+  },
+  {
+   "name": "caption-kinetic-slam",
+   "kind": "component",
+   "title": "Kinetic Slam",
+   "how": "same",
+   "item": "captions/slam"
+  },
+  {
+   "name": "caption-matrix-decode",
+   "kind": "component",
+   "title": "Matrix Decode",
+   "how": "same",
+   "item": "captions/scramble"
+  },
+  {
+   "name": "caption-neon-accent",
+   "kind": "component",
+   "title": "Neon Accent",
+   "how": "same",
+   "item": "captions/neon-tubes"
+  },
+  {
+   "name": "caption-neon-glow",
+   "kind": "component",
+   "title": "Neon Glow",
+   "how": "same",
+   "item": "captions/cursive-neon"
+  },
+  {
+   "name": "caption-parallax-layers",
+   "kind": "component",
+   "title": "Parallax Layers",
+   "how": "new",
+   "item": "type/parallax-layers",
+   "note": "The copies hang behind the word; putting the word behind a person needs a matte of them, which is the editor's."
+  },
+  {
+   "name": "caption-particle-burst",
+   "kind": "component",
+   "title": "Particle Burst",
+   "how": "same",
+   "item": "captions/burst"
+  },
+  {
+   "name": "caption-pill-karaoke",
+   "kind": "component",
+   "title": "Pill Karaoke",
+   "how": "same",
+   "item": "captions/karaoke"
+  },
+  {
+   "name": "caption-texture",
+   "kind": "component",
+   "title": "Texture",
+   "how": "new",
+   "item": "type/texture-fill"
+  },
+  {
+   "name": "caption-weight-shift",
+   "kind": "component",
+   "title": "Weight Shift",
+   "how": "same",
+   "item": "captions/weight-shift"
+  },
+  {
+   "name": "card-resize",
+   "kind": "component",
+   "title": "Card Resize",
+   "how": "new",
+   "item": "ui/card-expand"
+  },
+  {
+   "name": "caret-swap",
+   "kind": "component",
+   "title": "Caret Swap",
+   "how": "new",
+   "item": "type/caret-swap"
+  },
+  {
+   "name": "char-slam-explode",
+   "kind": "component",
+   "title": "Char Slam Explode",
+   "how": "new",
+   "item": "type/slam-assemble"
+  },
+  {
+   "name": "chart-story",
+   "kind": "component",
+   "title": "Chart Story",
+   "how": "new",
+   "item": "data/chart-story"
+  },
+  {
+   "name": "chat-message",
+   "kind": "component",
+   "title": "Chat Message",
+   "how": "same",
+   "item": "social/chat"
+  },
+  {
+   "name": "chat-thread",
+   "kind": "component",
+   "title": "Chat Thread",
+   "how": "same",
+   "item": "social/chat"
+  },
+  {
+   "name": "chromatic-aberration-wipe",
+   "kind": "component",
+   "title": "Chromatic Aberration Wipe",
+   "how": "transition",
+   "transition": "chromatic"
+  },
+  {
+   "name": "code-terminal-run",
+   "kind": "component",
+   "title": "Code Terminal Run",
+   "how": "new",
+   "item": "code/terminal"
+  },
+  {
+   "name": "colorama-wipe",
+   "kind": "component",
+   "title": "Colorama Wipe",
+   "how": "new",
+   "item": "type/colorama-wipe"
+  },
+  {
+   "name": "comparison-split",
+   "kind": "component",
+   "title": "Comparison Split",
+   "how": "same",
+   "item": "essentials/before-after"
+  },
+  {
+   "name": "confetti",
+   "kind": "component",
+   "title": "Confetti",
+   "how": "new",
+   "item": "effects/confetti"
+  },
+  {
+   "name": "conic-progress-ring",
+   "kind": "component",
+   "title": "Conic Progress Ring",
+   "how": "preset",
+   "item": "essentials/stat",
+   "props": {
+    "chart": "ring"
+   }
+  },
+  {
+   "name": "constellation-hub",
+   "kind": "component",
+   "title": "Constellation Hub",
+   "how": "new",
+   "item": "product/hub"
+  },
+  {
+   "name": "count-up",
+   "kind": "component",
+   "title": "Count Up",
+   "how": "preset",
+   "item": "essentials/stat",
+   "props": {
+    "chart": "none"
+   }
+  },
+  {
+   "name": "cta-close",
+   "kind": "component",
+   "title": "CTA Close",
+   "how": "same",
+   "item": "moments/cta-button"
+  },
+  {
+   "name": "cta-lockup",
+   "kind": "component",
+   "title": "CTA Lockup",
+   "how": "same",
+   "item": "moments/cta-button"
+  },
+  {
+   "name": "cursor-annotate",
+   "kind": "component",
+   "title": "Annotate Cursor",
+   "how": "new",
+   "item": "cursors/annotate-pen"
+  },
+  {
+   "name": "cursor-context-menu",
+   "kind": "component",
+   "title": "Context Menu Cursor",
+   "how": "same",
+   "item": "cursors/context-menu"
+  },
+  {
+   "name": "cursor-drag-drop",
+   "kind": "component",
+   "title": "Drag and Drop Cursor",
+   "how": "same",
+   "item": "cursors/drag-drop"
+  },
+  {
+   "name": "cursor-glyph-trail",
+   "kind": "component",
+   "title": "Cursor Glyph Trail",
+   "how": "new",
+   "item": "cursors/glyph-trail"
+  },
+  {
+   "name": "cursor-marquee-select",
+   "kind": "component",
+   "title": "Marquee Select Cursor",
+   "how": "new",
+   "item": "cursors/marquee-select"
+  },
+  {
+   "name": "cursor-text-select",
+   "kind": "component",
+   "title": "Text Select Cursor",
+   "how": "same",
+   "item": "cursors/text-select"
+  },
+  {
+   "name": "cursor-zoom-follow",
+   "kind": "component",
+   "title": "Zoom Follow Cursor",
+   "how": "new",
+   "item": "product/zoom-follow"
+  },
+  {
+   "name": "curtain-reveal",
+   "kind": "component",
+   "title": "Curtain Reveal",
+   "how": "new",
+   "item": "transitions/curtain"
+  },
+  {
+   "name": "cut-the-curve",
+   "kind": "component",
+   "title": "Cut the Curve",
+   "how": "transition",
+   "transition": "whip"
+  },
+  {
+   "name": "dart-cursor",
+   "kind": "component",
+   "title": "Dart Cursor",
+   "how": "new",
+   "item": "cursors/dart"
+  },
+  {
+   "name": "decline-chart",
+   "kind": "component",
+   "title": "Decline Chart",
+   "how": "new",
+   "item": "data/decline"
+  },
+  {
+   "name": "device-frame-stage",
+   "kind": "component",
+   "title": "Device Frame Stage",
+   "how": "preset",
+   "item": "product/device-stage",
+   "props": {
+    "device": "phone"
+   }
+  },
+  {
+   "name": "directional-wipe",
+   "kind": "component",
+   "title": "Directional Wipe",
+   "how": "transition",
+   "transition": "slide"
+  },
+  {
+   "name": "drift-hold",
+   "kind": "component",
+   "title": "Drift Hold",
+   "how": "new",
+   "item": "camera/drift-hold"
+  },
+  {
+   "name": "dynamic-grid",
+   "kind": "component",
+   "title": "Dynamic Grid",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "graph"
+   }
+  },
+  {
+   "name": "echo-smear",
+   "kind": "component",
+   "title": "Echo Smear",
+   "how": "preset",
+   "item": "type/echo-trail",
+   "props": {
+    "look": "smear"
+   }
+  },
+  {
+   "name": "echo-trail",
+   "kind": "component",
+   "title": "Echo Trail",
+   "how": "new",
+   "item": "type/echo-trail"
+  },
+  {
+   "name": "extended-keyframe",
+   "kind": "component",
+   "title": "Extended Keyframe",
+   "how": "kit",
+   "use": "a move that never quite lands: in: \"slide\", ease: \"cubic(0.02,0.82,0.12,1)\" with dur as long as the part holds, and blur: true",
+   "item": "type/reveal"
+  },
+  {
+   "name": "facet-morph",
+   "kind": "component",
+   "title": "Facet Morph",
+   "how": "new",
+   "item": "backdrops/facet-morph"
+  },
+  {
+   "name": "fade-through",
+   "kind": "component",
+   "title": "Fade Through",
+   "how": "transition",
+   "transition": "through"
+  },
+  {
+   "name": "filmed-screen",
+   "kind": "component",
+   "title": "Filmed Screen",
+   "how": "new",
+   "item": "camera/filmed-screen"
+  },
+  {
+   "name": "focus-blur-resolve",
+   "kind": "component",
+   "title": "Focus Blur Resolve",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "focus"
+   }
+  },
+  {
+   "name": "focus-rack",
+   "kind": "component",
+   "title": "Focus Rack",
+   "how": "new",
+   "item": "camera/focus-rack"
+  },
+  {
+   "name": "focus-swap",
+   "kind": "component",
+   "title": "Focus Swap",
+   "how": "new",
+   "item": "ui/focus-swap"
+  },
+  {
+   "name": "gesture-tap",
+   "kind": "component",
+   "title": "Gesture Tap",
+   "how": "preset",
+   "item": "cursors/touch",
+   "props": {
+    "label": "Follow",
+    "done": "Following"
+   }
+  },
+  {
+   "name": "gloss-sweep",
+   "kind": "component",
+   "title": "Gloss Sweep",
+   "how": "new",
+   "item": "ui/gloss-card"
+  },
+  {
+   "name": "grade-split-reveal",
+   "kind": "component",
+   "title": "Grade Split Reveal",
+   "how": "same",
+   "item": "essentials/before-after",
+   "note": "Give it the flat still and the graded one as its two pictures."
+  },
+  {
+   "name": "grain-field",
+   "kind": "component",
+   "title": "Grain Field",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "dots"
+   }
+  },
+  {
+   "name": "grain-overlay",
+   "kind": "component",
+   "title": "Grain Overlay",
+   "how": "same",
+   "item": "effects/grain"
+  },
+  {
+   "name": "grid-card-assemble",
+   "kind": "component",
+   "title": "Grid Card Assemble",
+   "how": "new",
+   "item": "product/card-grid"
+  },
+  {
+   "name": "grid-pixelate-wipe",
+   "kind": "component",
+   "title": "Grid Pixelate Wipe",
+   "how": "transition",
+   "transition": "transitions/pixels"
+  },
+  {
+   "name": "halftone-dissolve",
+   "kind": "component",
+   "title": "Halftone Dissolve",
+   "how": "transition",
+   "transition": "halftone"
+  },
+  {
+   "name": "headline-slam",
+   "kind": "component",
+   "title": "Headline Slam",
+   "how": "new",
+   "item": "type/headline-slam"
+  },
+  {
+   "name": "hw-arrow",
+   "kind": "component",
+   "title": "Hand-Drawn Arrow",
+   "how": "preset",
+   "item": "annotate/arrow",
+   "props": {
+    "look": "marker"
+   }
+  },
+  {
+   "name": "hw-boil",
+   "kind": "component",
+   "title": "Hand-Drawn Boil",
+   "how": "kit",
+   "use": "$.boil(t, { amp, fps }, ...children) and the boil option of $.hand shapes",
+   "item": "annotate/circle"
+  },
+  {
+   "name": "hw-box-label",
+   "kind": "component",
+   "title": "Hand-Drawn Box Label",
+   "how": "preset",
+   "item": "annotate/box-label",
+   "props": {
+    "look": "marker"
+   }
+  },
+  {
+   "name": "hw-callout-circle",
+   "kind": "component",
+   "title": "Scribble Callout Circle",
+   "how": "preset",
+   "item": "annotate/circle",
+   "props": {
+    "look": "marker"
+   }
+  },
+  {
+   "name": "hw-underline",
+   "kind": "component",
+   "title": "Squiggle Marks",
+   "how": "preset",
+   "item": "annotate/highlight",
+   "props": {
+    "mode": "underline"
+   }
+  },
+  {
+   "name": "icon-morph-beat",
+   "kind": "component",
+   "title": "Icon Morph Beat",
+   "how": "new",
+   "item": "ui/icon-morph"
+  },
+  {
+   "name": "icon-swap",
+   "kind": "component",
+   "title": "Icon Swap",
+   "how": "new",
+   "item": "ui/icon-swap"
+  },
+  {
+   "name": "ink-bleed-reveal",
+   "kind": "component",
+   "title": "Ink Bleed Reveal",
+   "how": "new",
+   "item": "type/ink-bleed"
+  },
+  {
+   "name": "inline-highlight",
+   "kind": "component",
+   "title": "Inline Highlight",
+   "how": "same",
+   "item": "type/key-phrase"
+  },
+  {
+   "name": "input-feedback",
+   "kind": "component",
+   "title": "Input Feedback",
+   "how": "new",
+   "item": "ui/input-feedback"
+  },
+  {
+   "name": "iris-reveal",
+   "kind": "component",
+   "title": "Iris Reveal",
+   "how": "transition",
+   "transition": "iris"
+  },
+  {
+   "name": "keyframe-scrub-stack",
+   "kind": "component",
+   "title": "Keyframe Scrub Stack",
+   "how": "new",
+   "item": "ui/card-stack"
+  },
+  {
+   "name": "kinetic-center-build",
+   "kind": "component",
+   "title": "Kinetic Center Build",
+   "how": "new",
+   "item": "type/center-build"
+  },
+  {
+   "name": "kinetic-type-swap",
+   "kind": "component",
+   "title": "Kinetic Type Swap",
+   "how": "same",
+   "item": "type/word-swap"
+  },
+  {
+   "name": "light-sweep-pass",
+   "kind": "component",
+   "title": "Light Sweep Pass",
+   "how": "new",
+   "item": "effects/light-sweep"
+  },
+  {
+   "name": "line-by-line-slide",
+   "kind": "component",
+   "title": "Line-by-Line Slide",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "lines-slide"
+   }
+  },
+  {
+   "name": "line-swap",
+   "kind": "component",
+   "title": "Line Swap",
+   "how": "preset",
+   "item": "type/swap",
+   "props": {
+    "move": "line-mask"
+   }
+  },
+  {
+   "name": "locked-nucleus-orbit",
+   "kind": "component",
+   "title": "Locked Nucleus Orbit",
+   "how": "new",
+   "item": "product/orbit"
+  },
+  {
+   "name": "logo-brand-close",
+   "kind": "component",
+   "title": "Logo Brand Close",
+   "how": "new",
+   "item": "type/wordmark-close"
+  },
+  {
+   "name": "logo-sting",
+   "kind": "component",
+   "title": "Logo Sting",
+   "how": "same",
+   "item": "essentials/logo-sting"
+  },
+  {
+   "name": "logo-wall",
+   "kind": "component",
+   "title": "Logo Wall",
+   "how": "same",
+   "item": "essentials/logo-wall"
+  },
+  {
+   "name": "magnetic-cursor",
+   "kind": "component",
+   "title": "Magnetic Cursor",
+   "how": "new",
+   "item": "cursors/magnetic"
+  },
+  {
+   "name": "marker-checklist-card",
+   "kind": "component",
+   "title": "Marker Checklist Card",
+   "how": "new",
+   "item": "sketch/checklist-card"
+  },
+  {
+   "name": "marker-highlight",
+   "kind": "component",
+   "title": "Marker Highlight",
+   "how": "same",
+   "item": "type/key-phrase"
+  },
+  {
+   "name": "match-cut",
+   "kind": "component",
+   "title": "Match Cut",
+   "how": "transition",
+   "transition": "zoom",
+   "note": "a cross zoom changes scenes at its fastest moment; what matches across the cut is yours to line up"
+  },
+  {
+   "name": "matrix-decode",
+   "kind": "component",
+   "title": "Matrix Decode",
+   "how": "same",
+   "item": "type/decode"
+  },
+  {
+   "name": "menu-morph",
+   "kind": "component",
+   "title": "Menu Morph",
+   "how": "new",
+   "item": "ui/menu-morph"
+  },
+  {
+   "name": "mesh-gradient-bg",
+   "kind": "component",
+   "title": "Mesh Gradient Background",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "mesh"
+   }
+  },
+  {
+   "name": "micro-transitions",
+   "kind": "component",
+   "title": "Micro Transitions",
+   "how": "new",
+   "item": "ui/micro"
+  },
+  {
+   "name": "mk-emphasis-type",
+   "kind": "component",
+   "title": "Background Emphasis Type",
+   "how": "new",
+   "item": "type/ghost-word"
+  },
+  {
+   "name": "mk-usage-arc",
+   "kind": "component",
+   "title": "Hairline Arc Gauge",
+   "how": "preset",
+   "item": "essentials/stat",
+   "props": {
+    "chart": "ring"
+   }
+  },
+  {
+   "name": "modal-morph",
+   "kind": "component",
+   "title": "Modal Morph",
+   "how": "preset",
+   "item": "ui/card-expand",
+   "props": {
+    "to": "modal"
+   }
+  },
+  {
+   "name": "morph-swap",
+   "kind": "component",
+   "title": "Morph Swap",
+   "how": "transition",
+   "transition": "swap"
+  },
+  {
+   "name": "morph-text",
+   "kind": "component",
+   "title": "Morph Text",
+   "how": "new",
+   "item": "type/morph"
+  },
+  {
+   "name": "motion-blur",
+   "kind": "component",
+   "title": "Motion Blur",
+   "how": "kit",
+   "use": "volito render --motion-blur [--shutter 180] [--blur-samples 12], and blur: true on any part's move"
+  },
+  {
+   "name": "multi-device-splay",
+   "kind": "component",
+   "title": "Multi Device Splay",
+   "how": "new",
+   "item": "product/multi-device"
+  },
+  {
+   "name": "multiplayer-cursors",
+   "kind": "component",
+   "title": "Multiplayer Cursors",
+   "how": "same",
+   "item": "cursors/multiplayer"
+  },
+  {
+   "name": "native-notification-pop",
+   "kind": "component",
+   "title": "Native Notification Pop",
+   "how": "same",
+   "item": "social/notification"
+  },
+  {
+   "name": "notes-typing",
+   "kind": "component",
+   "title": "Notes Typing",
+   "how": "new",
+   "item": "product/notes-typing"
+  },
+  {
+   "name": "notification-pileup",
+   "kind": "component",
+   "title": "Notification Pileup",
+   "how": "same",
+   "item": "social/notifications"
+  },
+  {
+   "name": "notification-stack",
+   "kind": "component",
+   "title": "Notification Stack",
+   "how": "same",
+   "item": "social/notifications"
+  },
+  {
+   "name": "number-pop-in",
+   "kind": "component",
+   "title": "Number Pop In",
+   "how": "new",
+   "item": "type/number-pop"
+  },
+  {
+   "name": "number-wheel",
+   "kind": "component",
+   "title": "Number Wheel",
+   "how": "new",
+   "item": "type/number-wheel"
+  },
+  {
+   "name": "offset-path-traveler",
+   "kind": "component",
+   "title": "Offset Path Traveler",
+   "how": "preset",
+   "item": "product/path-traveler",
+   "props": {
+    "path": "s-curve"
+   }
+  },
+  {
+   "name": "onboarding-stepper-flow",
+   "kind": "component",
+   "title": "Onboarding Stepper Flow",
+   "how": "new",
+   "item": "product/stepper"
+  },
+  {
+   "name": "ordered-dither-pass",
+   "kind": "component",
+   "title": "Ordered Dither Pass",
+   "how": "new",
+   "item": "effects/dither-pass"
+  },
+  {
+   "name": "outline-draw",
+   "kind": "component",
+   "title": "Outline Draw",
+   "how": "preset",
+   "item": "annotate/highlight",
+   "props": {
+    "mode": "box"
+   },
+   "note": "Volito has a graphic of its own called outline-draw (type/outline-draw), and the bare name finds that one: ask for this as annotate/highlight."
+  },
+  {
+   "name": "oversized-cursor",
+   "kind": "component",
+   "title": "Oversized Cursor",
+   "how": "new",
+   "item": "cursors/oversized"
+  },
+  {
+   "name": "overwhelm-surround",
+   "kind": "component",
+   "title": "Overwhelm Surround",
+   "how": "new",
+   "item": "product/overwhelm"
+  },
+  {
+   "name": "page-slide",
+   "kind": "component",
+   "title": "Page Slide",
+   "how": "transition",
+   "transition": "push"
+  },
+  {
+   "name": "pan-stations",
+   "kind": "component",
+   "title": "Pan Stations",
+   "how": "new",
+   "item": "camera/pan-stations"
+  },
+  {
+   "name": "panel-reveal",
+   "kind": "component",
+   "title": "Panel Reveal",
+   "how": "new",
+   "item": "ui/accordion"
+  },
+  {
+   "name": "paper-collage-reveal",
+   "kind": "component",
+   "title": "Paper Collage Reveal",
+   "how": "new",
+   "item": "transitions/paper-scraps"
+  },
+  {
+   "name": "parallax-device-dive",
+   "kind": "component",
+   "title": "Parallax Device Dive",
+   "how": "new",
+   "item": "camera/device-dive"
+  },
+  {
+   "name": "parallax-unzoom",
+   "kind": "component",
+   "title": "Parallax Unzoom",
+   "how": "preset",
+   "item": "camera/zoom-cards",
+   "props": {
+    "direction": "zoom out"
+   }
+  },
+  {
+   "name": "parallax-zoom",
+   "kind": "component",
+   "title": "Parallax Zoom",
+   "how": "new",
+   "item": "camera/zoom-cards"
+  },
+  {
+   "name": "particle-image-reveal",
+   "kind": "component",
+   "title": "Particle Image Reveal",
+   "how": "new",
+   "item": "effects/particle-reveal"
+  },
+  {
+   "name": "particle-text-dissolve",
+   "kind": "component",
+   "title": "Particle Text Dissolve",
+   "how": "new",
+   "item": "type/particle-text"
+  },
+  {
+   "name": "pendulum-swing",
+   "kind": "component",
+   "title": "Pendulum Swing",
+   "how": "new",
+   "item": "type/hanging-sign"
+  },
+  {
+   "name": "per-word-crossfade",
+   "kind": "component",
+   "title": "Per-Word Crossfade",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "crossfade"
+   }
+  },
+  {
+   "name": "per-word-rise",
+   "kind": "component",
+   "title": "Per Word Rise",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "rise"
+   }
+  },
+  {
+   "name": "perspective-marquee",
+   "kind": "component",
+   "title": "Perspective Marquee",
+   "how": "new",
+   "item": "type/perspective-marquee"
+  },
+  {
+   "name": "physical-exit",
+   "kind": "component",
+   "title": "Physical Exit",
+   "how": "new",
+   "item": "ui/card-exit"
+  },
+  {
+   "name": "press-ripple",
+   "kind": "component",
+   "title": "Press Ripple",
+   "how": "same",
+   "item": "promo/cta"
+  },
+  {
+   "name": "pull-back-reveal",
+   "kind": "component",
+   "title": "Pull Back Reveal",
+   "how": "new",
+   "item": "camera/pull-back"
+  },
+  {
+   "name": "pull-to-refresh",
+   "kind": "component",
+   "title": "Pull to Refresh",
+   "how": "new",
+   "item": "cursors/pull-to-refresh"
+  },
+  {
+   "name": "push-in",
+   "kind": "component",
+   "title": "Push In",
+   "how": "new",
+   "item": "camera/push-in"
+  },
+  {
+   "name": "radial-surround",
+   "kind": "component",
+   "title": "Radial Surround",
+   "how": "new",
+   "item": "product/surround"
+  },
+  {
+   "name": "rgb-glitch-text",
+   "kind": "component",
+   "title": "RGB Glitch Text",
+   "how": "same",
+   "item": "effects/chromatic"
+  },
+  {
+   "name": "rubber-band-bumper",
+   "kind": "component",
+   "title": "Rubber Band Bumper",
+   "how": "transition",
+   "transition": "elastic"
+  },
+  {
+   "name": "scan-band",
+   "kind": "component",
+   "title": "Scan Band",
+   "how": "new",
+   "item": "type/scan-band"
+  },
+  {
+   "name": "scramble-reveal",
+   "kind": "component",
+   "title": "Scramble Reveal",
+   "how": "same",
+   "item": "type/decode"
+  },
+  {
+   "name": "screen-flow-carousel",
+   "kind": "component",
+   "title": "Screen Flow Carousel",
+   "how": "new",
+   "item": "product/screen-flow"
+  },
+  {
+   "name": "scroll-camera-story",
+   "kind": "component",
+   "title": "Scroll Camera Story",
+   "how": "new",
+   "item": "camera/scroll-story"
+  },
+  {
+   "name": "scroll-feed",
+   "kind": "component",
+   "title": "Scroll Feed",
+   "how": "new",
+   "item": "product/scroll-feed"
+  },
+  {
+   "name": "segmentation-flood",
+   "kind": "component",
+   "title": "Segmentation Flood",
+   "how": "new",
+   "item": "product/segmentation"
+  },
+  {
+   "name": "separator",
+   "kind": "component",
+   "title": "Separator",
+   "how": "kit",
+   "use": "$.line(x1, y1, x2, y2, { p }) draws a rule on from 0 to 1"
+  },
+  {
+   "name": "settings-toggle-flow",
+   "kind": "component",
+   "title": "Settings Toggle Flow",
+   "how": "new",
+   "item": "product/settings-flow"
+  },
+  {
+   "name": "shared-axis-y",
+   "kind": "component",
+   "title": "Shared Axis Y",
+   "how": "preset",
+   "item": "type/swap",
+   "props": {
+    "move": "axis-y"
+   }
+  },
+  {
+   "name": "shared-axis-z",
+   "kind": "component",
+   "title": "Shared Axis Z",
+   "how": "preset",
+   "item": "type/swap",
+   "props": {
+    "move": "axis-z"
+   }
+  },
+  {
+   "name": "sheet-spring-up",
+   "kind": "component",
+   "title": "Sheet Spring-Up",
+   "how": "new",
+   "item": "ui/sheet"
+  },
+  {
+   "name": "shimmer-sweep",
+   "kind": "component",
+   "title": "Shimmer Sweep",
+   "how": "same",
+   "item": "type/shimmer"
+  },
+  {
+   "name": "shutter-slam",
+   "kind": "component",
+   "title": "Shutter Slam",
+   "how": "new",
+   "item": "type/shutter-slam"
+  },
+  {
+   "name": "signup-flow",
+   "kind": "component",
+   "title": "Signup Flow",
+   "how": "new",
+   "item": "product/signup-flow"
+  },
+  {
+   "name": "skeleton-reveal",
+   "kind": "component",
+   "title": "Skeleton Reveal",
+   "how": "new",
+   "item": "ui/skeleton"
+  },
+  {
+   "name": "slit-scan-reveal",
+   "kind": "component",
+   "title": "Slit Scan Reveal",
+   "how": "new",
+   "item": "type/slit-scan"
+  },
+  {
+   "name": "slot-machine-roll",
+   "kind": "component",
+   "title": "Slot Machine Roll",
+   "how": "same",
+   "item": "type/slot"
+  },
+  {
+   "name": "social-proof-card",
+   "kind": "component",
+   "title": "Social Proof Card",
+   "how": "new",
+   "item": "product/app-proof"
+  },
+  {
+   "name": "soft-blob-touch",
+   "kind": "component",
+   "title": "Soft Blob Touch",
+   "how": "new",
+   "item": "product/soft-blob"
+  },
+  {
+   "name": "soft-blur-in",
+   "kind": "component",
+   "title": "Soft Blur In",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "soft-blur"
+   }
+  },
+  {
+   "name": "split-tilt-cards",
+   "kind": "component",
+   "title": "Split Tilt Cards",
+   "how": "new",
+   "item": "product/split-cards"
+  },
+  {
+   "name": "spotlight-card",
+   "kind": "component",
+   "title": "Spotlight Card",
+   "how": "preset",
+   "item": "ui/hover-card",
+   "props": {
+    "effect": "spotlight"
+   }
+  },
+  {
+   "name": "spring-pop",
+   "kind": "component",
+   "title": "Spring Pop",
+   "how": "kit",
+   "use": "in: \"pop\" on any part (M.part(name, { in: \"pop\" }, …))",
+   "item": "promo/sale-badge"
+  },
+  {
+   "name": "spring-stack-shuffle",
+   "kind": "component",
+   "title": "Spring Stack Shuffle",
+   "how": "new",
+   "item": "product/stack-shuffle"
+  },
+  {
+   "name": "stagger-cascade",
+   "kind": "component",
+   "title": "Stagger Cascade",
+   "how": "preset",
+   "item": "product/card-grid",
+   "props": {
+    "order": "reading"
+   }
+  },
+  {
+   "name": "stagger-lattice",
+   "kind": "component",
+   "title": "Stagger Lattice",
+   "how": "preset",
+   "item": "product/card-grid",
+   "props": {
+    "order": "center"
+   }
+  },
+  {
+   "name": "staggered-fade-up",
+   "kind": "component",
+   "title": "Staggered Fade Up",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "fade-up"
+   }
+  },
+  {
+   "name": "star-rating-fill",
+   "kind": "component",
+   "title": "Star Rating Fill",
+   "how": "same",
+   "item": "social/rating"
+  },
+  {
+   "name": "state-chip-rail",
+   "kind": "component",
+   "title": "State Chip Rail",
+   "how": "new",
+   "item": "product/state-chips"
+  },
+  {
+   "name": "sticky-mock-swap",
+   "kind": "component",
+   "title": "Sticky Mock Swap",
+   "how": "new",
+   "item": "product/sticky-swap"
+  },
+  {
+   "name": "stitched-text-draw",
+   "kind": "component",
+   "title": "Stitched Text Draw",
+   "how": "new",
+   "item": "sketch/stitched-text"
+  },
+  {
+   "name": "stop-motion-cadence",
+   "kind": "component",
+   "title": "Stop Motion Cadence",
+   "how": "new",
+   "item": "sketch/stop-motion"
+  },
+  {
+   "name": "store-badge-lockup",
+   "kind": "component",
+   "title": "Store Badge Lockup",
+   "how": "new",
+   "item": "product/store-badges",
+   "note": "plain badges drawn by Volito, not the stores' own artwork"
+  },
+  {
+   "name": "streaming-text",
+   "kind": "component",
+   "title": "Streaming Text",
+   "how": "same",
+   "item": "type/stream"
+  },
+  {
+   "name": "strikethrough-replace",
+   "kind": "component",
+   "title": "Strikethrough Replace",
+   "how": "new",
+   "item": "type/strike-replace"
+  },
+  {
+   "name": "success-check",
+   "kind": "component",
+   "title": "Success Check",
+   "how": "new",
+   "item": "ui/success-check"
+  },
+  {
+   "name": "svg-line-draw-loader",
+   "kind": "component",
+   "title": "SVG Line Draw Loader",
+   "how": "new",
+   "item": "ui/line-loader"
+  },
+  {
+   "name": "svg-mask-reveal",
+   "kind": "component",
+   "title": "SVG Mask Reveal",
+   "how": "new",
+   "item": "type/mask-reveal"
+  },
+  {
+   "name": "svg-stroke-trace",
+   "kind": "component",
+   "title": "SVG Stroke Trace",
+   "how": "new",
+   "item": "sketch/stroke-trace"
+  },
+  {
+   "name": "swipe-rail",
+   "kind": "component",
+   "title": "Swipe Rail",
+   "how": "new",
+   "item": "cursors/swipe-rail"
+  },
+  {
+   "name": "tabs-slide-indicator",
+   "kind": "component",
+   "title": "Tabs Slide Indicator",
+   "how": "new",
+   "item": "ui/tabs"
+  },
+  {
+   "name": "telemetry-hud",
+   "kind": "component",
+   "title": "Telemetry HUD",
+   "how": "new",
+   "item": "product/telemetry-hud"
+  },
+  {
+   "name": "terminal-simulator",
+   "kind": "component",
+   "title": "Terminal Simulator",
+   "how": "new",
+   "item": "code/terminal"
+  },
+  {
+   "name": "testimonial-card",
+   "kind": "component",
+   "title": "Testimonial Card",
+   "how": "same",
+   "item": "moments/testimonial"
+  },
+  {
+   "name": "testimonial-proof-card",
+   "kind": "component",
+   "title": "Testimonial Proof Card",
+   "how": "same",
+   "item": "moments/testimonial"
+  },
+  {
+   "name": "text-match-cut",
+   "kind": "component",
+   "title": "Text Match Cut",
+   "how": "preset",
+   "item": "type/swap",
+   "props": {
+    "move": "match-scale"
+   }
+  },
+  {
+   "name": "text-shimmer",
+   "kind": "component",
+   "title": "Text Shimmer",
+   "how": "same",
+   "item": "type/shimmer"
+  },
+  {
+   "name": "text-stagger",
+   "kind": "component",
+   "title": "Text Stagger",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "stagger"
+   }
+  },
+  {
+   "name": "text-state-swap",
+   "kind": "component",
+   "title": "Text State Swap",
+   "how": "preset",
+   "item": "type/swap",
+   "props": {
+    "move": "blur-lift"
+   }
+  },
+  {
+   "name": "texture-mask-text",
+   "kind": "component",
+   "title": "Texture Mask Text",
+   "how": "new",
+   "item": "type/texture-fill",
+   "note": "six textures drawn from noise, not picture files"
+  },
+  {
+   "name": "three-orbiting-cards",
+   "kind": "component",
+   "title": "Three Orbiting Cards",
+   "how": "same",
+   "item": "carousels/orbit-carousel"
+  },
+  {
+   "name": "ticker-takeover",
+   "kind": "component",
+   "title": "Ticker Takeover",
+   "how": "new",
+   "item": "type/ticker-takeover"
+  },
+  {
+   "name": "tilt-card",
+   "kind": "component",
+   "title": "Tilt Card",
+   "how": "new",
+   "item": "ui/hover-card"
+  },
+  {
+   "name": "titlecard-calm",
+   "kind": "component",
+   "title": "Titlecard Calm",
+   "how": "preset",
+   "item": "type/title-calm",
+   "props": {
+    "rule": false
+   }
+  },
+  {
+   "name": "titlecard-lockup",
+   "kind": "component",
+   "title": "Titlecard Lockup",
+   "how": "new",
+   "item": "type/title-calm"
+  },
+  {
+   "name": "toggle-flip",
+   "kind": "component",
+   "title": "Toggle Flip",
+   "how": "same",
+   "item": "ui/toggle"
+  },
+  {
+   "name": "top-down-letters",
+   "kind": "component",
+   "title": "Top-Down Letters",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "letters-down"
+   }
+  },
+  {
+   "name": "torn-paper-rip",
+   "kind": "component",
+   "title": "Torn Paper Rip",
+   "how": "new",
+   "item": "transitions/paper-rip"
+  },
+  {
+   "name": "touch-indicator",
+   "kind": "component",
+   "title": "Touch Indicator",
+   "how": "new",
+   "item": "cursors/touch"
+  },
+  {
+   "name": "tracing-beam",
+   "kind": "component",
+   "title": "Tracing Beam",
+   "how": "new",
+   "item": "product/tracing-beam"
+  },
+  {
+   "name": "tracking-in",
+   "kind": "component",
+   "title": "Tracking In",
+   "how": "preset",
+   "item": "type/reveal",
+   "props": {
+    "move": "tracking"
+   }
+  },
+  {
+   "name": "trust-strip",
+   "kind": "component",
+   "title": "Trust Strip",
+   "how": "preset",
+   "item": "essentials/logo-wall",
+   "props": {
+    "mono": true
+   }
+  },
+  {
+   "name": "type-match-cut",
+   "kind": "component",
+   "title": "Type Match Cut",
+   "how": "transition",
+   "transition": "split"
+  },
+  {
+   "name": "typed-prompt",
+   "kind": "component",
+   "title": "Typed Prompt",
+   "how": "new",
+   "item": "product/typed-prompt"
+  },
+  {
+   "name": "typewriter",
+   "kind": "component",
+   "title": "Typewriter",
+   "how": "same",
+   "item": "type/typewriter"
+  },
+  {
+   "name": "typing-indicator",
+   "kind": "component",
+   "title": "Typing Indicator",
+   "how": "new",
+   "item": "ui/typing-indicator"
+  },
+  {
+   "name": "ui-focus-zoom",
+   "kind": "component",
+   "title": "UI Focus Zoom",
+   "how": "new",
+   "item": "product/focus-zoom"
+  },
+  {
+   "name": "variable-axis-type",
+   "kind": "component",
+   "title": "Variable Axis Type",
+   "how": "same",
+   "item": "type/flex"
+  },
+  {
+   "name": "variable-font-flex",
+   "kind": "component",
+   "title": "Variable Font Flex",
+   "how": "same",
+   "item": "type/flex"
+  },
+  {
+   "name": "vector-editor-rig",
+   "kind": "component",
+   "title": "Vector Editor Rig",
+   "how": "new",
+   "item": "product/vector-editor"
+  },
+  {
+   "name": "velocity-throw-snap",
+   "kind": "component",
+   "title": "Velocity Throw Snap",
+   "how": "new",
+   "item": "product/throw-snap"
+  },
+  {
+   "name": "vignette",
+   "kind": "component",
+   "title": "Vignette",
+   "how": "new",
+   "item": "effects/vignette"
+  },
+  {
+   "name": "vox-annotate",
+   "kind": "component",
+   "title": "Vox Annotate",
+   "how": "new",
+   "item": "type/annotate-word"
+  },
+  {
+   "name": "whip-pan-cut",
+   "kind": "component",
+   "title": "Whip Pan Cut",
+   "how": "transition",
+   "transition": "whip"
+  },
+  {
+   "name": "whiteboard-ink",
+   "kind": "component",
+   "title": "Whiteboard Ink",
+   "how": "new",
+   "item": "sketch/whiteboard"
+  },
+  {
+   "name": "wordmark-tiles",
+   "kind": "component",
+   "title": "Wordmark Tiles",
+   "how": "new",
+   "item": "type/tile-resolve"
+  },
+  {
+   "name": "x-follow-card",
+   "kind": "component",
+   "title": "Follow Card",
+   "how": "preset",
+   "item": "social/follow-card",
+   "props": {
+    "platform": "x"
+   }
+  },
+  {
+   "name": "yt-camera-move",
+   "kind": "component",
+   "title": "Camera Punch-In",
+   "how": "new",
+   "item": "camera/move"
+  },
+  {
+   "name": "yt-circle-pointer",
+   "kind": "component",
+   "title": "Pointer Circle + Countdown",
+   "how": "new",
+   "item": "annotate/countdown-circle"
+  },
+  {
+   "name": "yt-feather-highlight",
+   "kind": "component",
+   "title": "Feathered Spotlight",
+   "how": "same",
+   "item": "annotate/spotlight"
+  },
+  {
+   "name": "yt-screen-warp",
+   "kind": "component",
+   "title": "On-Screen Display Effect",
+   "how": "new",
+   "item": "effects/screen-look",
+   "note": "The lines, sheen, vignette and corners are an overlay; bending the footage itself in 3D is the editor's."
+  },
+  {
+   "name": "zoom-through-transition",
+   "kind": "component",
+   "title": "Zoom Through Transition",
+   "how": "new",
+   "item": "camera/zoom-cards",
+   "note": "between two scenes of a film, the zoom transition does this"
+  },
+  {
+   "name": "ai-answer-rank",
+   "kind": "block",
+   "title": "AI Answer Rank",
+   "how": "new",
+   "item": "product/answer-rank"
+  },
+  {
+   "name": "ai-chat-reveal",
+   "kind": "block",
+   "title": "AI Chat Reveal",
+   "how": "new",
+   "item": "product/ai-chat"
+  },
+  {
+   "name": "app-showcase",
+   "kind": "block",
+   "title": "App Showcase",
+   "how": "same",
+   "item": "product/multi-device"
+  },
+  {
+   "name": "apple-money-count",
+   "kind": "block",
+   "title": "Money Count",
+   "how": "new",
+   "item": "data/money-count"
+  },
+  {
+   "name": "aurora",
+   "kind": "block",
+   "title": "Aurora",
+   "how": "same",
+   "item": "backdrops/aurora"
+  },
+  {
+   "name": "avatar-match-cut",
+   "kind": "block",
+   "title": "Avatar Match Cut",
+   "how": "new",
+   "item": "product/avatar-match-cut"
+  },
+  {
+   "name": "bar-chart-race",
+   "kind": "block",
+   "title": "Bar Chart Race",
+   "how": "same",
+   "item": "data/bar-race"
+  },
+  {
+   "name": "beat-freeze-cut",
+   "kind": "block",
+   "title": "Beat Freeze Cut",
+   "how": "preset",
+   "item": "effects/freeze-frame",
+   "props": {
+    "look": "hit"
+   },
+   "note": "The speed ramp and the freeze are done on the clip in the editor; this is the hit drawn over it."
+  },
+  {
+   "name": "blob",
+   "kind": "block",
+   "title": "Blob",
+   "how": "same",
+   "item": "backdrops/blobs"
+  },
+  {
+   "name": "blue-sweater-intro-video",
+   "kind": "block",
+   "title": "Blue Sweater Intro Video",
+   "how": "same",
+   "item": "social/follow-card",
+   "note": "The follow card the sequence resolves into, with your own name and handle; open on type/reveal in a film for the intro beats."
+  },
+  {
+   "name": "camcorder-hud",
+   "kind": "block",
+   "title": "Camcorder HUD",
+   "how": "new",
+   "item": "broadcast/camcorder-hud"
+  },
+  {
+   "name": "camera-dolly-zoom",
+   "kind": "block",
+   "title": "Dolly Zoom (Vertigo Shot)",
+   "how": "new",
+   "item": "camera/dolly-zoom"
+  },
+  {
+   "name": "canopy-part-title",
+   "kind": "block",
+   "title": "Canopy Part Title",
+   "how": "new",
+   "item": "type/canopy-part"
+  },
+  {
+   "name": "carousel-circle-1",
+   "kind": "block",
+   "title": "Circle Carousel 1",
+   "how": "preset",
+   "item": "carousels/ring-carousel",
+   "props": {
+    "ring": "round"
+   }
+  },
+  {
+   "name": "carousel-circle-2",
+   "kind": "block",
+   "title": "Circle Carousel 2",
+   "how": "preset",
+   "item": "carousels/ring-carousel",
+   "props": {
+    "ring": "tall"
+   }
+  },
+  {
+   "name": "carousel-circle-3",
+   "kind": "block",
+   "title": "Circle Carousel 3",
+   "how": "preset",
+   "item": "carousels/ring-carousel",
+   "props": {
+    "ring": "right"
+   }
+  },
+  {
+   "name": "carousel-circle-4",
+   "kind": "block",
+   "title": "Circle Carousel 4",
+   "how": "preset",
+   "item": "carousels/ring-carousel",
+   "props": {
+    "ring": "wide"
+   }
+  },
+  {
+   "name": "carousel-circle-5",
+   "kind": "block",
+   "title": "Circle Carousel 5",
+   "how": "preset",
+   "item": "carousels/ring-carousel",
+   "props": {
+    "ring": "large"
+   }
+  },
+  {
+   "name": "carousel-orbit-1",
+   "kind": "block",
+   "title": "Orbit Carousel 1",
+   "how": "new",
+   "item": "carousels/sphere-carousel"
+  },
+  {
+   "name": "carousel-orbit-2",
+   "kind": "block",
+   "title": "Orbit Carousel 2",
+   "how": "preset",
+   "item": "carousels/sphere-carousel",
+   "props": {
+    "look": "upright"
+   }
+  },
+  {
+   "name": "carousel-orbit-3",
+   "kind": "block",
+   "title": "Orbit Carousel 3",
+   "how": "preset",
+   "item": "carousels/sphere-carousel",
+   "props": {
+    "look": "tumble"
+   }
+  },
+  {
+   "name": "carousel-orbit-4",
+   "kind": "block",
+   "title": "Orbit Carousel 4",
+   "how": "preset",
+   "item": "carousels/sphere-carousel",
+   "props": {
+    "look": "close"
+   }
+  },
+  {
+   "name": "carousel-orbit-5",
+   "kind": "block",
+   "title": "Orbit Carousel 5",
+   "how": "preset",
+   "item": "carousels/sphere-carousel",
+   "props": {
+    "look": "wide"
+   }
+  },
+  {
+   "name": "carousel-path-1",
+   "kind": "block",
+   "title": "Path Carousel 1",
+   "how": "preset",
+   "item": "carousels/path-carousel",
+   "props": {
+    "path": "arc"
+   }
+  },
+  {
+   "name": "carousel-path-2",
+   "kind": "block",
+   "title": "Path Carousel 2",
+   "how": "preset",
+   "item": "carousels/path-carousel",
+   "props": {
+    "path": "wave"
+   }
+  },
+  {
+   "name": "carousel-path-3",
+   "kind": "block",
+   "title": "Path Carousel 3",
+   "how": "preset",
+   "item": "carousels/path-carousel",
+   "props": {
+    "path": "v"
+   }
+  },
+  {
+   "name": "carousel-path-4",
+   "kind": "block",
+   "title": "Path Carousel 4",
+   "how": "preset",
+   "item": "carousels/path-carousel",
+   "props": {
+    "path": "s-curve"
+   }
+  },
+  {
+   "name": "carousel-path-5",
+   "kind": "block",
+   "title": "Path Carousel 5",
+   "how": "preset",
+   "item": "carousels/path-carousel",
+   "props": {
+    "path": "diagonal"
+   }
+  },
+  {
+   "name": "carousel-text-circle-1",
+   "kind": "block",
+   "title": "Text + Circle Carousel 1",
+   "how": "new",
+   "item": "carousels/headline-ring"
+  },
+  {
+   "name": "carousel-text-circle-2",
+   "kind": "block",
+   "title": "Text + Circle Carousel 2",
+   "how": "preset",
+   "item": "carousels/headline-ring",
+   "props": {
+    "ring": "tall"
+   }
+  },
+  {
+   "name": "carousel-text-circle-3",
+   "kind": "block",
+   "title": "Text + Circle Carousel 3",
+   "how": "preset",
+   "item": "carousels/headline-ring",
+   "props": {
+    "ring": "right"
+   }
+  },
+  {
+   "name": "carousel-text-circle-4",
+   "kind": "block",
+   "title": "Text + Circle Carousel 4",
+   "how": "preset",
+   "item": "carousels/headline-ring",
+   "props": {
+    "ring": "wide"
+   }
+  },
+  {
+   "name": "carousel-text-circle-5",
+   "kind": "block",
+   "title": "Text + Circle Carousel 5",
+   "how": "preset",
+   "item": "carousels/headline-ring",
+   "props": {
+    "ring": "large"
+   }
+  },
+  {
+   "name": "carousel-vision-1",
+   "kind": "block",
+   "title": "Vision Carousel 1",
+   "how": "new",
+   "item": "carousels/arc-wall"
+  },
+  {
+   "name": "carousel-vision-2",
+   "kind": "block",
+   "title": "Vision Carousel 2",
+   "how": "preset",
+   "item": "carousels/arc-wall",
+   "props": {
+    "look": "deep"
+   }
+  },
+  {
+   "name": "carousel-vision-3",
+   "kind": "block",
+   "title": "Vision Carousel 3",
+   "how": "preset",
+   "item": "carousels/arc-wall",
+   "props": {
+    "look": "flat"
+   }
+  },
+  {
+   "name": "carousel-vision-4",
+   "kind": "block",
+   "title": "Vision Carousel 4",
+   "how": "preset",
+   "item": "carousels/arc-wall",
+   "props": {
+    "look": "close"
+   }
+  },
+  {
+   "name": "carousel-vision-5",
+   "kind": "block",
+   "title": "Vision Carousel 5",
+   "how": "preset",
+   "item": "carousels/arc-wall",
+   "props": {
+    "look": "panorama"
+   }
+  },
+  {
+   "name": "chatgpt-exchange",
+   "kind": "block",
+   "title": "Assistant Exchange, Table",
+   "how": "preset",
+   "item": "product/ai-chat",
+   "props": {
+    "answer": "table",
+    "columns": "Way | Good | Watch out",
+    "points": [
+     {
+      "text": "Burned in | Same everywhere | Cannot be switched off"
+     },
+     {
+      "text": "Sidecar file | Viewers choose | Needs a player that reads it"
+     },
+     {
+      "text": "Auto captions | Fastest | Least exact"
+     }
+    ]
+   },
+   "note": "A plain assistant card: no product's name, marks or layout are built in."
+  },
+  {
+   "name": "chromatic-radial-split",
+   "kind": "block",
+   "title": "Chromatic Radial Split",
+   "how": "transition",
+   "transition": "chromatic"
+  },
+  {
+   "name": "chrome-orb",
+   "kind": "block",
+   "title": "Chrome Orb",
+   "how": "new",
+   "item": "orbs/chrome"
+  },
+  {
+   "name": "cinemagraph",
+   "kind": "block",
+   "title": "Cinemagraph",
+   "how": "new",
+   "item": "effects/cinemagraph"
+  },
+  {
+   "name": "cinematic-zoom",
+   "kind": "block",
+   "title": "Cinematic Zoom",
+   "how": "transition",
+   "transition": "zoom-blur"
+  },
+  {
+   "name": "claude-exchange",
+   "kind": "block",
+   "title": "Assistant Exchange, Steps",
+   "how": "preset",
+   "item": "product/ai-chat",
+   "props": {
+    "answer": "steps"
+   },
+   "note": "A plain assistant card: no product's name, marks or layout are built in."
+  },
+  {
+   "name": "code-3d-extrude",
+   "kind": "block",
+   "title": "Code 3D Extrude",
+   "how": "new",
+   "item": "code/slab",
+   "note": "the slab is turned with flat geometry, not lit 3D"
+  },
+  {
+   "name": "code-diff",
+   "kind": "block",
+   "title": "Code Diff",
+   "how": "new",
+   "item": "code/diff"
+  },
+  {
+   "name": "code-highlight",
+   "kind": "block",
+   "title": "Code Highlight Sweep",
+   "how": "new",
+   "item": "code/highlight"
+  },
+  {
+   "name": "code-morph",
+   "kind": "block",
+   "title": "Code Morph",
+   "how": "new",
+   "item": "code/morph"
+  },
+  {
+   "name": "code-particle-assemble",
+   "kind": "block",
+   "title": "Code Particle Assemble",
+   "how": "new",
+   "item": "code/particles",
+   "note": "a point for each character, not thousands of GPU points"
+  },
+  {
+   "name": "code-scroll",
+   "kind": "block",
+   "title": "Code Scroll To Line",
+   "how": "new",
+   "item": "code/scroll"
+  },
+  {
+   "name": "code-shader-dissolve",
+   "kind": "block",
+   "title": "Code Shader Dissolve",
+   "how": "new",
+   "item": "code/dissolve",
+   "note": "the noise front is an SVG filter, not a fragment shader"
+  },
+  {
+   "name": "code-slice-hero",
+   "kind": "block",
+   "title": "Code Slice Hero",
+   "how": "same",
+   "item": "type/tile-flip"
+  },
+  {
+   "name": "code-snippet-apple-terminal-pro",
+   "kind": "block",
+   "title": "Code Snippet - Terminal Pro",
+   "how": "preset",
+   "item": "code/terminal",
+   "props": {
+    "look": "pro"
+   }
+  },
+  {
+   "name": "code-snippet-dark-2026",
+   "kind": "block",
+   "title": "Code Snippet - Dark 2026",
+   "how": "new",
+   "item": "code/editor"
+  },
+  {
+   "name": "code-snippet-dark-modern",
+   "kind": "block",
+   "title": "Code Snippet - Dark Modern",
+   "how": "preset",
+   "item": "code/editor",
+   "props": {
+    "theme": "modern"
+   }
+  },
+  {
+   "name": "code-typing",
+   "kind": "block",
+   "title": "Code Typing",
+   "how": "new",
+   "item": "code/typing"
+  },
+  {
+   "name": "color-wheel",
+   "kind": "block",
+   "title": "Color Wheel",
+   "how": "new",
+   "item": "backdrops/spectrum"
+  },
+  {
+   "name": "converge-to-mark",
+   "kind": "block",
+   "title": "Converge to Mark",
+   "how": "new",
+   "item": "product/converge-to-mark"
+  },
+  {
+   "name": "cosmic-orb",
+   "kind": "block",
+   "title": "Cosmic Orb",
+   "how": "new",
+   "item": "orbs/cosmic"
+  },
+  {
+   "name": "cross-warp-morph",
+   "kind": "block",
+   "title": "Cross Warp Morph",
+   "how": "transition",
+   "transition": "warp"
+  },
+  {
+   "name": "cuboid-carousel",
+   "kind": "block",
+   "title": "Cuboid Carousel",
+   "how": "new",
+   "item": "carousels/cuboid-wave"
+  },
+  {
+   "name": "data-chart",
+   "kind": "block",
+   "title": "Data Chart",
+   "how": "new",
+   "item": "data/combo-chart"
+  },
+  {
+   "name": "domain-warp-dissolve",
+   "kind": "block",
+   "title": "Domain Warp Dissolve",
+   "how": "transition",
+   "transition": "dissolve"
+  },
+  {
+   "name": "editorial-flash-overlay",
+   "kind": "block",
+   "title": "Editorial Flash Overlay",
+   "how": "transition",
+   "transition": "flash"
+  },
+  {
+   "name": "exploded-stack",
+   "kind": "block",
+   "title": "Exploded Stack",
+   "how": "same",
+   "item": "3d/exploded-stack"
+  },
+  {
+   "name": "extruded-logo",
+   "kind": "block",
+   "title": "Extruded Logo",
+   "how": "same",
+   "item": "3d/title-3d"
+  },
+  {
+   "name": "falling-lines",
+   "kind": "block",
+   "title": "Falling Lines",
+   "how": "new",
+   "item": "backdrops/falling-lines"
+  },
+  {
+   "name": "flash-through-white",
+   "kind": "block",
+   "title": "Flash Through White",
+   "how": "transition",
+   "transition": "flash"
+  },
+  {
+   "name": "flowchart",
+   "kind": "block",
+   "title": "Flowchart",
+   "how": "new",
+   "item": "sketch/decision-tree"
+  },
+  {
+   "name": "flowchart-vertical",
+   "kind": "block",
+   "title": "Flowchart Vertical",
+   "how": "same",
+   "item": "sketch/decision-tree",
+   "note": "The same graphic lays itself out for a tall frame: render it at 9:16."
+  },
+  {
+   "name": "flowing-gradient",
+   "kind": "block",
+   "title": "Flowing Gradient",
+   "how": "same",
+   "item": "backdrops/gradient"
+  },
+  {
+   "name": "fractal-noise",
+   "kind": "block",
+   "title": "Fractal Noise",
+   "how": "new",
+   "item": "backdrops/clouds"
+  },
+  {
+   "name": "freeze-frame-dressing",
+   "kind": "block",
+   "title": "Freeze-Frame Dressing",
+   "how": "new",
+   "item": "effects/freeze-frame"
+  },
+  {
+   "name": "frost",
+   "kind": "block",
+   "title": "Frost",
+   "how": "new",
+   "item": "orbs/frost"
+  },
+  {
+   "name": "frost-sequence-camera-orbit",
+   "kind": "block",
+   "title": "Frost Sequence Camera Orbit",
+   "how": "new",
+   "item": "3d/frost-orbit"
+  },
+  {
+   "name": "gabor-noise",
+   "kind": "block",
+   "title": "Gabor Noise",
+   "how": "new",
+   "item": "backdrops/streaks"
+  },
+  {
+   "name": "gallery-tunnel",
+   "kind": "block",
+   "title": "Gallery Tunnel",
+   "how": "new",
+   "item": "backdrops/tunnel"
+  },
+  {
+   "name": "glass-hero",
+   "kind": "block",
+   "title": "Glass Hero",
+   "how": "new",
+   "item": "type/glass-hero"
+  },
+  {
+   "name": "glass-shard-title",
+   "kind": "block",
+   "title": "Glass Shard Title",
+   "how": "new",
+   "item": "type/glass-shards"
+  },
+  {
+   "name": "glitch",
+   "kind": "block",
+   "title": "Glitch",
+   "how": "transition",
+   "transition": "transitions/glitch"
+  },
+  {
+   "name": "godrays",
+   "kind": "block",
+   "title": "Godrays",
+   "how": "new",
+   "item": "backdrops/god-rays"
+  },
+  {
+   "name": "goo",
+   "kind": "block",
+   "title": "Goo",
+   "how": "new",
+   "item": "orbs/goo"
+  },
+  {
+   "name": "gooey-split",
+   "kind": "block",
+   "title": "Gooey Split",
+   "how": "new",
+   "item": "ui/gooey-split"
+  },
+  {
+   "name": "gravitational-lens",
+   "kind": "block",
+   "title": "Gravitational Lens",
+   "how": "transition",
+   "transition": "lens"
+  },
+  {
+   "name": "halftone-field",
+   "kind": "block",
+   "title": "Halftone Field",
+   "how": "same",
+   "item": "backdrops/halftone"
+  },
+  {
+   "name": "heatmap",
+   "kind": "block",
+   "title": "Heatmap",
+   "how": "new",
+   "item": "orbs/thermal",
+   "note": "Volito has a graphic of its own called heatmap (data/heatmap), and the bare name finds that one: ask for this as orbs/thermal."
+  },
+  {
+   "name": "avatar-promo-card",
+   "kind": "block",
+   "title": "Avatar Promo Card",
+   "how": "new",
+   "item": "promo/avatar-mosaic",
+   "note": "Tiles are drawn figures until you give it your own pictures; no company's name or marks are built in."
+  },
+  {
+   "name": "hologram",
+   "kind": "block",
+   "title": "Hologram",
+   "how": "new",
+   "item": "orbs/hologram"
+  },
+  {
+   "name": "holographic",
+   "kind": "block",
+   "title": "Holographic",
+   "how": "new",
+   "item": "orbs/holographic"
+  },
+  {
+   "name": "hw-frame",
+   "kind": "block",
+   "title": "Sketched Frame",
+   "how": "new",
+   "item": "sketch/frame"
+  },
+  {
+   "name": "hw-path-text",
+   "kind": "block",
+   "title": "Text Along a Path",
+   "how": "new",
+   "item": "sketch/path-text"
+  },
+  {
+   "name": "hw-pipeline",
+   "kind": "block",
+   "title": "Hand-Drawn Flowchart",
+   "how": "new",
+   "item": "sketch/flow"
+  },
+  {
+   "name": "hw-scribble-transition",
+   "kind": "block",
+   "title": "Scribble Transition",
+   "how": "new",
+   "item": "transitions/scribble-wipe"
+  },
+  {
+   "name": "hw-text-cloud",
+   "kind": "block",
+   "title": "Speech Bubble",
+   "how": "new",
+   "item": "sketch/speech-bubble"
+  },
+  {
+   "name": "hw-title",
+   "kind": "block",
+   "title": "Handwritten Title",
+   "how": "new",
+   "item": "sketch/title"
+  },
+  {
+   "name": "hw-write-title",
+   "kind": "block",
+   "title": "Handwritten Write-On Title",
+   "how": "new",
+   "item": "sketch/write-title",
+   "note": "The pen writes along each line and the letters appear under its nib; glyphs are not traced stroke by stroke."
+  },
+  {
+   "name": "instagram-follow",
+   "kind": "block",
+   "title": "Follow Card, Photo App",
+   "how": "preset",
+   "item": "social/follow-card",
+   "props": {
+    "platform": "instagram"
+   }
+  },
+  {
+   "name": "ios26-liquid-glass",
+   "kind": "block",
+   "title": "Liquid Glass Home Screen",
+   "how": "new",
+   "item": "product/glass-os",
+   "note": "A drawn phone with a glass home screen of its own; not a copy of any system's screen, and not a 3D model."
+  },
+  {
+   "name": "lens-flare",
+   "kind": "block",
+   "title": "Lens Flare",
+   "how": "new",
+   "item": "backdrops/lens-flare"
+  },
+  {
+   "name": "light-edge",
+   "kind": "block",
+   "title": "Light Edge",
+   "how": "new",
+   "item": "orbs/light-edge"
+  },
+  {
+   "name": "light-leak",
+   "kind": "block",
+   "title": "Light Leak",
+   "how": "transition",
+   "transition": "light-leak"
+  },
+  {
+   "name": "liquid-glass-notification",
+   "kind": "block",
+   "title": "Liquid Glass Notification",
+   "how": "new",
+   "item": "product/glass-cards"
+  },
+  {
+   "name": "liquid-glass-widgets",
+   "kind": "block",
+   "title": "Liquid Glass Widgets",
+   "how": "preset",
+   "item": "product/glass-cards",
+   "props": {
+    "kind": "widgets"
+   }
+  },
+  {
+   "name": "liquid-metal",
+   "kind": "block",
+   "title": "Liquid Metal",
+   "how": "new",
+   "item": "orbs/liquid-metal"
+  },
+  {
+   "name": "logo-outro",
+   "kind": "block",
+   "title": "Logo Outro",
+   "how": "same",
+   "item": "moments/logo-lockup"
+  },
+  {
+   "name": "lottie-character-walk",
+   "kind": "block",
+   "title": "Lottie Character Walk",
+   "how": "new",
+   "item": "sketch/walk-and-point",
+   "note": "A drawn figure moved by code, in the hand-drawn look; no Lottie file is played."
+  },
+  {
+   "name": "lower-third-bild",
+   "kind": "block",
+   "title": "Lower Third — BILD Style",
+   "how": "same",
+   "item": "broadcast/lt-news"
+  },
+  {
+   "name": "lt-accent-underline",
+   "kind": "block",
+   "title": "Lower Third — Accent Underline",
+   "how": "new",
+   "item": "broadcast/lt-accent-underline"
+  },
+  {
+   "name": "lt-bold-block",
+   "kind": "block",
+   "title": "Lower Third — Bold Block",
+   "how": "new",
+   "item": "broadcast/lt-bold-block"
+  },
+  {
+   "name": "lt-clean-bar",
+   "kind": "block",
+   "title": "Lower Third — Clean Bar",
+   "how": "new",
+   "item": "broadcast/lt-clean-bar"
+  },
+  {
+   "name": "lt-color-block",
+   "kind": "block",
+   "title": "Lower Third — Color Block",
+   "how": "new",
+   "item": "broadcast/lt-color-block"
+  },
+  {
+   "name": "lt-dark-card",
+   "kind": "block",
+   "title": "Lower Third — Dark Card",
+   "how": "new",
+   "item": "broadcast/lt-dark-card"
+  },
+  {
+   "name": "lt-kicker-name",
+   "kind": "block",
+   "title": "Lower Third — Kicker Name",
+   "how": "same",
+   "item": "broadcast/lt-kicker"
+  },
+  {
+   "name": "lt-mask-reveal",
+   "kind": "block",
+   "title": "Lower Third — Mask Reveal",
+   "how": "same",
+   "item": "broadcast/lt-reveal"
+  },
+  {
+   "name": "lt-neon-border",
+   "kind": "block",
+   "title": "Neon Border",
+   "how": "new",
+   "item": "broadcast/lt-neon-border"
+  },
+  {
+   "name": "lt-side-rule",
+   "kind": "block",
+   "title": "Lower Third — Side Rule",
+   "how": "new",
+   "item": "broadcast/lt-side-rule"
+  },
+  {
+   "name": "lt-soft-pill",
+   "kind": "block",
+   "title": "Lower Third — Soft Pill",
+   "how": "same",
+   "item": "broadcast/lt-pill"
+  },
+  {
+   "name": "lt-stack-bars",
+   "kind": "block",
+   "title": "Lower Third — Stack Bars",
+   "how": "same",
+   "item": "broadcast/lt-bars"
+  },
+  {
+   "name": "macos-notification",
+   "kind": "block",
+   "title": "Desktop Notification",
+   "how": "preset",
+   "item": "social/notification",
+   "props": {
+    "look": "desktop"
+   }
+  },
+  {
+   "name": "macos-tahoe-liquid-glass",
+   "kind": "block",
+   "title": "Liquid Glass Desktop",
+   "how": "preset",
+   "item": "product/glass-os",
+   "props": {
+    "device": "desktop"
+   },
+   "note": "A drawn laptop with a glass desktop of its own; not a copy of any system's screen, and not a 3D model."
+  },
+  {
+   "name": "marble",
+   "kind": "block",
+   "title": "Marble",
+   "how": "new",
+   "item": "backdrops/marble"
+  },
+  {
+   "name": "mark-to-wordmark",
+   "kind": "block",
+   "title": "Mark to Wordmark",
+   "how": "new",
+   "item": "product/mark-to-wordmark"
+  },
+  {
+   "name": "mesh-gradient",
+   "kind": "block",
+   "title": "Mesh Gradient",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "mesh"
+   }
+  },
+  {
+   "name": "message-thread-reveal",
+   "kind": "block",
+   "title": "Message Thread Reveal",
+   "how": "same",
+   "item": "social/chat"
+  },
+  {
+   "name": "mk-background",
+   "kind": "block",
+   "title": "Minimal Gradient Background",
+   "how": "same",
+   "item": "backdrops/blobs"
+  },
+  {
+   "name": "mk-callout-highlight",
+   "kind": "block",
+   "title": "Word-Sweep Highlight",
+   "how": "same",
+   "item": "type/key-phrase"
+  },
+  {
+   "name": "mk-clone-wall-transition",
+   "kind": "block",
+   "title": "Text Clone Wall Transition",
+   "how": "new",
+   "item": "transitions/word-wall"
+  },
+  {
+   "name": "mk-line-graph",
+   "kind": "block",
+   "title": "Minimal Line Graph",
+   "how": "same",
+   "item": "data/line-chart"
+  },
+  {
+   "name": "mk-placeholder-grid",
+   "kind": "block",
+   "title": "Rounded Media Grid",
+   "how": "new",
+   "item": "product/media-grid"
+  },
+  {
+   "name": "mk-progress-stat",
+   "kind": "block",
+   "title": "Count-Up Stat Card",
+   "how": "new",
+   "item": "data/stat-track"
+  },
+  {
+   "name": "mk-specs-list",
+   "kind": "block",
+   "title": "Specs Checklist",
+   "how": "same",
+   "item": "promo/features"
+  },
+  {
+   "name": "nebula",
+   "kind": "block",
+   "title": "Nebula",
+   "how": "new",
+   "item": "orbs/nebula"
+  },
+  {
+   "name": "news-ticker",
+   "kind": "block",
+   "title": "News Ticker",
+   "how": "same",
+   "item": "essentials/banner"
+  },
+  {
+   "name": "north-korea-locked-down",
+   "kind": "block",
+   "title": "North Korea Locked Down",
+   "how": "new",
+   "item": "data/country-focus",
+   "note": "Any country by name, drawn from Natural Earth outlines; the label and the story are yours."
+  },
+  {
+   "name": "notes-reveal",
+   "kind": "block",
+   "title": "Notes Reveal",
+   "how": "same",
+   "item": "product/notes-typing",
+   "note": "Close on sketch/checklist-card or sketch/title in a film for the hand-lettered card."
+  },
+  {
+   "name": "notification-cascade",
+   "kind": "block",
+   "title": "Notification Cascade",
+   "how": "same",
+   "item": "social/notifications"
+  },
+  {
+   "name": "nyc-paris-flight",
+   "kind": "block",
+   "title": "NYC Paris Flight",
+   "how": "same",
+   "item": "data/flight"
+  },
+  {
+   "name": "obsidian",
+   "kind": "block",
+   "title": "Obsidian",
+   "how": "new",
+   "item": "orbs/obsidian"
+  },
+  {
+   "name": "orbit-card",
+   "kind": "block",
+   "title": "Orbit Card",
+   "how": "new",
+   "item": "product/orbit-card"
+  },
+  {
+   "name": "organic-light-leak-overlay",
+   "kind": "block",
+   "title": "Organic Light Leak Overlay",
+   "how": "same",
+   "item": "effects/light-leak"
+  },
+  {
+   "name": "oscilloscope-trace",
+   "kind": "block",
+   "title": "Oscilloscope Trace",
+   "how": "new",
+   "item": "data/oscilloscope"
+  },
+  {
+   "name": "plasma",
+   "kind": "block",
+   "title": "Plasma",
+   "how": "new",
+   "item": "backdrops/plasma"
+  },
+  {
+   "name": "plastic",
+   "kind": "block",
+   "title": "Plastic",
+   "how": "new",
+   "item": "orbs/plastic"
+  },
+  {
+   "name": "prism",
+   "kind": "block",
+   "title": "Prism",
+   "how": "new",
+   "item": "backdrops/prism"
+  },
+  {
+   "name": "product-turntable",
+   "kind": "block",
+   "title": "Product Turntable",
+   "how": "new",
+   "item": "3d/turntable",
+   "note": "A box or a banded can built in the scene; 3D model files are not loaded."
+  },
+  {
+   "name": "rack-focus",
+   "kind": "block",
+   "title": "Rack Focus",
+   "how": "new",
+   "item": "camera/rack-focus"
+  },
+  {
+   "name": "reddit-post",
+   "kind": "block",
+   "title": "Forum Post Card",
+   "how": "same",
+   "item": "social/post"
+  },
+  {
+   "name": "ridged-burn",
+   "kind": "block",
+   "title": "Ridged Burn",
+   "how": "transition",
+   "transition": "burn"
+  },
+  {
+   "name": "ripple-waves",
+   "kind": "block",
+   "title": "Ripple Waves",
+   "how": "transition",
+   "transition": "ripple"
+  },
+  {
+   "name": "ripples",
+   "kind": "block",
+   "title": "Ripples",
+   "how": "new",
+   "item": "backdrops/ripples"
+  },
+  {
+   "name": "sdf-iris",
+   "kind": "block",
+   "title": "SDF Iris",
+   "how": "transition",
+   "transition": "iris"
+  },
+  {
+   "name": "share-sheet-carousel",
+   "kind": "block",
+   "title": "Share-Sheet Carousel",
+   "how": "same",
+   "item": "ui/sheet"
+  },
+  {
+   "name": "sine-wave",
+   "kind": "block",
+   "title": "Sine Wave",
+   "how": "new",
+   "item": "backdrops/sine-wave"
+  },
+  {
+   "name": "slack-notification-ad",
+   "kind": "block",
+   "title": "Notification Ad",
+   "how": "same",
+   "item": "social/notifications",
+   "note": "Give it the escalating messages as its items; no product's name or marks are built in."
+  },
+  {
+   "name": "snow",
+   "kind": "block",
+   "title": "Snow",
+   "how": "new",
+   "item": "backdrops/snow"
+  },
+  {
+   "name": "spain-map",
+   "kind": "block",
+   "title": "Spain Map",
+   "how": "new",
+   "item": "data/spain-map"
+  },
+  {
+   "name": "spiral",
+   "kind": "block",
+   "title": "Spiral",
+   "how": "new",
+   "item": "backdrops/spiral"
+  },
+  {
+   "name": "spiral-galaxy",
+   "kind": "block",
+   "title": "Spiral Galaxy",
+   "how": "new",
+   "item": "backdrops/galaxy"
+  },
+  {
+   "name": "split-flap-board",
+   "kind": "block",
+   "title": "Split-Flap Board",
+   "how": "same",
+   "item": "type/split-flap"
+  },
+  {
+   "name": "spotify-card",
+   "kind": "block",
+   "title": "Now Playing Card",
+   "how": "same",
+   "item": "social/now-playing"
+  },
+  {
+   "name": "starfield",
+   "kind": "block",
+   "title": "Starfield",
+   "how": "same",
+   "item": "backdrops/starfield"
+  },
+  {
+   "name": "strands",
+   "kind": "block",
+   "title": "Strands",
+   "how": "new",
+   "item": "backdrops/strands"
+  },
+  {
+   "name": "stripes",
+   "kind": "block",
+   "title": "Stripes",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "stripes"
+   },
+   "note": "Volito has a graphic of its own called stripes (transitions/stripes), and the bare name finds that one: ask for this as backdrops/pattern."
+  },
+  {
+   "name": "sun-burst",
+   "kind": "block",
+   "title": "Sun Burst",
+   "how": "preset",
+   "item": "backdrops/pattern",
+   "props": {
+    "kind": "sunburst"
+   }
+  },
+  {
+   "name": "swirl",
+   "kind": "block",
+   "title": "Swirl",
+   "how": "new",
+   "item": "backdrops/swirl"
+  },
+  {
+   "name": "swirl-vortex",
+   "kind": "block",
+   "title": "Swirl Vortex",
+   "how": "transition",
+   "transition": "swirl"
+  },
+  {
+   "name": "thermal-distortion",
+   "kind": "block",
+   "title": "Thermal Distortion",
+   "how": "transition",
+   "transition": "thermal"
+  },
+  {
+   "name": "thin-film",
+   "kind": "block",
+   "title": "Thin Film",
+   "how": "new",
+   "item": "orbs/thin-film"
+  },
+  {
+   "name": "thread-message-stack",
+   "kind": "block",
+   "title": "Thread Message Stack",
+   "how": "same",
+   "item": "social/chat"
+  },
+  {
+   "name": "tiktok-follow",
+   "kind": "block",
+   "title": "Follow Card, Short Video",
+   "how": "preset",
+   "item": "social/follow-card",
+   "props": {
+    "platform": "tiktok"
+   }
+  },
+  {
+   "name": "transitions-3d",
+   "kind": "block",
+   "title": "3D Transitions",
+   "how": "transition",
+   "transition": "flip",
+   "note": "the family: flip, cube, spin, fall"
+  },
+  {
+   "name": "transitions-blur",
+   "kind": "block",
+   "title": "Blur Transitions",
+   "how": "transition",
+   "transition": "blur",
+   "note": "the family: blur, zoom-blur, whip"
+  },
+  {
+   "name": "transitions-cover",
+   "kind": "block",
+   "title": "Cover Transitions",
+   "how": "transition",
+   "transition": "slide",
+   "note": "the family: slide (cover), uncover"
+  },
+  {
+   "name": "transitions-destruction",
+   "kind": "block",
+   "title": "Destruction Transitions",
+   "how": "transition",
+   "transition": "shatter",
+   "note": "the family: shatter, burn, glitch"
+  },
+  {
+   "name": "transitions-dissolve",
+   "kind": "block",
+   "title": "Dissolve Transitions",
+   "how": "transition",
+   "transition": "dissolve",
+   "note": "the family: fade, dissolve, halftone, through"
+  },
+  {
+   "name": "transitions-distortion",
+   "kind": "block",
+   "title": "Distortion Transitions",
+   "how": "transition",
+   "transition": "warp",
+   "note": "the family: warp, ripple, swirl, thermal, lens, chromatic"
+  },
+  {
+   "name": "transitions-grid",
+   "kind": "block",
+   "title": "Grid Transitions",
+   "how": "transition",
+   "transition": "grid",
+   "note": "the family: grid, halftone, blinds"
+  },
+  {
+   "name": "transitions-light",
+   "kind": "block",
+   "title": "Light Transitions",
+   "how": "transition",
+   "transition": "light-leak",
+   "note": "the family: flash, light-leak, through"
+  },
+  {
+   "name": "transitions-mechanical",
+   "kind": "block",
+   "title": "Mechanical Transitions",
+   "how": "transition",
+   "transition": "blinds",
+   "note": "the family: blinds, doors, clock, iris, diamond"
+  },
+  {
+   "name": "transitions-other",
+   "kind": "block",
+   "title": "Other Transitions",
+   "how": "transition",
+   "transition": "elastic",
+   "note": "the family: elastic, swap, split, diagonal"
+  },
+  {
+   "name": "transitions-push",
+   "kind": "block",
+   "title": "Push Transitions",
+   "how": "transition",
+   "transition": "push",
+   "note": "the family: push, slide, uncover, cube — each in four directions"
+  },
+  {
+   "name": "transitions-radial",
+   "kind": "block",
+   "title": "Radial Transitions",
+   "how": "transition",
+   "transition": "clock",
+   "note": "the family: clock, iris, diamond"
+  },
+  {
+   "name": "transitions-scale",
+   "kind": "block",
+   "title": "Scale Transitions",
+   "how": "transition",
+   "transition": "zoom",
+   "note": "the family: zoom, zoom-out, swap"
+  },
+  {
+   "name": "ui-3d-reveal",
+   "kind": "block",
+   "title": "3D UI Reveal",
+   "how": "new",
+   "item": "camera/tilt-reveal",
+   "note": "The tilt is drawn with a lean and lifted layers, not a 3D camera; open and close it with moments/logo-lockup in a film for the logo beats."
+  },
+  {
+   "name": "us-map",
+   "kind": "block",
+   "title": "US Map",
+   "how": "new",
+   "item": "data/us-map"
+  },
+  {
+   "name": "us-map-bubble",
+   "kind": "block",
+   "title": "US Bubble Map",
+   "how": "new",
+   "item": "data/us-bubbles"
+  },
+  {
+   "name": "us-map-flow",
+   "kind": "block",
+   "title": "US Flow Map",
+   "how": "new",
+   "item": "data/us-flows"
+  },
+  {
+   "name": "us-map-hex",
+   "kind": "block",
+   "title": "US Hex Grid Map",
+   "how": "new",
+   "item": "data/us-hex-map"
+  },
+  {
+   "name": "vfx-anamorphic-flare",
+   "kind": "block",
+   "title": "Anamorphic Streak Flare",
+   "how": "new",
+   "item": "backdrops/anamorphic"
+  },
+  {
+   "name": "vfx-iphone-device",
+   "kind": "block",
+   "title": "Phone & Laptop Showcase",
+   "how": "same",
+   "item": "product/device-stage",
+   "note": "Devices are drawn, not loaded from 3D models."
+  },
+  {
+   "name": "vfx-liquid-background",
+   "kind": "block",
+   "title": "Liquid Background",
+   "how": "new",
+   "item": "backdrops/liquid"
+  },
+  {
+   "name": "vfx-liquid-glass",
+   "kind": "block",
+   "title": "Liquid Glass",
+   "how": "preset",
+   "item": "type/glass-hero",
+   "props": {
+    "shape": "pill",
+    "wander": true
+   }
+  },
+  {
+   "name": "vfx-magnetic",
+   "kind": "block",
+   "title": "Magnetic",
+   "how": "same",
+   "item": "cursors/magnetic",
+   "note": "Elements lean toward the cursor; the page is not bent pixel by pixel."
+  },
+  {
+   "name": "vfx-portal",
+   "kind": "block",
+   "title": "Portal",
+   "how": "new",
+   "item": "transitions/portal"
+  },
+  {
+   "name": "vfx-shatter",
+   "kind": "block",
+   "title": "Shatter",
+   "how": "transition",
+   "transition": "shatter"
+  },
+  {
+   "name": "vfx-text-cursor",
+   "kind": "block",
+   "title": "VFX Text Cursor",
+   "how": "new",
+   "item": "type/cursor-light"
+  },
+  {
+   "name": "voronoi",
+   "kind": "block",
+   "title": "Voronoi",
+   "how": "new",
+   "item": "backdrops/cells"
+  },
+  {
+   "name": "vpn-youtube-spot",
+   "kind": "block",
+   "title": "VPN Video Spot",
+   "how": "new",
+   "item": "product/app-install"
+  },
+  {
+   "name": "water",
+   "kind": "block",
+   "title": "Water",
+   "how": "new",
+   "item": "orbs/water"
+  },
+  {
+   "name": "waveform",
+   "kind": "block",
+   "title": "Waveform",
+   "how": "new",
+   "item": "backdrops/equalizer"
+  },
+  {
+   "name": "week-in-merges",
+   "kind": "block",
+   "title": "Week in Merges",
+   "how": "new",
+   "item": "data/bounce-race"
+  },
+  {
+   "name": "weight-wave",
+   "kind": "block",
+   "title": "Weight Wave",
+   "how": "same",
+   "item": "type/flex"
+  },
+  {
+   "name": "whip-pan",
+   "kind": "block",
+   "title": "Whip Pan",
+   "how": "transition",
+   "transition": "transitions/whip"
+  },
+  {
+   "name": "wireframe-portal-title",
+   "kind": "block",
+   "title": "Wireframe Portal Title",
+   "how": "new",
+   "item": "type/wireframe-portal"
+  },
+  {
+   "name": "world-map",
+   "kind": "block",
+   "title": "World Map",
+   "how": "same",
+   "item": "data/world-map"
+  },
+  {
+   "name": "worley-noise",
+   "kind": "block",
+   "title": "Worley Noise",
+   "how": "preset",
+   "item": "backdrops/cells",
+   "props": {
+    "look": "soft"
+   }
+  },
+  {
+   "name": "x-post",
+   "kind": "block",
+   "title": "Post Card",
+   "how": "same",
+   "item": "social/post"
+  },
+  {
+   "name": "yt-comment-card",
+   "kind": "block",
+   "title": "Comment Cards",
+   "how": "same",
+   "item": "social/comments"
+  },
+  {
+   "name": "yt-lcd-background",
+   "kind": "block",
+   "title": "Scanline Board Background",
+   "how": "new",
+   "item": "backdrops/lcd-board"
+  },
+  {
+   "name": "yt-logo-intro",
+   "kind": "block",
+   "title": "Logo Intro Sequence",
+   "how": "new",
+   "item": "product/channel-intro"
+  },
+  {
+   "name": "yt-lower-third",
+   "kind": "block",
+   "title": "Subscribe Lower Third",
+   "how": "same",
+   "item": "essentials/subscribe"
+  },
+  {
+   "name": "yt-prism-title",
+   "kind": "block",
+   "title": "Chromatic Fringe Title",
+   "how": "same",
+   "item": "effects/chromatic"
+  },
+  {
+   "name": "yt-vertical-fill",
+   "kind": "block",
+   "title": "Vertical Media Filler",
+   "how": "new",
+   "item": "product/vertical-fill"
+  },
+  {
+   "name": "decision-tree",
+   "kind": "example",
+   "title": "Decision Tree",
+   "how": "same",
+   "item": "sketch/decision-tree"
+  },
+  {
+   "name": "kinetic-type",
+   "kind": "example",
+   "title": "Kinetic Type",
+   "how": "film",
+   "film": "examples/films/kinetic-type.json"
+  },
+  {
+   "name": "nyt-graph",
+   "kind": "example",
+   "title": "Newspaper Graph",
+   "how": "same",
+   "item": "data/line-chart",
+   "note": "In a print look with --style editorial."
+  },
+  {
+   "name": "path-traced-3d",
+   "kind": "example",
+   "title": "Path-Traced 3D",
+   "how": "kit",
+   "use": "write the scene with THREE and draw it with renderThree; volito render --three webgl gives shadow maps, PBR and film passes (ambient occlusion, depth of field, bloom). There is no path tracer.",
+   "item": "3d/title-3d"
+  },
+  {
+   "name": "play-mode",
+   "kind": "example",
+   "title": "Play Mode",
+   "how": "film",
+   "film": "examples/films/play-mode.json"
+  },
+  {
+   "name": "product-promo",
+   "kind": "example",
+   "title": "Product Promo",
+   "how": "film",
+   "film": "examples/films/product-promo.json"
+  },
+  {
+   "name": "swiss-grid",
+   "kind": "example",
+   "title": "Swiss Grid",
+   "how": "film",
+   "film": "examples/films/swiss-grid.json"
+  },
+  {
+   "name": "vignelli",
+   "kind": "example",
+   "title": "Vignelli",
+   "how": "film",
+   "film": "examples/films/vignelli.json"
+  },
+  {
+   "name": "warm-grain",
+   "kind": "example",
+   "title": "Warm Grain",
+   "how": "film",
+   "film": "examples/films/warm-grain.json"
+  }
+ ]
+}

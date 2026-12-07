@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "typed-prompt",
+  "name": "Typed prompt",
+  "description": "A prompt being written: the words arrive in bursts the way a person types, the last one is rubbed out and typed again better, and the send button is pressed. The box an AI product starts from.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "prompt",
+    "ai",
+    "typing",
+    "input",
+    "chat",
+    "ask",
+    "caret",
+    "correction",
+    "send"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Small label",
+      "default": "Ask anything",
+      "maxLength": 26
+    },
+    "text": {
+      "type": "text",
+      "label": "The prompt",
+      "default": "Make a 30-second launch film for my app",
+      "maxLength": 80
+    },
+    "wrong": {
+      "type": "text",
+      "label": "A last word typed first, then corrected",
+      "description": "Empty for no correction",
+      "default": "ap",
+      "maxLength": 16
+    },
+    "glyph": {
+      "type": "icon",
+      "label": "Icon in the box",
+      "default": "sparkle"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 20,
+      "min": 6,
+      "max": 50,
+      "step": 1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "kicker": "the small label",
+    "box": "the prompt box",
+    "cursor": "the pointer"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

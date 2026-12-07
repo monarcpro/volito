@@ -1,0 +1,112 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "decline",
+  "name": "Falling metric",
+  "description": "A number in trouble: the figure counts down from where it stood to where it is now while its line draws downhill across the frame and the room sours with it, a dark brand sinking toward black and a light one taking a red wash. A dashed rule holds the old level, and the size of the fall lands at the end.",
+  "category": "chart",
+  "tags": [
+    "chart",
+    "line",
+    "decline",
+    "drop",
+    "metric",
+    "problem",
+    "churn",
+    "countdown"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3.5,
+    "max": 30
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "What is measured",
+      "default": "Weekly active users",
+      "maxLength": 40
+    },
+    "from": {
+      "type": "number",
+      "label": "Was",
+      "default": 48200,
+      "min": -1000000000,
+      "max": 1000000000,
+      "step": 0.01
+    },
+    "to": {
+      "type": "number",
+      "label": "Now",
+      "default": 27900,
+      "min": -1000000000,
+      "max": 1000000000,
+      "step": 0.01
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "note": {
+      "type": "text",
+      "label": "Note",
+      "default": "since the redesign shipped",
+      "maxLength": 50
+    },
+    "startLabel": {
+      "type": "text",
+      "label": "Start label",
+      "default": "March",
+      "maxLength": 16
+    },
+    "endLabel": {
+      "type": "text",
+      "label": "End label",
+      "default": "September",
+      "maxLength": 16
+    },
+    "values": {
+      "type": "list",
+      "label": "Your own points",
+      "description": "Leave empty for a curve drawn from Was to Now",
+      "of": {
+        "value": "number"
+      },
+      "default": [],
+      "maxItems": 60
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "label": "what is measured",
+    "number": "the figure",
+    "delta": "the size of the fall and the note",
+    "chart": "the line",
+    "axis": "the old level and the dates"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

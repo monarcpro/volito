@@ -1,0 +1,86 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "colorama-wipe",
+  "name": "Colour wipe",
+  "description": "A headline that arrives through a band of light: a leaning, feathered front crosses the frame and where it passes the letters are a blur of running colour, settling to clean type behind it. At the end the same front comes back and takes the words away.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "wipe",
+    "reveal",
+    "shine",
+    "spectrum",
+    "blur",
+    "rainbow",
+    "sweep",
+    "colorama"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Colour that moves",
+      "maxLength": 60
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "A wipe you can read through",
+      "maxLength": 80
+    },
+    "lean": {
+      "type": "number",
+      "label": "Lean (degrees)",
+      "default": 18,
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "width": {
+      "type": "number",
+      "label": "Band width",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "leave": {
+      "type": "boolean",
+      "label": "Wipe off at the end",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "line": "the headline",
+    "band": "the band of colour",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

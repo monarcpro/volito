@@ -42,7 +42,7 @@
       "label": "Rows (Name: v1, v2, …)",
       "default": [
         {
-          "label": "MONARC",
+          "label": "MONARC PRO",
           "values": "4, 14, 38, 72, 118"
         },
         {
@@ -54,7 +54,7 @@
           "values": "40, 48, 52, 50, 46"
         },
         {
-          "label": "Frame.io",
+          "label": "Framewise",
           "values": "22, 30, 41, 47, 51"
         },
         {

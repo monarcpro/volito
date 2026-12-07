@@ -1,0 +1,58 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lt-bold-block",
+  "name": "Lower third — bold block",
+  "description": "High energy: a solid dark block wipes in, the name slams up inside it in capitals and an accent tag with the role pops onto its top edge.",
+  "category": "lower-third",
+  "tags": [
+    "lower-third",
+    "overlay",
+    "podcast",
+    "interview",
+    "bold",
+    "block"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Maya Lindqvist",
+      "maxLength": 30
+    },
+    "role": {
+      "type": "text",
+      "label": "Role",
+      "default": "Head of Product, Northwind",
+      "maxLength": 44
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "block": "the dark block",
+    "name": "the name",
+    "tag": "the accent tag with the role"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

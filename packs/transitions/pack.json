@@ -3,7 +3,7 @@
   "id": "transitions",
   "name": "MONARC Transitions",
   "version": "1.0.0",
-  "description": "Eleven transitions that cover the frame by the cut and reveal the next shot — iris, blinds, doors, glitch, ink, clock, Bauhaus tiles, pixels, stripes, slices and a whip pan — in any brand's colours.",
+  "description": "Seventeen transitions that cover the frame by the cut and reveal the next shot — iris, blinds, doors, glitch, ink, clock, Bauhaus tiles, pixels, stripes, slices, a whip pan, a curtain, torn paper, paper scraps, a wall of words, a scribble and a portal — in any brand's colours.",
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/transitions",
@@ -20,6 +20,12 @@
     "pixels",
     "stripes",
     "slices",
-    "whip"
+    "whip",
+    "curtain",
+    "paper-rip",
+    "paper-scraps",
+    "scribble-wipe",
+    "word-wall",
+    "portal"
   ]
 }

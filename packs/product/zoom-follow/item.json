@@ -1,0 +1,90 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "zoom-follow",
+  "name": "Zoom follows the cursor",
+  "description": "A screen recording that edits itself: the camera pushes in toward each click before it happens, trails the cursor on a soft spring, marks every click with a press and a ring, then eases back out to the whole screen.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "screen recording",
+    "auto zoom",
+    "cursor",
+    "clicks",
+    "camera",
+    "follow",
+    "tutorial"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "url": {
+      "type": "text",
+      "label": "Address",
+      "default": "app.northwind.studio",
+      "maxLength": 40
+    },
+    "screenshot": {
+      "type": "image",
+      "label": "Your screenshot",
+      "description": "Drawn on the screen in place of the built-in one"
+    },
+    "clicks": {
+      "type": "list",
+      "label": "Clicks",
+      "description": "Each row: left and top, in % of the window",
+      "of": {
+        "x": "number",
+        "y": "number"
+      },
+      "default": [
+        {
+          "x": 88,
+          "y": 12
+        },
+        {
+          "x": 34,
+          "y": 40
+        },
+        {
+          "x": 62,
+          "y": 76
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "zoom": {
+      "type": "number",
+      "label": "Zoom",
+      "default": 1.9,
+      "min": 1.2,
+      "max": 3.5,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "window": "the window",
+    "cursor": "the cursor and its clicks"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped"
+    ]
+  }
+}

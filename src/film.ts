@@ -22,7 +22,17 @@ export const FILM_SCHEMA_URL = "https://volito.dev/schema/film.v1.json";
 export const FILM_FORMATS = ["mp4", "mov", "hevc", "webm", "gif", "png"] as const;
 
 /** How one scene gives way to the next, drawn by the film itself (a transitions-pack item can be named instead). */
-export const MIX_KINDS = ["cut", "fade", "flash", "wipe", "push", "slide", "iris", "zoom"] as const;
+export const MIX_KINDS = [
+  "cut", "fade", "flash", "wipe", "push", "slide", "iris", "zoom",
+  // reveals: the next scene is uncovered through a growing shape
+  "diagonal", "clock", "diamond", "blinds", "doors", "grid", "halftone",
+  // moves: the scenes travel, turn or change size
+  "uncover", "zoom-out", "swap", "spin", "flip", "cube", "fall", "elastic", "whip", "split", "shatter",
+  // light and focus
+  "through", "blur", "zoom-blur", "light-leak",
+  // noise and distortion
+  "dissolve", "burn", "glitch", "chromatic", "warp", "ripple", "swirl", "thermal", "lens",
+] as const;
 export type MixKind = (typeof MIX_KINDS)[number];
 export const MIX_NOTES: Record<MixKind, string> = {
   cut: "the next scene replaces this one on a frame",
@@ -33,6 +43,37 @@ export const MIX_NOTES: Record<MixKind, string> = {
   slide: "the next scene slides in over this one",
   iris: "the next scene opens from a point as a growing circle",
   zoom: "a cross zoom: this scene rushes toward the camera and the next settles back from close up",
+  diagonal: "the next scene is uncovered by an edge that sweeps corner to corner",
+  clock: "the next scene is swept on like a clock hand going round",
+  diamond: "the next scene opens from the middle as a growing diamond",
+  blinds: "the next scene opens in slats, like a blind",
+  doors: "the next scene opens from the middle, like two doors parting",
+  grid: "the next scene arrives tile by tile in a diagonal wave",
+  halftone: "the next scene comes through dots that grow until they join",
+  uncover: "this scene slides away and the next is already under it",
+  "zoom-out": "this scene shrinks back into the distance as the next comes up behind it",
+  swap: "this scene shrinks away and the next grows out of the same spot",
+  spin: "this scene spins off as the next spins in",
+  flip: "the frame turns over like a card: this scene on the front, the next on the back",
+  cube: "the two scenes are faces of a cube turning a quarter",
+  fall: "this scene swings down off its hinge and drops away",
+  elastic: "this scene strains against a pull, then snaps off the frame as the next settles",
+  whip: "a whip pan: both scenes streak past in one direction and the next is caught sharp",
+  split: "this scene parts in two halves and the next grows in the gap",
+  shatter: "this scene breaks into strips that fall away",
+  through: "this scene fades to black, then the next comes up out of it",
+  blur: "this scene goes out of focus as the next comes into it",
+  "zoom-blur": "a cross zoom through a blur",
+  "light-leak": "warm light floods across the frame and leaves the next scene behind it",
+  dissolve: "the next scene comes through fine grain until it is solid",
+  burn: "the next scene eats through this one behind a glowing edge",
+  glitch: "the picture breaks into bands of the two scenes, then locks on the next",
+  chromatic: "the colours pull apart, the scenes change places inside the split, and it closes",
+  warp: "the picture bends like liquid, and what settles is the next scene",
+  ripple: "waves cross the picture and carry the next scene in",
+  swirl: "the picture twists round its middle and untwists as the next scene",
+  thermal: "a heat haze rises over the picture and clears on the next scene",
+  lens: "this scene is pulled down into a point, and the next opens out of it",
 };
 export const MIX_DIRECTIONS = ["left", "right", "up", "down"] as const;
 
@@ -45,9 +86,9 @@ export const FilmTransitionSchema = z.union([
       kind: z.enum(MIX_KINDS).optional().describe("One of the film's own mixes"),
       item: z.string().optional().describe('Or a transitions-pack item laid over the cut: "transitions/ink"'),
       duration: z.number().positive().max(4).optional().describe("Seconds (0.5; an item's own length)"),
-      direction: z.enum(MIX_DIRECTIONS).optional().describe("wipe, push and slide: the way the new scene travels"),
-      color: z.string().optional().describe('flash: "#FFFFFF", or "accent"'),
-      at: z.tuple([z.number(), z.number()]).optional().describe("iris: where it opens, in % of the frame"),
+      direction: z.enum(MIX_DIRECTIONS).optional().describe("The way the new scene travels (wipe, push, slide, uncover, diagonal, blinds, doors, grid, halftone, cube, whip, elastic, split)"),
+      color: z.string().optional().describe('flash, burn and light-leak: "#FFFFFF", or "accent"'),
+      at: z.tuple([z.number(), z.number()]).optional().describe("iris, diamond, clock, swirl and lens: where it centres, in % of the frame"),
       props: z.record(z.string(), z.unknown()).optional().describe("An item's props"),
     })
     .strict()
@@ -387,7 +428,10 @@ const easeOut = (p: number) => 1 - (1 - p) ** 3;
 export function mixMarkup(tr: PlacedTransition, p: number, a: string, b: string, W: number, H: number, uid: string, accent = "#FFFFFF"): { svg: string; defs: string } {
   const e = easeInOut(Math.max(0, Math.min(1, p)));
   const dir = tr.direction, sx = dir === "left" ? -1 : dir === "right" ? 1 : 0, sy = dir === "up" ? -1 : dir === "down" ? 1 : 0;
-  const g = (inner: string, attrs: string) => (inner ? `<g ${attrs}>${inner}</g>` : "");
+  const g = (inner: string, attrs: string) => (inner ? (attrs ? `<g ${attrs}>${inner}</g>` : inner) : "");
+  // A scene scaled about the middle of the frame; black under scenes that leave part of the frame bare.
+  const c0 = `${n4(W / 2)} ${n4(H / 2)}`, about = (z: number) => `transform="translate(${c0}) scale(${n4(z)}) translate(${n4(-W / 2)} ${n4(-H / 2)})"`;
+  const black = `<rect x="0" y="0" width="${W}" height="${H}" fill="#000000"/>`;
   switch (tr.kind) {
     case "fade":
       return { svg: a + g(b, `opacity="${n4(p)}"`), defs: "" };
@@ -418,11 +462,196 @@ export function mixMarkup(tr: PlacedTransition, p: number, a: string, b: string,
       return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}"><circle cx="${n4(cx)}" cy="${n4(cy)}" r="${n4(far * e)}"/></clipPath>` };
     }
     case "zoom": {
-      // A cross zoom: the old scene rushes at the camera and thins out; the new one starts close and settles back
-      // to its size. Both fill the frame all the way through, so the film's ground never shows at the edges.
-      const za = 1 + 0.9 * e * e, zb = 1 + 0.22 * (1 - easeOut(p)), c = `${n4(W / 2)} ${n4(H / 2)}`;
+      // A cross zoom: the old scene rushes at the camera under the new one, which starts close, fades in over it
+      // and settles back to its size. Both fill the frame all the way through, so the film's ground never shows
+      // at the edges. The old scene is drawn whole, with no opacity of its own, and goes once the new one covers
+      // it: resvg aborts the process on a faded, scaled-up group that holds layers of its own (a faded word, a
+      // clip, a filter) when its contents reach far past the canvas, which a scene at 1.5× its size does.
+      const za = 1 + 0.9 * e * e, zb = 1 + 0.22 * (1 - easeOut(p)), ob = easeOut(Math.min(1, p * 1.6)), c = `${n4(W / 2)} ${n4(H / 2)}`;
       const scale = (z: number) => `transform="translate(${c}) scale(${n4(z)}) translate(${n4(-W / 2)} ${n4(-H / 2)})"`;
-      return { svg: g(a, `${scale(za)} opacity="${n4(1 - easeInOut(Math.min(1, p * 1.4)))}"`) + g(b, `${scale(zb)} opacity="${n4(easeOut(Math.min(1, p * 1.6)))}"`), defs: "" };
+      return { svg: (ob < 1 ? g(a, scale(za)) : "") + g(b, ob < 1 ? `${scale(zb)} opacity="${n4(ob)}"` : scale(zb)), defs: "" };
+    }
+    // ------------------------------------------------------------------ reveals through a growing shape
+    case "diagonal": {
+      // A leaning edge travels the width plus the lean, so it starts and ends off the frame.
+      const d = e * (W + H * 0.6), lean = H * 0.6, pts = sx > 0 ? `0,0 ${n4(d)},0 ${n4(d - lean)},${H} 0,${H}` : `${W},0 ${n4(W - d)},0 ${n4(W - d + lean)},${H} ${W},${H}`;
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}"><polygon points="${pts}"/></clipPath>` };
+    }
+    case "clock": {
+      const cx = ((tr.at?.[0] ?? 50) / 100) * W, cy = ((tr.at?.[1] ?? 50) / 100) * H, R = Math.hypot(W, H);
+      let pts = `${n4(cx)},${n4(cy)}`;
+      const n = 48, sweep = e * Math.PI * 2;
+      for (let i = 0; i <= n; i++) { const an = -Math.PI / 2 + (sweep * i) / n; pts += ` ${n4(cx + Math.cos(an) * R)},${n4(cy + Math.sin(an) * R)}`; }
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}"><polygon points="${pts}"/></clipPath>` };
+    }
+    case "diamond": {
+      const cx = ((tr.at?.[0] ?? 50) / 100) * W, cy = ((tr.at?.[1] ?? 50) / 100) * H, r = (W + H) * e;
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}"><polygon points="${n4(cx)},${n4(cy - r)} ${n4(cx + r)},${n4(cy)} ${n4(cx)},${n4(cy + r)} ${n4(cx - r)},${n4(cy)}"/></clipPath>` };
+    }
+    case "blinds": {
+      // Slats across (or down, for an up / down direction), each opening a touch after the one before.
+      const n = 9, down = sy !== 0;
+      let rects = "";
+      for (let i = 0; i < n; i++) {
+        const k = Math.max(0, Math.min(1, e * 1.35 - (i / n) * 0.35));
+        rects += down ? `<rect x="${n4((W / n) * i)}" y="0" width="${n4((W / n) * k + 0.5)}" height="${H}"/>` : `<rect x="0" y="${n4((H / n) * i)}" width="${W}" height="${n4((H / n) * k + 0.5)}"/>`;
+      }
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}">${rects}</clipPath>` };
+    }
+    case "doors": {
+      const up = sy !== 0, w = W * e, h = H * e;
+      const rect = up ? `x="0" y="${n4(H / 2 - h / 2)}" width="${W}" height="${n4(h)}"` : `x="${n4(W / 2 - w / 2)}" y="0" width="${n4(w)}" height="${H}"`;
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}"><rect ${rect}/></clipPath>` };
+    }
+    case "grid":
+    case "halftone": {
+      // Cells in a diagonal wave from the side the transition travels from: tiles that grow to fill their cell, or
+      // dots that grow past it until they join.
+      const dots = tr.kind === "halftone", cols = dots ? 22 : 10, cell = W / cols, rows = Math.ceil(H / cell), far = cols + rows;
+      let shapes = "";
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const order = (sx > 0 ? c : cols - 1 - c) + (sy > 0 ? r : sy < 0 ? rows - 1 - r : r * 0.6), k = Math.max(0, Math.min(1, (e * 1.5 - (order / far) * 0.5) / 1));
+        if (k <= 0) continue;
+        const x = c * cell, y = r * cell;
+        shapes += dots ? `<circle cx="${n4(x + cell / 2)}" cy="${n4(y + cell / 2)}" r="${n4(cell * 0.75 * k)}"/>` : `<rect x="${n4(x + (cell / 2) * (1 - k))}" y="${n4(y + (cell / 2) * (1 - k))}" width="${n4(cell * k + 0.6)}" height="${n4(cell * k + 0.6)}"/>`;
+      }
+      return { svg: a + g(b, `clip-path="url(#${uid})"`), defs: `<clipPath id="${uid}">${shapes || '<rect width="0" height="0"/>'}</clipPath>` };
+    }
+    // ------------------------------------------------------------------ moves
+    case "uncover": {
+      const dx = (sx || (sy ? 0 : -1)) * W, dy = sy * H;
+      return { svg: b + `<rect x="0" y="0" width="${W}" height="${H}" fill="#000000" opacity="${n4(0.3 * (1 - e))}"/>` + g(a, `transform="translate(${n4(dx * e)} ${n4(dy * e)})"`), defs: "" };
+    }
+    case "zoom-out": {
+      // The old scene shrinks back on black as the new one, a little large, comes up over it.
+      const ob = easeOut(Math.max(0, Math.min(1, (p - 0.25) / 0.6)));
+      return { svg: black + (ob < 1 ? g(a, about(1 - 0.5 * e)) : "") + g(b, `${about(1.12 - 0.12 * easeOut(p))} opacity="${n4(ob)}"`), defs: "" };
+    }
+    case "swap": {
+      // One shrinks to a point in the middle; the other grows out of it. They never overlap.
+      const first = p < 0.5, k = first ? 1 - easeInOut(p * 2) : easeOut((p - 0.5) * 2);
+      return { svg: black + g(first ? a : b, `${about(0.55 + 0.45 * k)} opacity="${n4(k)}"`), defs: "" };
+    }
+    case "spin": {
+      const first = p < 0.5, k = first ? easeInOut(p * 2) : 1 - easeOut((p - 0.5) * 2), rot = (first ? 1 : -1) * 70 * k;
+      return { svg: black + g(first ? a : b, `transform="translate(${c0}) rotate(${n4(rot)}) scale(${n4(1 - 0.6 * k)}) translate(${n4(-W / 2)} ${n4(-H / 2)})" opacity="${n4(1 - k)}"`), defs: "" };
+    }
+    case "flip": {
+      // A card turning about its upright axis: the width closes to an edge, then opens on the other face.
+      const first = p < 0.5, k = Math.max(0.004, Math.abs(Math.cos(Math.PI * p))), lean = Math.sin(Math.PI * p) * 6 * (first ? 1 : -1);
+      const shade = `<rect x="0" y="0" width="${W}" height="${H}" fill="#000000" opacity="${n4(0.5 * (1 - k))}"/>`;
+      return { svg: black + g((first ? a : b) + shade, `transform="translate(${c0}) skewY(${n4(lean)}) scale(${n4(k)} 1) translate(${n4(-W / 2)} ${n4(-H / 2)})"`), defs: "" };
+    }
+    case "cube": {
+      // Two faces of a cube: the old one narrows toward the side it leaves by, the new one widens from the other.
+      const left = sx <= 0, wa = Math.max(0.004, 1 - e), wb = Math.max(0.004, e);
+      const fa = left ? `transform="scale(${n4(wa)} 1)"` : `transform="translate(${n4(W * (1 - wa))} 0) scale(${n4(wa)} 1)"`;
+      const fb = left ? `transform="translate(${n4(W * wa)} 0) scale(${n4(wb)} 1)"` : `transform="scale(${n4(wb)} 1)"`;
+      const dim = (k: number) => `<rect x="0" y="0" width="${W}" height="${H}" fill="#000000" opacity="${n4(0.55 * k)}"/>`;
+      return { svg: black + g(a + dim(e), fa) + g(b + dim(1 - e), fb), defs: "" };
+    }
+    case "fall": {
+      // It swings on its top-left corner, then gravity has it.
+      const k = p * p;
+      return { svg: g(b, about(0.94 + 0.06 * easeOut(p))) + g(a, `transform="translate(0 ${n4(H * 1.25 * k)}) rotate(${n4(26 * easeOut(p))})"`), defs: "" };
+    }
+    case "elastic": {
+      // A pull against resistance, a held breath, then it lets go.
+      const dx = (sx || (sy ? 0 : -1)) * W, dy = sy * H, strain = p < 0.5 ? 0.12 * easeOut(p / 0.5) : 0.12 + 1.02 * ((p - 0.5) / 0.5) ** 3;
+      const settle = p < 0.5 ? 0.93 : 0.93 + 0.07 * easeOut((p - 0.5) / 0.5) + 0.03 * Math.sin(Math.PI * Math.min(1, (p - 0.5) / 0.5));
+      return { svg: g(b, about(settle)) + `<rect x="0" y="0" width="${W}" height="${H}" fill="#000000" opacity="${n4(p < 0.5 ? 0.35 : 0.35 * (1 - (p - 0.5) / 0.5))}"/>` + g(a, `transform="translate(${n4(dx * strain)} ${n4(dy * strain)})"`), defs: "" };
+    }
+    case "whip": {
+      // Both scenes on one strip, thrown past with a streak that is longest at the middle of the move.
+      const dx = (sx || (sy ? 0 : -1)) * W, dy = sy * H, k = easeInOut(p), streak = Math.sin(Math.PI * p);
+      const std = sy ? `0 ${n4(H * 0.07 * streak)}` : `${n4(W * 0.07 * streak)} 0`;
+      const pair = g(a, `transform="translate(${n4(dx * k)} ${n4(dy * k)})"`) + g(b, `transform="translate(${n4(dx * k - dx)} ${n4(dy * k - dy)})"`);
+      return streak > 0.02 ? { svg: black + `<g filter="url(#${uid})">${pair}</g>`, defs: `<filter id="${uid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="${std}"/></filter>` } : { svg: pair, defs: "" };
+    }
+    case "split": {
+      // The old scene parts along its middle; the new one grows in the gap.
+      const up = sx !== 0 ? false : true, off = (up ? H : W) * 0.5 * e;
+      const halfA = up ? `<clipPath id="${uid}a"><rect x="0" y="0" width="${W}" height="${n4(H / 2)}"/></clipPath><clipPath id="${uid}b"><rect x="0" y="${n4(H / 2)}" width="${W}" height="${n4(H / 2)}"/></clipPath>` : `<clipPath id="${uid}a"><rect x="0" y="0" width="${n4(W / 2)}" height="${H}"/></clipPath><clipPath id="${uid}b"><rect x="${n4(W / 2)}" y="0" width="${n4(W / 2)}" height="${H}"/></clipPath>`;
+      const mv = (sign: number) => (up ? `transform="translate(0 ${n4(sign * off)})"` : `transform="translate(${n4(sign * off)} 0)"`);
+      return { svg: g(b, about(0.9 + 0.1 * e)) + g(g(a, `clip-path="url(#${uid}a)"`), mv(-1)) + g(g(a, `clip-path="url(#${uid}b)"`), mv(1)), defs: halfA };
+    }
+    case "shatter": {
+      // Strips of the old scene, each let go a moment after its neighbour and turning as it drops.
+      const n = 6;
+      let defs = "", strips = "";
+      for (let i = 0; i < n; i++) {
+        const k = Math.max(0, Math.min(1, (p * 1.5 - (i / n) * 0.5) / 1)), drop = k * k * H * 1.3, turn = (i % 2 ? 1 : -1) * 18 * k, x = (W / n) * i;
+        if (k >= 1) continue;
+        defs += `<clipPath id="${uid}s${i}"><rect x="${n4(x)}" y="0" width="${n4(W / n + 0.6)}" height="${H}"/></clipPath>`;
+        strips += g(g(a, `clip-path="url(#${uid}s${i})"`), `transform="translate(0 ${n4(drop)}) rotate(${n4(turn)} ${n4(x + W / n / 2)} ${n4(H / 2)})"`);
+      }
+      return { svg: g(b, about(0.95 + 0.05 * easeOut(p))) + strips, defs };
+    }
+    // ------------------------------------------------------------------ light and focus
+    case "through": {
+      const first = p < 0.5, k = first ? 1 - p * 2 : (p - 0.5) * 2;
+      return { svg: black + (first ? g(a, `opacity="${n4(k)}"`) : g(b, `${about(0.95 + 0.05 * easeOut(k))} opacity="${n4(k)}"`)), defs: "" };
+    }
+    case "blur":
+    case "zoom-blur": {
+      // Focus goes and comes back; the scenes change places while nothing is sharp.
+      const std = Math.sin(Math.PI * p) * W * 0.022, ob = easeInOut(Math.max(0, Math.min(1, (p - 0.3) / 0.4))), zb = tr.kind === "zoom-blur";
+      const pair = (ob < 1 ? g(a, zb ? about(1 + 0.35 * e) : "") : "") + g(b, `${zb ? about(1.2 - 0.2 * easeOut(p)) : ""} opacity="${n4(ob)}"`);
+      return std > 0.4 ? { svg: black + `<g filter="url(#${uid})">${pair}</g>`, defs: `<filter id="${uid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="${n4(std)}"/></filter>` } : { svg: pair, defs: "" };
+    }
+    case "light-leak": {
+      // Warm light crosses the frame from one side; the scenes change under its brightest part.
+      const col = tr.color === "accent" ? accent : tr.color && /^#[0-9a-f]{3,8}$/i.test(tr.color) ? tr.color : "#FF8A3D", x = (sx > 0 ? -0.4 + 1.8 * p : 1.4 - 1.8 * p) * W, k = Math.sin(Math.PI * p);
+      const defs = `<radialGradient id="${uid}" gradientUnits="userSpaceOnUse" cx="${n4(x)}" cy="${n4(H * 0.4)}" r="${n4(Math.max(W, H) * 0.75)}"><stop offset="0" stop-color="#FFF3D6" stop-opacity="${n4(k)}"/><stop offset="0.35" stop-color="${col}" stop-opacity="${n4(0.85 * k)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+      return { svg: a + g(b, `opacity="${n4(easeInOut(Math.max(0, Math.min(1, (p - 0.3) / 0.4))))}"`) + `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#${uid})" style="mix-blend-mode:screen"/>`, defs };
+    }
+    // ------------------------------------------------------------------ noise and distortion
+    case "dissolve":
+    case "burn": {
+      // Noise decides where the new scene has arrived: above a threshold that falls with time it shows. A burn uses
+      // larger noise and draws a hot edge just ahead of the new scene.
+      const burn = tr.kind === "burn", f = (burn ? 0.0035 : 0.02) * (1080 / Math.min(W, H)), bias = -11.5 + 13.5 * p;
+      const hot = tr.color === "accent" ? accent : tr.color && /^#[0-9a-f]{3,8}$/i.test(tr.color) ? tr.color : "#FF7A1A";
+      const mask = (v: number, out: string) => `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 ${n4(v)}" result="${out}"/>`;
+      const glow = burn ? `${mask(bias + 1.3, "m2")}<feFlood flood-color="${hot}" result="f"/><feComposite in="f" in2="m2" operator="in" result="g1"/>${mask(bias + 0.45, "m3")}<feFlood flood-color="#1A0D05" result="f2"/><feComposite in="f2" in2="m3" operator="in" result="g2"/><feMerge><feMergeNode in="g1"/><feMergeNode in="g2"/><feMergeNode in="c"/></feMerge>` : "";
+      const defs = `<filter id="${uid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${n4(f)}" numOctaves="${burn ? 4 : 2}" seed="7" result="n"/>${mask(bias, "m")}<feComposite in="SourceGraphic" in2="m" operator="in" result="c"/>${glow}</filter>`;
+      return { svg: a + g(b, `filter="url(#${uid})"`), defs };
+    }
+    case "glitch": {
+      // The picture is re-cut twelve times a second into bands of the two scenes; more of them are the new one each time.
+      const q = Math.floor(p * 12), rnd = (i: number) => { const v = Math.sin(i * 127.1 + q * 311.7) * 43758.5453; return v - Math.floor(v); };
+      let bands = "", bars = "", y = 0, i = 0;
+      while (y < H) {
+        const h = H * (0.03 + 0.12 * rnd(i + 1));
+        if (rnd(i + 31) < e * 1.15) bands += `<rect x="0" y="${n4(y)}" width="${W}" height="${n4(h + 0.6)}"/>`;
+        if (rnd(i + 57) > 0.72 && p > 0.04 && p < 0.96) bars += `<rect x="${n4(W * rnd(i + 7) * 0.7)}" y="${n4(y)}" width="${n4(W * (0.1 + 0.3 * rnd(i + 9)))}" height="${n4(Math.max(2, h * 0.14))}" fill="${i % 2 ? "#FF2D6F" : "#22E1FF"}" opacity="0.8"/>`;
+        y += h; i++;
+      }
+      const jolt = p > 0.04 && p < 0.96 ? (rnd(99) - 0.5) * W * 0.03 : 0;
+      return { svg: g(a, `transform="translate(${n4(jolt)} 0)"`) + g(b, `clip-path="url(#${uid})"`) + bars, defs: `<clipPath id="${uid}">${bands || '<rect width="0" height="0"/>'}</clipPath>` };
+    }
+    case "chromatic": {
+      // The three colour channels slide apart, widest at the middle, where the scenes change places.
+      const d = Math.sin(Math.PI * p) * W * 0.035, first = p < 0.5;
+      const chan = (row: number, out: string) => `<feColorMatrix in="SourceGraphic" type="matrix" values="${row === 0 ? "1 0 0 0 0" : "0 0 0 0 0"}  ${row === 1 ? "0 1 0 0 0" : "0 0 0 0 0"}  ${row === 2 ? "0 0 1 0 0" : "0 0 0 0 0"}  0 0 0 1 0" result="${out}"/>`;
+      const defs = `<filter id="${uid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB">${chan(0, "r")}<feOffset in="r" dx="${n4(d)}" dy="0" result="ro"/>${chan(1, "gn")}${chan(2, "bl")}<feOffset in="bl" dx="${n4(-d)}" dy="0" result="bo"/><feBlend in="ro" in2="gn" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter>`;
+      return d > 0.5 ? { svg: black + g(first ? a : b, `filter="url(#${uid})"`), defs } : { svg: first ? a : b, defs: "" };
+    }
+    case "warp":
+    case "ripple":
+    case "thermal":
+    case "swirl":
+    case "lens": {
+      // The picture is pushed about by noise, hardest at the middle; the scenes change places there, where nothing
+      // holds still enough to see the cut. A swirl also turns the picture; a lens pulls it into a point and back.
+      const kind = tr.kind, amt = Math.sin(Math.PI * p), first = p < 0.5, u = 1080 / Math.min(W, H);
+      const fx = (kind === "ripple" ? 0.0012 : kind === "thermal" ? 0.018 : 0.0022) * u, fy = (kind === "ripple" ? 0.02 : kind === "thermal" ? 0.004 : 0.0022) * u;
+      const scale = (kind === "thermal" ? 0.035 : kind === "ripple" ? 0.09 : kind === "lens" ? 0.12 : 0.2) * Math.min(W, H) * amt;
+      const cx = ((tr.at?.[0] ?? 50) / 100) * W, cy = ((tr.at?.[1] ?? 50) / 100) * H, k = first ? easeInOut(p * 2) : 1 - easeOut((p - 0.5) * 2);
+      const pose = kind === "swirl" ? `transform="translate(${n4(cx)} ${n4(cy)}) rotate(${n4((first ? 1 : -1) * 55 * k)}) scale(${n4(1 + 0.45 * k)}) translate(${n4(-cx)} ${n4(-cy)})"` : kind === "lens" ? `transform="translate(${n4(cx)} ${n4(cy)}) scale(${n4(Math.max(0.02, 1 - 0.98 * k))}) translate(${n4(-cx)} ${n4(-cy)})"` : "";
+      const defs = `<filter id="${uid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB"><feTurbulence type="${kind === "warp" || kind === "swirl" || kind === "lens" ? "fractalNoise" : "turbulence"}" baseFrequency="${n4(fx)} ${n4(fy)}" numOctaves="2" seed="${kind === "thermal" ? 3 + Math.floor(p * 30) % 5 : 5}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${n4(scale)}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+      const scene = pose ? g(first ? a : b, pose) : first ? a : b;
+      return scale > 0.6 ? { svg: black + `<g filter="url(#${uid})">${scene}</g>`, defs } : { svg: scene, defs: "" };
     }
     default:
       return { svg: b, defs: "" };

@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "card-expand",
+  "name": "Card expand",
+  "description": "A compact card grows into what it holds — a detail panel in place, or a modal over a dimmed frame — its picture, title and lines travelling to their new places as one shared element, with the extra content fading in once it lands.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "card",
+    "expand",
+    "modal",
+    "detail",
+    "shared element",
+    "morph",
+    "resize"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 20
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Launch film",
+      "maxLength": 24
+    },
+    "meta": {
+      "type": "text",
+      "label": "Small line",
+      "default": "Edited 2 min ago",
+      "maxLength": 28
+    },
+    "body": {
+      "type": "longtext",
+      "label": "What the open card says",
+      "default": "Nine scenes, captions on every cut and a soundtrack that follows the edit.",
+      "maxLength": 110
+    },
+    "action": {
+      "type": "text",
+      "label": "Button",
+      "default": "Open project",
+      "maxLength": 18
+    },
+    "to": {
+      "type": "choice",
+      "label": "Expands to",
+      "options": [
+        "panel",
+        "modal"
+      ],
+      "default": "panel"
+    },
+    "expandAt": {
+      "type": "number",
+      "label": "Expand at (s)",
+      "default": 1.1,
+      "min": 0.3,
+      "max": 15,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "scrim": "the dimmed frame (modal)",
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

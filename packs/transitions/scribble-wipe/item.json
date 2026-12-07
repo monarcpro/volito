@@ -1,0 +1,63 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scribble-wipe",
+  "name": "Scribble",
+  "description": "A marker scribbles across the frame in bands, back and forth, until the picture is gone under it; the cut happens there, and the scribble is rubbed out the way it came.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "cut",
+    "cover",
+    "scribble",
+    "marker",
+    "hand-drawn",
+    "sketch",
+    "doodle",
+    "handmade",
+    "wipe"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 1.6,
+    "min": 0.7,
+    "max": 6
+  },
+  "props": {
+    "bands": {
+      "type": "number",
+      "label": "Bands",
+      "default": 6,
+      "min": 3,
+      "max": 12,
+      "step": 1
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the shapes that cover the frame",
+    "label": "the word at the cut"
+  }
+}

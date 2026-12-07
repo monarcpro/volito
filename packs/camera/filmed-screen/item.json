@@ -1,0 +1,86 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "filmed-screen",
+  "name": "Filmed screen",
+  "description": "Your product as if someone had pointed a camera at the monitor: the interface is seen at an angle with the grid of the display's own pixels across it, sharp where the lens is focused and soft toward the far edge, each shot with its own cast of colour. The camera glides from one framing to the next and the focus racks with it.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "product",
+    "screen",
+    "monitor",
+    "filmed",
+    "depth of field",
+    "pixels",
+    "macro",
+    "focus",
+    "led"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 4,
+    "max": 40
+  },
+  "props": {
+    "screenshot": {
+      "type": "image",
+      "label": "Your product",
+      "description": "A screenshot; a dashboard is drawn when empty"
+    },
+    "shots": {
+      "type": "number",
+      "label": "Shots",
+      "default": 3,
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "pixels": {
+      "type": "number",
+      "label": "Pixel grid",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "blur": {
+      "type": "number",
+      "label": "Softness away from focus",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "",
+      "maxLength": 50
+    }
+  },
+  "parts": {
+    "screen": "the filmed screen",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

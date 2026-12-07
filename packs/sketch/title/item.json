@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "title",
+  "name": "Handwritten title",
+  "description": "A title in handwriting: the words land one after another, a highlighter passes over them word by word — or only over the words you put in *stars* — and a squiggle is drawn under the last line, sized to it. Every line boils like hand-drawn animation.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "title",
+    "highlight",
+    "underline",
+    "squiggle",
+    "boil",
+    "marker"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Text",
+      "default": "Make it feel *hand made*",
+      "maxLength": 90,
+      "description": "Words in *stars* take the highlighter; with none marked, every word does"
+    },
+    "note": {
+      "type": "text",
+      "label": "Note",
+      "default": "",
+      "maxLength": 80,
+      "description": "A smaller line under the title"
+    },
+    "highlight": {
+      "type": "boolean",
+      "label": "Highlighter",
+      "default": true
+    },
+    "underline": {
+      "type": "boolean",
+      "label": "Underline",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "marks": "the highlighter",
+    "words": "the words",
+    "underline": "the squiggle",
+    "note": "the note"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_centre"
+    ]
+  }
+}

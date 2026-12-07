@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "converge-to-mark",
+  "name": "Converge to mark",
+  "description": "A whole workspace folding into one icon: windows, a command palette and a row of dock icons drift about the frame, then all of it is drawn in toward the middle at once, shrinking as it goes, and where it meets the app's mark lands, settles, and opens out into the name and a tagline.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "workspace",
+    "windows",
+    "converge",
+    "icon",
+    "logo",
+    "wordmark",
+    "collapse",
+    "all in one",
+    "dock"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "brand": {
+      "type": "text",
+      "label": "Name",
+      "default": "Northwind",
+      "maxLength": 24
+    },
+    "tagline": {
+      "type": "text",
+      "label": "Tagline",
+      "default": "Everything you had open, in one place",
+      "maxLength": 70
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your mark"
+    },
+    "at": {
+      "type": "number",
+      "label": "They converge at (s)",
+      "default": 2.2,
+      "min": 0.8,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "workspace": "the windows and icons",
+    "mark": "the mark",
+    "brand": "the name and tagline"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

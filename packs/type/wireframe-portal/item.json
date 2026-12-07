@@ -1,0 +1,90 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "wireframe-portal",
+  "name": "Wireframe portal",
+  "description": "A ring of wire bursts open in the dark and more rings rush out behind it down a tunnel of lines; the title comes up through the middle of it at speed and stops in front of you. A beat later its letters turn over, one by one, into a second phrase.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "portal",
+    "wireframe",
+    "tunnel",
+    "rings",
+    "grid",
+    "sci-fi",
+    "swap",
+    "burst",
+    "vortex"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Title",
+      "default": "ENTER",
+      "maxLength": 24
+    },
+    "second": {
+      "type": "text",
+      "label": "Then",
+      "default": "BEYOND",
+      "maxLength": 24
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "sides": {
+      "type": "number",
+      "label": "Sides of the ring",
+      "default": 0,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "description": "0: round"
+    },
+    "swap": {
+      "type": "number",
+      "label": "Letters turn at (s)",
+      "default": 2.6,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "portal": "the wire rings",
+    "first": "the title",
+    "second": "the second phrase",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

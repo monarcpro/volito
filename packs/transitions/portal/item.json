@@ -1,0 +1,71 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "portal",
+  "name": "Portal",
+  "description": "A tear in the shot: a point of light gathers in the middle of the frame and rips open into a ring with a ragged, burning edge that swallows the picture; you go through it on the cut, and on the far side the ring rushes out past the edges of the next shot, sparks trailing.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "portal",
+    "ring",
+    "tear",
+    "energy",
+    "glow",
+    "sci-fi",
+    "wormhole",
+    "through"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 1.8,
+    "min": 0.8,
+    "max": 4
+  },
+  "props": {
+    "x": {
+      "type": "number",
+      "label": "From across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "From down (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the ring and what it covers",
+    "label": "the word at the cut"
+  },
+  "beats": {}
+}

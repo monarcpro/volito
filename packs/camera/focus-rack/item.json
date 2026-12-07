@@ -1,0 +1,73 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "focus-rack",
+  "name": "Focus rack",
+  "description": "Two cards at two depths, and focus pulled from one to the other: the near one goes soft, dim and a touch larger as the far one sharpens and brightens, with the small slide between them a real lens gives.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "rack focus",
+    "focus pull",
+    "depth",
+    "blur",
+    "two cards",
+    "bokeh",
+    "lens",
+    "cinematic"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "labelA": {
+      "type": "text",
+      "label": "Near card",
+      "default": "The draft",
+      "maxLength": 22
+    },
+    "bodyA": {
+      "type": "text",
+      "label": "Near line",
+      "default": "Three hours in the timeline",
+      "maxLength": 44
+    },
+    "labelB": {
+      "type": "text",
+      "label": "Far card",
+      "default": "The film",
+      "maxLength": 22
+    },
+    "bodyB": {
+      "type": "text",
+      "label": "Far line",
+      "default": "Four minutes, start to finish",
+      "maxLength": 44
+    },
+    "rackAt": {
+      "type": "number",
+      "label": "Rack at (s)",
+      "default": 1.8,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "far": "the far card",
+    "near": "the near card"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

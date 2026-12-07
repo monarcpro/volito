@@ -1,0 +1,79 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "write-title",
+  "name": "Written title",
+  "description": "A title written out in front of you: the pen moves along each line and the letters appear under its nib, line after line, then it draws a squiggle under the last one and lifts away. Once it is down, the writing boils.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "title",
+    "write-on",
+    "pen",
+    "pencil",
+    "marker",
+    "underline",
+    "boil"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Text",
+      "default": "Written by hand, one line at a time",
+      "maxLength": 90
+    },
+    "pen": {
+      "type": "choice",
+      "label": "Pen",
+      "options": [
+        "marker",
+        "pencil",
+        "none"
+      ],
+      "default": "marker"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 14,
+      "min": 4,
+      "max": 40,
+      "step": 1
+    },
+    "underline": {
+      "type": "boolean",
+      "label": "Underline",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "words": "the writing",
+    "underline": "the squiggle"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_centre"
+    ]
+  }
+}

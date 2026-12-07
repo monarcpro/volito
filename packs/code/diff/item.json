@@ -1,0 +1,82 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "diff",
+  "name": "Code diff",
+  "description": "An edit shown as what it removes and what it adds: the lines that go are marked red and close up, the lines that come open green in their place, and the rest of the file shifts to make room.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "diff",
+    "change",
+    "refactor",
+    "before after",
+    "pull request",
+    "review"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "before": {
+      "type": "longtext",
+      "label": "Before",
+      "default": "function total(items) {\n  let sum = 0;\n  for (const item of items) {\n    sum += item.price * item.qty;\n  }\n  return sum;\n}",
+      "maxLength": 2400
+    },
+    "after": {
+      "type": "longtext",
+      "label": "After",
+      "default": "function total(items) {\n  return items.reduce(\n    (sum, item) => sum + item.price * item.qty,\n    0,\n  );\n}",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "cart.js",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "changeAt": {
+      "type": "number",
+      "label": "Change at (s)",
+      "default": 1.5,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code",
+    "tally": "the count of lines changed"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "low_contrast"
+    ]
+  }
+}

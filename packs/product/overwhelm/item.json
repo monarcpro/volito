@@ -1,0 +1,82 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "overwhelm",
+  "name": "Overwhelm",
+  "description": "The problem as pressure: tabs, tasks, pings and badges come in from every side faster and faster and crowd round one calm subject in the middle, until there is no room left to think.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "overwhelm",
+    "overload",
+    "chaos",
+    "notifications",
+    "tabs",
+    "pressure",
+    "problem",
+    "hook"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "center": {
+      "type": "text",
+      "label": "The calm centre",
+      "default": "You",
+      "maxLength": 14
+    },
+    "items": {
+      "type": "list",
+      "label": "What crowds in",
+      "default": [
+        "42 unread",
+        "Standup in 5",
+        "Render failed",
+        "Can you review?",
+        "Invoice due",
+        "New comment",
+        "Storage full",
+        "@you",
+        "Reply needed",
+        "Export queue",
+        "Build broken",
+        "3 missed calls"
+      ],
+      "minItems": 4,
+      "maxItems": 16
+    },
+    "intensity": {
+      "type": "number",
+      "label": "Intensity",
+      "default": 1,
+      "min": 0.4,
+      "max": 2,
+      "step": 0.1
+    },
+    "line": {
+      "type": "text",
+      "label": "Line at the end",
+      "default": "There is a quieter way.",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "crowd": "what crowds in",
+    "center": "the centre",
+    "line": "the last line"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

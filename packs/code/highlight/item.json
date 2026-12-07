@@ -1,0 +1,100 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "highlight",
+  "name": "Code highlight",
+  "description": "One line out of many: a band sweeps down the file and stops on the line that matters, everything else dims, and a note beside it says why.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "highlight",
+    "line",
+    "focus",
+    "explain",
+    "callout",
+    "tutorial",
+    "spotlight"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "line": {
+      "type": "number",
+      "label": "Line to pick out",
+      "default": 5,
+      "min": 1,
+      "max": 40,
+      "step": 1
+    },
+    "lines": {
+      "type": "number",
+      "label": "How many lines",
+      "default": 1,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    "note": {
+      "type": "text",
+      "label": "Note",
+      "default": "One option re-lays every scene",
+      "maxLength": 44
+    },
+    "at": {
+      "type": "number",
+      "label": "Highlight at (s)",
+      "default": 1.2,
+      "min": 0.3,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code",
+    "band": "the band",
+    "note": "the note"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "low_contrast"
+    ]
+  }
+}

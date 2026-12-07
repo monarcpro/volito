@@ -1,0 +1,86 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "obsidian",
+  "name": "Obsidian orb",
+  "description": "A ball of dark glass that catches two coloured lights: pink on one side and cyan on the other sliding slowly round its edge, with a sharp white glint between them.",
+  "category": "scene",
+  "tags": [
+    "orb",
+    "sphere",
+    "object",
+    "hero",
+    "loop",
+    "obsidian",
+    "glass",
+    "dark",
+    "iridescent",
+    "rim light",
+    "premium"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "size": {
+      "type": "number",
+      "label": "Size (share of the frame)",
+      "default": 0.56,
+      "min": 0.15,
+      "max": 1.2,
+      "step": 0.02
+    },
+    "x": {
+      "type": "number",
+      "label": "Centre, left (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Centre, top (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "ground": {
+      "type": "choice",
+      "label": "Ground",
+      "options": [
+        "black",
+        "brand"
+      ],
+      "default": "black"
+    },
+    "glow": {
+      "type": "boolean",
+      "label": "Glow round it",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "orb": "the orb"
+  },
+  "beats": {
+    "in": 0.2
+  }
+}

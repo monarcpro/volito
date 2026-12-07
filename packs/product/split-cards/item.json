@@ -1,0 +1,85 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "split-cards",
+  "name": "Split cards",
+  "description": "Two cards of equal weight open like a book: each comes in from its own side leaning toward the other, a pill badge springs onto each inner edge, and the pair floats a little out of step. For two plans, two modes, two sides of one idea.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "two cards",
+    "compare",
+    "split",
+    "tilt",
+    "badges",
+    "pair",
+    "plans"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "description": "Mark the accent word with *stars*; empty for none",
+      "default": "Two ways in",
+      "maxLength": 44
+    },
+    "titleA": {
+      "type": "text",
+      "label": "Left title",
+      "default": "Start from a prompt",
+      "maxLength": 28
+    },
+    "bodyA": {
+      "type": "text",
+      "label": "Left line",
+      "default": "Describe the film. Get a first cut.",
+      "maxLength": 54
+    },
+    "badgeA": {
+      "type": "text",
+      "label": "Left badge",
+      "default": "Fast",
+      "maxLength": 12
+    },
+    "titleB": {
+      "type": "text",
+      "label": "Right title",
+      "default": "Start from footage",
+      "maxLength": 28
+    },
+    "bodyB": {
+      "type": "text",
+      "label": "Right line",
+      "default": "Drop the clips. Keep your takes.",
+      "maxLength": 54
+    },
+    "badgeB": {
+      "type": "text",
+      "label": "Right badge",
+      "default": "Yours",
+      "maxLength": 12
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "headline": "the headline",
+    "left": "the left card",
+    "right": "the right card",
+    "badges": "the badges"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

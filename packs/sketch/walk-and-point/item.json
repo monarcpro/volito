@@ -1,0 +1,86 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "walk-and-point",
+  "name": "Walk in and point",
+  "description": "A little drawn figure walks in from the side, one foot planted after the other, stops, and lifts an arm to point at a card that draws itself beside it with your words on it. A doodle presenter for one idea — every line of it wobbling like the hand that drew it.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "character",
+    "figure",
+    "walk",
+    "point",
+    "presenter",
+    "explainer",
+    "doodle",
+    "stick figure"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "On the card",
+      "default": "One idea at a time",
+      "maxLength": 40
+    },
+    "line": {
+      "type": "text",
+      "label": "Under it",
+      "default": "Then show it, don't tell it",
+      "maxLength": 60
+    },
+    "from": {
+      "type": "choice",
+      "label": "Walks in from",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    },
+    "steps": {
+      "type": "number",
+      "label": "Steps",
+      "default": 6,
+      "min": 3,
+      "max": 12,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "figure": "the figure",
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ],
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

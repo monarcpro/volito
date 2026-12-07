@@ -1,0 +1,62 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "device-dive",
+  "name": "Device dive",
+  "description": "A phone rises into the frame; the camera pushes straight at its screen and through it, and the app that was small inside the glass opens up to fill the whole frame.",
+  "category": "scene",
+  "tags": [
+    "camera",
+    "move",
+    "dive",
+    "push through",
+    "phone",
+    "screen",
+    "zoom",
+    "app",
+    "transition",
+    "parallax"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "App screen title",
+      "default": "Insights",
+      "maxLength": 16
+    },
+    "headline": {
+      "type": "text",
+      "label": "Words once inside",
+      "description": "Mark the accent word with *stars*",
+      "default": "Everything you shipped, *at a glance*",
+      "maxLength": 48
+    },
+    "diveAt": {
+      "type": "number",
+      "label": "Dive at (s)",
+      "default": 1.5,
+      "min": 0.4,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "phone": "the phone",
+    "inside": "what is inside"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

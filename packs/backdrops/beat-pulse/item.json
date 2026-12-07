@@ -1,0 +1,90 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "beat-pulse",
+  "name": "Beat pulse",
+  "description": "A ground that keeps time: its light swells and its colour deepens on every beat at the tempo you give, with a harder hit on the first beat of each bar, and falls away between them.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "beat",
+    "pulse",
+    "music",
+    "tempo",
+    "bpm",
+    "rhythm",
+    "glow",
+    "sync"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "bpm": {
+      "type": "number",
+      "label": "Beats a minute",
+      "default": 120,
+      "min": 40,
+      "max": 220,
+      "step": 1
+    },
+    "bar": {
+      "type": "number",
+      "label": "Beats in a bar",
+      "default": 4,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    "intensity": {
+      "type": "number",
+      "label": "Intensity",
+      "default": 1,
+      "min": 0.2,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "offset": {
+      "type": "number",
+      "label": "First beat at (s)",
+      "default": 0,
+      "min": 0,
+      "max": 10,
+      "step": 0.01
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the ground and its light"
+  }
+}

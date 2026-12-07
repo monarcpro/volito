@@ -69,8 +69,11 @@ writes the scenes with every slot spelled out. Replace the examples with the per
   graphic, where it covers what the scene is showing. A film grain over everything (`effects/grain`, `amount`
   near 0.1) looks good and makes every frame different: expect a file fifteen times the size.
 - **Transitions** go on the incoming scene: `"cut"`, `"fade"`, `"flash"`, `"wipe"`, `"push"`, `"slide"`,
-  `"iris"`, `"zoom"`, or `{ "kind": "wipe", "duration": 0.6, "direction": "up" }`, or an item of the transitions
-  pack: `{ "item": "transitions/ink" }`. The film's `transition` is the default between full-frame scenes.
+  `"iris"`, `"zoom"` and thirty more (`volito film --help` lists all 38: `diagonal`, `clock`, `diamond`, `blinds`,
+  `doors`, `grid`, `halftone`, `uncover`, `zoom-out`, `swap`, `spin`, `flip`, `cube`, `fall`, `elastic`, `whip`,
+  `split`, `shatter`, `through`, `blur`, `zoom-blur`, `light-leak`, `dissolve`, `burn`, `glitch`, `chromatic`,
+  `warp`, `ripple`, `swirl`, `thermal`, `lens`), or `{ "kind": "wipe", "duration": 0.6, "direction": "up" }`, or
+  an item of the transitions pack: `{ "item": "transitions/ink" }`. The film's `transition` is the default between full-frame scenes.
   One kind for the whole film; a different one only at the turn.
 - One `style` for the whole film. A scene may override it; it rarely should.
 

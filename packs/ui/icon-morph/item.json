@@ -1,0 +1,62 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "icon-morph",
+  "name": "Icon morph",
+  "description": "One icon becomes another by moving its own lines — play into pause, a menu into a close, a plus into a tick — takes the accent and marks it with a single pulse.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "icon",
+    "morph",
+    "play pause",
+    "menu close",
+    "state",
+    "beat"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3.4,
+    "min": 1.6,
+    "max": 15
+  },
+  "props": {
+    "pair": {
+      "type": "choice",
+      "label": "Icons",
+      "options": [
+        "play-pause",
+        "menu-close",
+        "plus-check",
+        "search-close"
+      ],
+      "default": "play-pause"
+    },
+    "morphAt": {
+      "type": "number",
+      "label": "Morph at (s)",
+      "default": 1.1,
+      "min": 0.3,
+      "max": 15,
+      "step": 0.1
+    },
+    "back": {
+      "type": "boolean",
+      "label": "Morph back again",
+      "default": true
+    }
+  },
+  "parts": {
+    "icon": "the icon and its plate"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

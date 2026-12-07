@@ -1,0 +1,98 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "segmentation",
+  "name": "Segmentation",
+  "description": "A machine reading a picture: coloured masks flood over each thing in it in stepped scanlines, every region gets corner brackets and a labelled chip with its confidence, and the overlay flickers once like a HUD coming on. Use your own picture and say where its regions are.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "computer vision",
+    "segmentation",
+    "ai",
+    "detect",
+    "masks",
+    "labels",
+    "hud",
+    "machine learning"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "image": {
+      "type": "image",
+      "label": "Your picture",
+      "description": "The built-in desk scene when empty"
+    },
+    "regions": {
+      "type": "list",
+      "label": "Regions",
+      "description": "A label and its box, in % of the picture",
+      "of": {
+        "label": "text",
+        "x": "number",
+        "y": "number",
+        "w": "number",
+        "h": "number"
+      },
+      "default": [
+        {
+          "label": "Laptop",
+          "x": 30,
+          "y": 38,
+          "w": 40,
+          "h": 34
+        },
+        {
+          "label": "Cup",
+          "x": 74,
+          "y": 52,
+          "w": 12,
+          "h": 20
+        },
+        {
+          "label": "Plant",
+          "x": 8,
+          "y": 22,
+          "w": 16,
+          "h": 50
+        },
+        {
+          "label": "Lamp",
+          "x": 76,
+          "y": 8,
+          "w": 14,
+          "h": 36
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "floodAt": {
+      "type": "number",
+      "label": "Flood at (s)",
+      "default": 1,
+      "min": 0.3,
+      "max": 20,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "picture": "the picture",
+    "masks": "the masks, brackets and labels"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

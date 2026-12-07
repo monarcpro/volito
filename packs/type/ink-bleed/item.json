@@ -1,0 +1,78 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "ink-bleed",
+  "name": "Ink bleed",
+  "description": "Ink dropped on paper: dark blots bloom, run into each other and swell into one wet shape, then draw back — and where they stood the words are left, crisp, with a few specks of ink that never made it home.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "ink",
+    "bleed",
+    "blot",
+    "paper",
+    "gooey",
+    "reveal",
+    "organic",
+    "wet"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Left on the page",
+      "maxLength": 40
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    },
+    "grain": {
+      "type": "boolean",
+      "label": "Paper grain",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the paper",
+    "line": "the words",
+    "ink": "the ink",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "app-install",
+  "name": "App install",
+  "description": "Finding an app and getting it, start to finish, on a phone: the name is typed into a store's search, its page comes up, the pointer taps Get, a ring fills while it downloads, the button turns to Open — and the app opens on its one reassuring screen. With taps and a chime of its own.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "app",
+    "install",
+    "store",
+    "download",
+    "phone",
+    "get",
+    "open",
+    "search",
+    "tap",
+    "sound",
+    "vpn"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 6,
+    "max": 30
+  },
+  "props": {
+    "app": {
+      "type": "text",
+      "label": "App name",
+      "default": "Harbor",
+      "maxLength": 18
+    },
+    "kind": {
+      "type": "text",
+      "label": "What it is",
+      "default": "Private browsing, one tap",
+      "maxLength": 40
+    },
+    "icon": {
+      "type": "choice",
+      "label": "Its icon",
+      "options": [
+        "lock",
+        "bolt",
+        "heart",
+        "star",
+        "camera",
+        "map",
+        "globe",
+        "cloud"
+      ],
+      "default": "lock"
+    },
+    "status": {
+      "type": "text",
+      "label": "Its first screen says",
+      "default": "You're protected",
+      "maxLength": 30
+    },
+    "headline": {
+      "type": "text",
+      "label": "Headline beside it",
+      "default": "Private in one tap",
+      "maxLength": 40
+    },
+    "photo": {
+      "type": "image",
+      "label": "Your own app icon"
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "phone": "the phone",
+    "cursor": "the pointer",
+    "headline": "the headline"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

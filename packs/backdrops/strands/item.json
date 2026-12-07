@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "strands",
+  "name": "Strands",
+  "description": "Thin ribbons of light weaving across a dark field: each a slow wave of its own, crossing the others, brightest where they pass through one another.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "strands",
+    "ribbons",
+    "weave",
+    "light",
+    "lines",
+    "silk",
+    "elegant"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "count": {
+      "type": "number",
+      "label": "Strands",
+      "default": 14,
+      "min": 3,
+      "max": 40,
+      "step": 1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the strands"
+  }
+}

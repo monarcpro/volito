@@ -39,7 +39,7 @@
     "right": {
       "type": "text",
       "label": "Right",
-      "default": "With MONARC",
+      "default": "With MONARC PRO",
       "maxLength": 20
     },
     "rightValue": {

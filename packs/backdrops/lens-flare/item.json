@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lens-flare",
+  "name": "Lens flare",
+  "description": "A camera's flare on black: a hot core with long spikes, a faint ring of colour round it and a string of soft ghosts along the line through the middle of the frame, all breathing slowly.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "flare",
+    "lens",
+    "light",
+    "star",
+    "halo",
+    "cinematic",
+    "shine"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "x": {
+      "type": "number",
+      "label": "Light, left (%)",
+      "default": 32,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Light, top (%)",
+      "default": 36,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "spikes": {
+      "type": "number",
+      "label": "Spikes",
+      "default": 6,
+      "min": 2,
+      "max": 12,
+      "step": 1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the flare"
+  }
+}

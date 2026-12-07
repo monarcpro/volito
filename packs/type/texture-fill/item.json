@@ -1,0 +1,75 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "texture-fill",
+  "name": "Texture fill",
+  "description": "Big capitals cut from a moving material: lava, marble, metal, wood, concrete or rock, drawn from noise so it flows through the letters, with an optional line beneath.",
+  "category": "text",
+  "tags": [
+    "kinetic type",
+    "text",
+    "texture",
+    "material",
+    "lava",
+    "marble",
+    "metal",
+    "wood",
+    "mask",
+    "poster",
+    "noise"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Word",
+      "default": "Molten",
+      "maxLength": 10
+    },
+    "texture": {
+      "type": "choice",
+      "label": "Texture",
+      "options": [
+        "lava",
+        "marble",
+        "metal",
+        "wood",
+        "concrete",
+        "rock"
+      ],
+      "default": "lava"
+    },
+    "flow": {
+      "type": "number",
+      "label": "Flow",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "Type with weight.",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "word": "the textured word",
+    "sub": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

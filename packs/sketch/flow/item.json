@@ -1,0 +1,84 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "flow",
+  "name": "Hand-drawn flow",
+  "description": "A flowchart drawn by hand from your list of steps: each box is drawn with a wobbling line, its label written inside, then an arrow curves on to the next — in a row on a wide frame, down the page on a tall one. One step is hatched in highlighter, and every line boils.",
+  "category": "scene",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "flow",
+    "flowchart",
+    "pipeline",
+    "steps",
+    "process",
+    "diagram",
+    "boxes",
+    "arrows"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "How it gets made",
+      "maxLength": 50
+    },
+    "nodes": {
+      "type": "list",
+      "label": "Steps",
+      "of": {
+        "label": "text"
+      },
+      "default": [
+        {
+          "label": "Idea"
+        },
+        {
+          "label": "Sketch"
+        },
+        {
+          "label": "Build"
+        },
+        {
+          "label": "Ship"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 8
+    },
+    "highlight": {
+      "type": "number",
+      "label": "Step that stands out",
+      "default": 0,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "description": "Counted from 1; 0 picks the last"
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the title",
+    "flow": "the boxes, labels and arrows"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ]
+}

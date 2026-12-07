@@ -1,0 +1,93 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "echo-trail",
+  "name": "Echo trail",
+  "description": "A word thrown across the frame that leaves itself behind: ghosts of where it was a moment ago follow it, each fainter than the last, and fold into it as it comes to rest. As a trail the ghosts are few and distinct; as a smear they run together into one streak that is longest where the word moves fastest.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "echo",
+    "trail",
+    "ghost",
+    "smear",
+    "streak",
+    "motion",
+    "afterimage",
+    "speed"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Word",
+      "default": "Faster",
+      "maxLength": 20
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "look": {
+      "type": "choice",
+      "label": "Look",
+      "options": [
+        "trail",
+        "smear"
+      ],
+      "default": "trail"
+    },
+    "from": {
+      "type": "choice",
+      "label": "From",
+      "options": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "default": "left"
+    },
+    "ghosts": {
+      "type": "number",
+      "label": "Ghosts",
+      "default": 7,
+      "min": 2,
+      "max": 14,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "echoes": "the ghosts",
+    "word": "the word",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

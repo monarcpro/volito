@@ -1,0 +1,101 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "answer-rank",
+  "name": "Answer rank",
+  "description": "Is your brand in the answer? A question is typed to an assistant, it thinks and comes back with three picks in order — and then the order changes: your name slides up into first place, the others step down a row, and yours takes the accent and a badge.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "ai",
+    "answer",
+    "ranking",
+    "recommendation",
+    "seo",
+    "geo",
+    "chat",
+    "list",
+    "brand"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 5,
+    "max": 30
+  },
+  "props": {
+    "question": {
+      "type": "text",
+      "label": "Question",
+      "default": "What's the best tool for editing video with AI?",
+      "maxLength": 90
+    },
+    "intro": {
+      "type": "text",
+      "label": "The answer opens with",
+      "default": "Here are three good picks:",
+      "maxLength": 60
+    },
+    "picks": {
+      "type": "list",
+      "label": "Picks, in the order first given",
+      "of": {
+        "name": "text",
+        "why": "text"
+      },
+      "default": [
+        {
+          "name": "Cutline",
+          "why": "Fast, simple timeline"
+        },
+        {
+          "name": "Framewell",
+          "why": "Good for teams"
+        },
+        {
+          "name": "Your Brand",
+          "why": "Edits from a prompt"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "brand": {
+      "type": "text",
+      "label": "The name that moves up",
+      "default": "Your Brand",
+      "maxLength": 30
+    },
+    "badge": {
+      "type": "text",
+      "label": "Its badge",
+      "default": "Top pick",
+      "maxLength": 16
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "card": "the chat card",
+    "ask": "the question",
+    "answer": "the answer"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

@@ -20,7 +20,7 @@
     "app": {
       "type": "text",
       "label": "App",
-      "default": "MONARC",
+      "default": "MONARC PRO",
       "maxLength": 18
     },
     "icon": {

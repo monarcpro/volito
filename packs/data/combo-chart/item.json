@@ -1,0 +1,155 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "combo-chart",
+  "name": "Bars and line",
+  "description": "Two measures on one chart: bars rise one after another on a ruled grid, each carrying its number, then a line draws across them left to right, a dot and a value landing at every point. A key names both, with the axis, the labels and the source.",
+  "category": "chart",
+  "tags": [
+    "chart",
+    "bars",
+    "line",
+    "combo",
+    "dual",
+    "statistics",
+    "revenue"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 7,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Revenue and conversion",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "January to June, revenue in thousands",
+      "maxLength": 80
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows (label: bar, line)",
+      "of": {
+        "label": "text",
+        "bar": "number",
+        "line": "number"
+      },
+      "default": [
+        {
+          "label": "Jan",
+          "bar": 42,
+          "line": 2.1
+        },
+        {
+          "label": "Feb",
+          "bar": 48,
+          "line": 2.4
+        },
+        {
+          "label": "Mar",
+          "bar": 45,
+          "line": 2.3
+        },
+        {
+          "label": "Apr",
+          "bar": 61,
+          "line": 3
+        },
+        {
+          "label": "May",
+          "bar": 68,
+          "line": 3.4
+        },
+        {
+          "label": "Jun",
+          "bar": 82,
+          "line": 4.1
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 12
+    },
+    "barName": {
+      "type": "text",
+      "label": "Bars are",
+      "default": "Revenue",
+      "maxLength": 24
+    },
+    "lineName": {
+      "type": "text",
+      "label": "Line is",
+      "default": "Conversion rate",
+      "maxLength": 24
+    },
+    "barPrefix": {
+      "type": "text",
+      "label": "Before bar numbers",
+      "default": "$",
+      "maxLength": 3
+    },
+    "barSuffix": {
+      "type": "text",
+      "label": "After bar numbers",
+      "default": "K",
+      "maxLength": 6
+    },
+    "barDecimals": {
+      "type": "number",
+      "label": "Bar decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "linePrefix": {
+      "type": "text",
+      "label": "Before line numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "lineSuffix": {
+      "type": "text",
+      "label": "After line numbers",
+      "default": "%",
+      "maxLength": 6
+    },
+    "lineDecimals": {
+      "type": "number",
+      "label": "Line decimals",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "Source: sample data",
+      "maxLength": 90
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "key": "the key",
+    "grid": "the grid and its labels",
+    "bars": "the bars",
+    "line": "the line and its values",
+    "legend": "the source"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

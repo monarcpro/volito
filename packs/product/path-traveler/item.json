@@ -1,0 +1,77 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "path-traveler",
+  "name": "Path traveller",
+  "description": "Something travels from here to there along a curve you choose — an arc, an S or a loop — nose along the path, the line drawing ahead of it, and lands on its destination with a pulse.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "path",
+    "travel",
+    "arc",
+    "curve",
+    "motion path",
+    "from to",
+    "journey",
+    "send"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "from": {
+      "type": "text",
+      "label": "From",
+      "default": "Your laptop",
+      "maxLength": 20
+    },
+    "to": {
+      "type": "text",
+      "label": "To",
+      "default": "Every feed",
+      "maxLength": 20
+    },
+    "traveler": {
+      "type": "text",
+      "label": "What travels",
+      "default": "Export",
+      "maxLength": 14
+    },
+    "path": {
+      "type": "choice",
+      "label": "Path",
+      "options": [
+        "arc",
+        "s-curve",
+        "loop"
+      ],
+      "default": "arc"
+    },
+    "note": {
+      "type": "text",
+      "label": "Line once it lands",
+      "default": "Delivered in one render",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "path": "the path",
+    "ends": "the two ends",
+    "traveler": "what travels",
+    "note": "the line once it lands"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

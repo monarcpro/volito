@@ -1,0 +1,85 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "lt-neon-border",
+  "name": "Lower third — neon border",
+  "description": "A dark rounded panel whose edge is alive: two arcs of light travel round it, snapping from corner to corner (or gliding), each trailing a soft bloom in the accent. The name and role sit inside.",
+  "category": "lower-third",
+  "tags": [
+    "lower-third",
+    "overlay",
+    "glow",
+    "neon",
+    "loop",
+    "panel"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Maya Lindqvist",
+      "maxLength": 30
+    },
+    "role": {
+      "type": "text",
+      "label": "Role",
+      "default": "Head of Product, Northwind",
+      "maxLength": 44
+    },
+    "movement": {
+      "type": "choice",
+      "label": "Movement",
+      "options": [
+        "snap",
+        "glide"
+      ],
+      "default": "snap"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Laps a clip",
+      "description": "How many times the light goes round in five seconds",
+      "default": 2,
+      "min": 0.5,
+      "max": 6,
+      "step": 0.5
+    },
+    "glow": {
+      "type": "number",
+      "label": "Glow",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "side": {
+      "type": "choice",
+      "label": "Side",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "panel": "the panel",
+    "light": "the travelling light",
+    "name": "the name",
+    "role": "the role"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

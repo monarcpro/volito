@@ -1,0 +1,119 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "bounce-race",
+  "name": "Bounce race",
+  "description": "A leaderboard that plays the week back: every row is a lane, and each name's badge runs it end to end, bouncing off the walls, covering ground in step with its count while the number beside it climbs. The leader travels furthest and takes the accent when it stops.",
+  "category": "chart",
+  "tags": [
+    "leaderboard",
+    "ranking",
+    "race",
+    "bounce",
+    "team",
+    "merges",
+    "chart",
+    "avatars"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 4,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "The week in merges",
+      "maxLength": 50
+    },
+    "subtitle": {
+      "type": "text",
+      "label": "Subtitle",
+      "default": "Pull requests merged, by author",
+      "maxLength": 80
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows (name: count)",
+      "of": {
+        "name": "text",
+        "value": "number"
+      },
+      "default": [
+        {
+          "name": "Maya Chen",
+          "value": 23
+        },
+        {
+          "name": "Dev Patel",
+          "value": 19
+        },
+        {
+          "name": "Sofia Rossi",
+          "value": 14
+        },
+        {
+          "name": "Liam Novak",
+          "value": 11
+        },
+        {
+          "name": "Aiko Tanaka",
+          "value": 8
+        },
+        {
+          "name": "Noor Haddad",
+          "value": 5
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "laps": {
+      "type": "number",
+      "label": "Lengths the leader runs",
+      "default": 7,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "description": "The others cover ground in proportion to their counts"
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "title": "the heading",
+    "lanes": "the lanes",
+    "names": "the names",
+    "runners": "the badges",
+    "counts": "the counts"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

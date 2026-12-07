@@ -3,7 +3,7 @@
   "id": "carousels",
   "name": "MONARC Carousels",
   "version": "1.0.0",
-  "description": "Cards in motion: a ring that swings card to card, cards orbiting a title, a conveyor along a curve, words circling a centre and a cover flow — your pictures, or designed tiles in the brand's colours.",
+  "description": "Cards in motion: a ring that swings card to card, cards orbiting a title, a conveyor along a curve, words circling a centre, a cover flow, a wall on an arc, a sphere of cards, a ring of headlines and a wave of blocks — your pictures, or designed tiles in the brand's colours.",
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/carousels",
@@ -14,6 +14,10 @@
     "orbit-carousel",
     "path-carousel",
     "text-ring",
-    "cover-flow"
+    "cover-flow",
+    "sphere-carousel",
+    "arc-wall",
+    "headline-ring",
+    "cuboid-wave"
   ]
 }

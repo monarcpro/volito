@@ -1,0 +1,57 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "success-check",
+  "name": "Success check",
+  "description": "It worked: a ring pops and fills with the brand's green, the tick draws itself with a small turn, and a line says so beneath.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "success",
+    "check",
+    "tick",
+    "done",
+    "confirmation",
+    "ring"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 3,
+    "min": 1.5,
+    "max": 15
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "Payment received",
+      "maxLength": 30
+    },
+    "detail": {
+      "type": "text",
+      "label": "Smaller line",
+      "default": "A receipt is on its way",
+      "maxLength": 40
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "description": "The brand's green when empty",
+      "default": ""
+    }
+  },
+  "parts": {
+    "mark": "the ring and the tick",
+    "label": "the lines beneath"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

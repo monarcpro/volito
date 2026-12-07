@@ -1,0 +1,64 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "skeleton",
+  "name": "Skeleton to content",
+  "description": "A card waits as grey bones with a light running through them, then the real thing fades in piece by piece: the picture, the name, the lines.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "skeleton",
+    "loading",
+    "placeholder",
+    "shimmer",
+    "content",
+    "card"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 20
+  },
+  "props": {
+    "name": {
+      "type": "text",
+      "label": "Name",
+      "default": "Priya Nair",
+      "maxLength": 24
+    },
+    "detail": {
+      "type": "text",
+      "label": "Small line",
+      "default": "Motion designer · Bengaluru",
+      "maxLength": 36
+    },
+    "body": {
+      "type": "longtext",
+      "label": "Lines",
+      "default": "Cut a nine-scene launch film in an afternoon, captions and sound included.",
+      "maxLength": 100
+    },
+    "loadFor": {
+      "type": "number",
+      "label": "Seconds it loads",
+      "default": 1.5,
+      "min": 0.4,
+      "max": 10,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "card": "the card"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

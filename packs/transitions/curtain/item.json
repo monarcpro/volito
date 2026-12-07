@@ -1,0 +1,59 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "curtain",
+  "name": "Stage curtain",
+  "description": "Two pleated curtains sweep shut from the wings, hang closed for a breath over the cut, then gather back to their sides, bunching as real cloth does, under a pelmet that stays put.",
+  "category": "transition",
+  "tags": [
+    "transition",
+    "cut",
+    "cover",
+    "curtain",
+    "stage",
+    "theatre",
+    "velvet",
+    "reveal",
+    "show"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 2,
+    "min": 0.8,
+    "max": 6
+  },
+  "props": {
+    "pelmet": {
+      "type": "boolean",
+      "label": "Pelmet along the top",
+      "default": true
+    },
+    "colors": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "brand",
+        "accent",
+        "black",
+        "white"
+      ],
+      "default": "brand",
+      "description": "brand: the accents lead and the brand's ground covers"
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at the cut",
+      "default": "",
+      "maxLength": 24,
+      "description": "shown while the frame is covered (empty for none)"
+    }
+  },
+  "parts": {
+    "cover": "the shapes that cover the frame",
+    "label": "the word at the cut"
+  }
+}

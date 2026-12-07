@@ -1,0 +1,71 @@
+{
+  "$schema": "https://volito.dev/schema/film.v1.json",
+  "volito": 1,
+  "name": "Warm grain",
+  "aspect": "16:9",
+  "style": "cream",
+  "transition": {
+    "kind": "fade",
+    "duration": 0.7
+  },
+  "sound": {
+    "bed": "F"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "item": "type/title-calm",
+      "duration": 4,
+      "props": {
+        "kicker": "Volume one",
+        "title": "Design, simplified",
+        "label": "A quiet film",
+        "rule": true
+      }
+    },
+    {
+      "id": "say",
+      "item": "type/key-phrase",
+      "duration": 4.4,
+      "props": {
+        "text": "Fewer things on screen, each one given the time it needs."
+      }
+    },
+    {
+      "id": "figure",
+      "item": "data/stat-track",
+      "duration": 4.4,
+      "props": {
+        "label": "Of the frame, left empty",
+        "value": 60,
+        "max": 100,
+        "suffix": "%",
+        "caption": "room for the one thing that matters"
+      }
+    },
+    {
+      "id": "close",
+      "item": "type/wordmark-close",
+      "duration": 4,
+      "props": {
+        "wordmark": "Volito",
+        "tagline": "Warm, slow, and still exact",
+        "url": "volito.dev"
+      }
+    },
+    {
+      "id": "grain",
+      "item": "effects/grain",
+      "placement": "overlay",
+      "track": 1,
+      "start": 0,
+      "duration": 16.8,
+      "props": {
+        "amount": 0.5,
+        "size": "medium",
+        "vignette": 0.3
+      },
+      "sound": false
+    }
+  ]
+}

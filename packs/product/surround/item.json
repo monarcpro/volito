@@ -1,0 +1,68 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "surround",
+  "name": "Surround",
+  "description": "What you are about is in the middle and never moves; everything it brings together assembles round it on a ring, chip by chip, and can close in on it at the end.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "surround",
+    "radial",
+    "ring",
+    "chips",
+    "ecosystem",
+    "around",
+    "features"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "center": {
+      "type": "text",
+      "label": "The centre",
+      "default": "Your film",
+      "maxLength": 16
+    },
+    "chips": {
+      "type": "list",
+      "label": "Chips",
+      "default": [
+        "Script",
+        "Voice",
+        "B-roll",
+        "Captions",
+        "Music",
+        "Colour",
+        "Titles",
+        "Export"
+      ],
+      "minItems": 3,
+      "maxItems": 10
+    },
+    "closeIn": {
+      "type": "boolean",
+      "label": "Close in at the end",
+      "default": true
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "ring": "the ring",
+    "chips": "the chips",
+    "center": "the centre"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

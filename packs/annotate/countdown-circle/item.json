@@ -1,0 +1,111 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "countdown-circle",
+  "name": "Countdown circle",
+  "description": "Look here, in three, two, one: a marker ring is drawn round the thing to watch and a chip beside it counts down, jumping on every tick, then gives way to your word as the moment arrives.",
+  "category": "callout",
+  "tags": [
+    "annotation",
+    "circle",
+    "countdown",
+    "timer",
+    "watch",
+    "wait for it",
+    "ring",
+    "tick",
+    "overlay"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4.5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 46,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "w": {
+      "type": "number",
+      "label": "Width (%)",
+      "default": 26,
+      "min": 4,
+      "max": 90,
+      "step": 1
+    },
+    "h": {
+      "type": "number",
+      "label": "Height (%)",
+      "default": 30,
+      "min": 4,
+      "max": 90,
+      "step": 1
+    },
+    "from": {
+      "type": "number",
+      "label": "Count from",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "every": {
+      "type": "number",
+      "label": "Seconds a tick",
+      "default": 0.8,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.05
+    },
+    "label": {
+      "type": "text",
+      "label": "Word at zero",
+      "default": "Now",
+      "maxLength": 14
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "default": "",
+      "description": "empty: the brand's colour"
+    }
+  },
+  "parts": {
+    "ring": "the ring",
+    "chip": "the countdown"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": -0.4
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "swipe-rail",
+  "name": "Swipe rail",
+  "description": "A touch drags a rail of cards: a fast pull, the rail carrying on under its own momentum, then a settle that snaps the next card to the middle. It repeats down the rail.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "touch",
+    "overlay",
+    "swipe",
+    "rail",
+    "cards",
+    "carousel",
+    "momentum"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 20
+  },
+  "props": {
+    "cards": {
+      "type": "list",
+      "label": "Cards",
+      "default": [
+        "Trim",
+        "Captions",
+        "Colour",
+        "Sound",
+        "Export"
+      ],
+      "minItems": 3,
+      "maxItems": 8
+    },
+    "swipes": {
+      "type": "number",
+      "label": "Swipes",
+      "default": 2,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    }
+  },
+  "parts": {
+    "rail": "the cards",
+    "touch": "the touch"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

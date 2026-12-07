@@ -1,0 +1,81 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "galaxy",
+  "name": "Spiral galaxy",
+  "description": "A galaxy seen from outside, turning: a bright core, arms of stars winding round it, the inner stars lapping the outer ones so the arms wind tighter as the shot runs.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "galaxy",
+    "space",
+    "stars",
+    "spiral",
+    "cosmos",
+    "nebula",
+    "astronomy"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "stars": {
+      "type": "number",
+      "label": "Stars",
+      "default": 1300,
+      "min": 200,
+      "max": 1800,
+      "step": 50
+    },
+    "arms": {
+      "type": "number",
+      "label": "Arms",
+      "default": 3,
+      "min": 2,
+      "max": 6,
+      "step": 1
+    },
+    "tilt": {
+      "type": "number",
+      "label": "Tilt",
+      "default": 0.52,
+      "min": 0.2,
+      "max": 1,
+      "step": 0.02
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the galaxy"
+  }
+}

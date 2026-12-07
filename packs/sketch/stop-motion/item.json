@@ -1,0 +1,80 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "stop-motion",
+  "name": "Stop motion",
+  "description": "Paper shapes animated the hard way, a frame at a time: a circle, a triangle, a square and a star are thrown in one after another, land with a squash and settle, then take turns to hop — everything moving on twelves, jittering a little between frames as if a hand had nudged it. A headline in cut-out letters lands under them.",
+  "category": "scene",
+  "tags": [
+    "stop motion",
+    "paper",
+    "cut-out",
+    "collage",
+    "stepped",
+    "twelves",
+    "shapes",
+    "handmade",
+    "jitter",
+    "squash"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "headline": {
+      "type": "text",
+      "label": "Headline",
+      "default": "MADE BY HAND",
+      "maxLength": 30
+    },
+    "fps": {
+      "type": "number",
+      "label": "Frames a second",
+      "default": 12,
+      "min": 6,
+      "max": 24,
+      "step": 1
+    },
+    "shapes": {
+      "type": "number",
+      "label": "Shapes",
+      "default": 4,
+      "min": 2,
+      "max": 4,
+      "step": 1
+    },
+    "hop": {
+      "type": "boolean",
+      "label": "Keep hopping",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "shapes": "the paper shapes",
+    "headline": "the headline"
+  },
+  "beats": {
+    "in": 0.15
+  },
+  "style": "collage",
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

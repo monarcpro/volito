@@ -1,0 +1,69 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "ghost-word",
+  "name": "Ghost word",
+  "description": "Type as texture: one enormous word, barely darker than the ground, drifts slowly behind a small headline and its label. It crops at the frame's edges on purpose.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "background word",
+    "oversized",
+    "texture",
+    "emphasis",
+    "drift",
+    "poster",
+    "title"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "word": {
+      "type": "text",
+      "label": "Background word",
+      "default": "Momentum",
+      "maxLength": 12
+    },
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Quarter three",
+      "maxLength": 28
+    },
+    "line": {
+      "type": "text",
+      "label": "Headline",
+      "default": "The numbers that moved",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "ghost": "the huge word behind",
+    "kicker": "the small label",
+    "line": "the headline"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "low_contrast",
+      "text_overlap",
+      "text_covered"
+    ]
+  }
+}

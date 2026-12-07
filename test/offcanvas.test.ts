@@ -61,6 +61,16 @@ describe("off-canvas layers (resvg aborts on them)", () => {
     kept('<text x="-300" y="500" font-size="60" opacity="0.5">Hello there</text>'); // long enough to reach x = 0
     cut('<text x="-3000" y="500" font-size="60" opacity="0.5">Hello</text>');
     kept('<text x="-3000" y="500" font-size="60" opacity="0.5"><tspan x="100">Hello</tspan></text>'); // placed by a tspan
+    // The runtime's own text, a line per tspan: bounded line by line, so a faded card far off the frame is cut with
+    // its label (it was left in, and resvg aborted, as long as any text was inside).
+    cut('<text x="5000" y="500" font-size="60" opacity="0.5"><tspan x="5000">Hello</tspan></text>');
+    cut('<g transform="translate(6000 0)" opacity="0.25"><rect x="710" y="660" width="288" height="405" rx="22"/><text x="736" y="1034" font-size="30" text-anchor="start"><tspan x="736">Export</tspan></text></g>');
+    kept('<text x="5000" y="500" font-size="60" opacity="0.5"><tspan x="5000">One</tspan><tspan x="900" dy="70">Two</tspan></text>'); // its second line is on the frame
+    cut('<text x="900" y="-900" font-size="60" opacity="0.5" text-anchor="middle"><tspan x="900">One</tspan><tspan x="900" dy="70">Two</tspan></text>'); // both lines above it
+    // Pieces placed another way are not bounded.
+    kept('<text x="5000" y="500" font-size="60" opacity="0.5"><tspan x="5000" y="100">Hello</tspan></text>');
+    kept('<text x="5000" y="500" font-size="60" opacity="0.5"><tspan x="5000" dy="1.2em">Hello</tspan></text>');
+    kept('<text x="5000" y="500" font-size="60" opacity="0.5"><tspan x="5000"><tspan dx="-4000">Hello</tspan></tspan></text>');
   });
 
   it("leaves what it cannot bound, never looks inside definitions, and gives up on markup it cannot read", () => {

@@ -1,0 +1,89 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "slit-scan",
+  "name": "Slit scan",
+  "description": "A headline smeared through time: the frame is cut into thin rows and each row shows the words a little later than the one above, so they arrive as a slanting, rubbery wave that catches itself up row by row until every slice lines up and the type stands still.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "slit scan",
+    "time",
+    "smear",
+    "rows",
+    "slices",
+    "wave",
+    "stretch",
+    "arrival"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Late, then all at once",
+      "maxLength": 50
+    },
+    "sub": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "",
+      "maxLength": 70
+    },
+    "slices": {
+      "type": "number",
+      "label": "Rows",
+      "default": 40,
+      "min": 8,
+      "max": 90,
+      "step": 1
+    },
+    "lag": {
+      "type": "number",
+      "label": "Seconds from top to bottom",
+      "default": 0.7,
+      "min": 0.1,
+      "max": 3,
+      "step": 0.05
+    },
+    "from": {
+      "type": "choice",
+      "label": "From",
+      "options": [
+        "left",
+        "right"
+      ],
+      "default": "left"
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "line": "the headline",
+    "sub": "the line under it"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "avatar-cloud",
+  "name": "Avatar cloud",
+  "description": "A community, shown as one: lettered avatars fill a loose cloud round a figure in the middle, fine lines drawing between neighbours, while the figure counts up to how many they are.",
+  "category": "stat",
+  "tags": [
+    "product",
+    "demo",
+    "community",
+    "avatars",
+    "users",
+    "social proof",
+    "cloud",
+    "network",
+    "count"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "value": {
+      "type": "number",
+      "label": "How many",
+      "default": 12400,
+      "min": 0,
+      "max": 999999999,
+      "step": 1
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After the number",
+      "default": "+",
+      "maxLength": 3
+    },
+    "label": {
+      "type": "text",
+      "label": "What they are",
+      "default": "creators publish with it",
+      "maxLength": 36
+    },
+    "count": {
+      "type": "number",
+      "label": "Avatars drawn",
+      "default": 26,
+      "min": 8,
+      "max": 44,
+      "step": 1
+    },
+    "links": {
+      "type": "boolean",
+      "label": "Draw the links",
+      "default": true
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "links": "the links",
+    "cloud": "the avatars",
+    "proof": "the figure and its label"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

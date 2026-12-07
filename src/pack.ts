@@ -93,7 +93,7 @@ export interface ItemManifest {
   captionLook?: boolean;
   /** The parts a creator can animate on their own (name → what it is): the names motion overrides use. */
   parts?: Record<string, string>;
-  /** Libraries the code uses besides the motion kit: "3d" (scene3d), "world" (country shapes). */
+  /** Libraries the code uses besides the motion kit: "3d" (scene3d), "world" (country shapes), "regions" (the states and regions of the United States, Spain and India). */
   libs?: LibraryName[];
   /** Faces whose glyphs 3D text is built from: brand roles ("display") or specs ("Anton:400"). Default: display. */
   faces3d?: string[];
@@ -288,13 +288,14 @@ export function makeItem(pack: string, manifest: ItemManifest, frameCode: string
 // Libraries: code that ships with the package and is added to a program when it is built
 // ---------------------------------------------------------------------------------------------
 
-export const LIBRARY_NAMES = ["3d", "world", "three"] as const;
+export const LIBRARY_NAMES = ["3d", "world", "regions", "three"] as const;
 export type LibraryName = (typeof LIBRARY_NAMES)[number];
 
 /** What code calls when it needs a library — so a program someone writes gets it without asking. */
 const LIBRARY_USE: Record<LibraryName, RegExp> = {
   "3d": /\bscene3d\s*\(/,
   world: /\b(worldMap|worldShapes|MM_WORLD)\b/,
+  regions: /\b(regionMap|regionShapes|regionFind|regionTiles|MM_REGIONS)\b/,
   three: /\b(THREE\s*\.|renderThree\s*\(|threeText\s*\(|threeImage\s*\(|threeToScreen\s*\()/,
 };
 

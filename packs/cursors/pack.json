@@ -3,7 +3,7 @@
   "id": "cursors",
   "name": "MONARC Cursors",
   "version": "1.0.0",
-  "description": "Cursors that act out a product: an AI agent working through steps, several people's cursors at once, a drag and drop, a text selection and a right-click menu — over your screen recordings, in the brand's colours.",
+  "description": "Cursors that act out a product: an AI agent working through steps, several people's cursors at once, a drag and drop, a text selection, a right-click menu, a marquee select, a pen that annotates, a cursor drawn large or pulled to its target, and touches, swipes and a pull to refresh — over your screen recordings, in the brand's colours.",
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/cursors",
@@ -14,6 +14,15 @@
     "multiplayer",
     "drag-drop",
     "text-select",
-    "context-menu"
+    "context-menu",
+    "annotate-pen",
+    "marquee-select",
+    "dart",
+    "magnetic",
+    "oversized",
+    "pull-to-refresh",
+    "touch",
+    "glyph-trail",
+    "swipe-rail"
   ]
 }

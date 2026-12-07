@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { Resvg } from "@resvg/resvg-js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createMcpServer } from "../src/mcp.js";
@@ -66,7 +67,12 @@ describe("film timeline", () => {
       expect(m.svg.length, kind).toBeGreaterThan(20);
     }
     // A cross zoom keeps both scenes at or above full size: the film's ground never shows at the edges.
-    for (const p of [0, 0.2, 0.5, 0.8, 1]) for (const m of mixMarkup({ kind: "zoom", duration: 0.5, direction: "left" }, p, "<rect id='a'/>", "<rect id='b'/>", 1920, 1080, "u1").svg.matchAll(/scale\(([\d.]+)\)/g)) expect(Number(m[1]), `zoom at ${p}`).toBeGreaterThanOrEqual(1);
+    const zoom = (p: number) => mixMarkup({ kind: "zoom", duration: 0.5, direction: "left" }, p, "<rect id='a'/>", "<rect id='b'/>", 1920, 1080, "u1").svg;
+    for (const p of [0, 0.2, 0.5, 0.8, 1]) for (const m of zoom(p).matchAll(/scale\(([\d.]+)\)/g)) expect(Number(m[1]), `zoom at ${p}`).toBeGreaterThanOrEqual(1);
+    // The old scene is never a faded layer (resvg aborts on a faded, scaled-up scene that holds layers of its own):
+    // it is drawn whole under the new one fading in, and is gone once the new one covers it.
+    expect(zoom(0.3)).toMatch(/^<g transform="[^"]+"><rect id='a'\/><\/g><g transform="[^"]+" opacity="0\.\d+"><rect id='b'\/><\/g>$/);
+    expect(zoom(0.8)).toMatch(/^<g transform="[^"]+"><rect id='b'\/><\/g>$/);
     const one = namespaceIds({ svg: '<rect fill="url(#mggr1)" filter="url(#mg-md)"/><use href="#mggr1"/>', defs: '<linearGradient id="mggr1"/>' }, "f0-");
     expect(one.defs).toBe('<linearGradient id="f0-mggr1"/>');
     // Its own ids are prefixed everywhere; the runtime's standard shadow is shared and left alone.
@@ -117,6 +123,45 @@ describe("films", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("render a cross zoom, and every other kind, out of a scene that holds a faded word and shapes reaching far past the frame", async () => {
+    // Before, resvg aborted the whole process on these frames: the zoom made the old scene a faded group at 1.5×
+    // and more, and a faded word inside it (a layer in a layer) beside a long turned bar was enough.
+    const dir = mkdtempSync(join(tmpdir(), "volito-film-zoom-"));
+    try {
+      const scene = (id: string, code: string) => {
+        cpSync(join(import.meta.dirname, "../templates/moment"), join(dir, id), { recursive: true });
+        writeFileSync(join(dir, id, "item.json"), JSON.stringify({ id, name: id, description: "a test scene for the cross zoom, drawn by its frame.js", category: "scene", placement: "full", duration: { default: 1, min: 0.5, max: 10 }, props: {} }));
+        writeFileSync(join(dir, id, "frame.js"), code);
+      };
+      scene("a", `function frame(t, $) { return $.rect(0, 0, $.W, $.H, { fill: "#FFFFFF" }) + '<rect x="700" y="-660" width="220" height="3520" fill="#CCD4EE" transform="rotate(24 1428 540)"/>' + $.text("1", { x: 160, y: 460, size: 28, fill: "#123456", op: 0.5 }); }`);
+      scene("b", `function frame(t, $) { return $.rect(0, 0, $.W, $.H, { fill: "#0E1A2E" }); }`);
+      writeFileSync(join(dir, "film.json"), JSON.stringify({ volito: 1, transition: { kind: "zoom", duration: 0.5 }, scenes: [{ id: "a", item: "./a" }, { id: "b", item: "./b" }] }));
+      const fs = await openFilm(loadFilm(join(dir, "film.json")), lib, { width: 320 });
+      try {
+        for (const t of [1.05, 1.2, 1.35, 1.4, 1.45]) {
+          const job = await filmFrame(fs, t);
+          expect(new Resvg(job.doc, { font: { fontFiles: job.fonts, loadSystemFonts: false } }).render().asPng().length, `t = ${t}`).toBeGreaterThan(100);
+        }
+      } finally {
+        await closeFilm(fs);
+      }
+      // Every kind the film draws itself gets through the renderer on the same two scenes, start to end.
+      for (const kind of MIX_KINDS.filter((k) => k !== "cut")) {
+        const f = await openFilm(loadFilm({ volito: 1, transition: { kind, duration: 0.5 }, scenes: [{ id: "a", item: join(dir, "a") }, { id: "b", item: join(dir, "b") }] }), lib, { width: 240 });
+        try {
+          for (const t of [1.02, 1.12, 1.25, 1.38, 1.48]) {
+            const job = await filmFrame(f, t);
+            expect(new Resvg(job.doc, { font: { fontFiles: job.fonts, loadSystemFonts: false } }).render().asPng().length, `${kind} at ${t}`).toBeGreaterThan(100);
+          }
+        } finally {
+          await closeFilm(f);
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   it("draw one scene exactly as the graphic alone, and two scenes mixed in one frame", async () => {
     const loaded = loadFilm({ volito: 1, style: "premiere", scenes: [{ id: "a", item: "moments/stat-punch", duration: 3 }, { id: "b", item: "moments/headline-reveal", transition: { kind: "push", duration: 0.4 } }] });

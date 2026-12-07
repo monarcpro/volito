@@ -1,0 +1,62 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "pull-to-refresh",
+  "name": "Pull to refresh",
+  "description": "A phone's list is pulled down by a touch: it stretches against a rubber band, arms at the threshold, lets go into a spinner, then snaps back with a fresh row at the top.",
+  "category": "callout",
+  "tags": [
+    "cursor",
+    "touch",
+    "overlay",
+    "mobile",
+    "phone",
+    "pull",
+    "refresh",
+    "list"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 3.5,
+    "max": 16
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Screen title",
+      "default": "Inbox",
+      "maxLength": 16
+    },
+    "fresh": {
+      "type": "text",
+      "label": "The new row",
+      "default": "Your export is ready",
+      "maxLength": 30
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows already there",
+      "default": [
+        "Weekly report",
+        "Invoice #2041 paid",
+        "New comment from Ana",
+        "Storage at 80%",
+        "Welcome aboard"
+      ],
+      "maxItems": 6
+    }
+  },
+  "parts": {
+    "phone": "the phone and its list",
+    "touch": "the touch"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

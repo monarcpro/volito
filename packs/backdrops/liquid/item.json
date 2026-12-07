@@ -1,0 +1,65 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "liquid",
+  "name": "Liquid",
+  "description": "A surface of liquid seen from above, lit from one side: slow swells cross it and every crest carries a highlight, so the whole ground reads as wet and moving.",
+  "category": "scene",
+  "tags": [
+    "backdrop",
+    "background",
+    "loop",
+    "liquid",
+    "water",
+    "fluid",
+    "surface",
+    "ripple",
+    "light",
+    "glossy"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 2,
+    "max": 60
+  },
+  "props": {
+    "depth": {
+      "type": "number",
+      "label": "Depth of the swell",
+      "default": 1,
+      "min": 0.3,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "palette": {
+      "type": "choice",
+      "label": "Colours",
+      "options": [
+        "original",
+        "brand"
+      ],
+      "default": "original"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Speed",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "vignette": {
+      "type": "boolean",
+      "label": "Dark edges",
+      "default": false
+    }
+  },
+  "parts": {
+    "field": "the surface"
+  }
+}

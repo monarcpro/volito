@@ -1,0 +1,91 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "number-wheel",
+  "name": "Number wheel",
+  "description": "A figure on rolling wheels, like an odometer: every digit spins on its own reel and stops in turn from the right, behind the window of its line. For a price, a count, a score.",
+  "category": "stat",
+  "tags": [
+    "kinetic type",
+    "text",
+    "number",
+    "counter",
+    "odometer",
+    "roll",
+    "digits",
+    "price",
+    "metric",
+    "stat"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "kicker": {
+      "type": "text",
+      "label": "Kicker",
+      "description": "A small label above; empty for none",
+      "default": "Videos rendered",
+      "maxLength": 28
+    },
+    "value": {
+      "type": "number",
+      "label": "Value",
+      "default": 48215,
+      "min": 0,
+      "max": 999999999,
+      "step": 1
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "step": 1
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After",
+      "default": "",
+      "maxLength": 4
+    },
+    "turns": {
+      "type": "number",
+      "label": "Turns of each wheel",
+      "default": 2,
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    "note": {
+      "type": "text",
+      "label": "Line beneath",
+      "default": "and counting, every minute",
+      "maxLength": 48
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "kicker": "the small label",
+    "number": "the wheels",
+    "note": "the line beneath"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  }
+}

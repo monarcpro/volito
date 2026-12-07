@@ -1,0 +1,62 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "sheet",
+  "name": "Bottom sheet",
+  "description": "A sheet rushes up from under the frame on a spring, goes a little past where it rests and settles back; its handle, title and rows follow it in.",
+  "category": "cta",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "sheet",
+    "bottom sheet",
+    "spring",
+    "mobile",
+    "drawer",
+    "modal"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 2,
+    "max": 16
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Title",
+      "default": "Share this film",
+      "maxLength": 28
+    },
+    "rows": {
+      "type": "list",
+      "label": "Rows",
+      "default": [
+        "Copy link",
+        "Send to a teammate",
+        "Export as MP4"
+      ],
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "action": {
+      "type": "text",
+      "label": "Button",
+      "default": "Done",
+      "maxLength": 16
+    }
+  },
+  "parts": {
+    "scrim": "the dimmed frame",
+    "sheet": "the sheet"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.4
+  }
+}

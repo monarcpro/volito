@@ -1,0 +1,83 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "particle-text",
+  "name": "Particle text",
+  "description": "Words that come together out of dust: a cloud of specks swirls in from all sides, and the ones that land on the letters stay and thicken until the type is solid. Run the other way, the words break up into the cloud and blow off.",
+  "category": "title",
+  "tags": [
+    "kinetic type",
+    "text",
+    "title",
+    "particles",
+    "dust",
+    "assemble",
+    "dissolve",
+    "specks",
+    "cloud",
+    "form",
+    "disintegrate"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Headline",
+      "default": "Out of nothing",
+      "maxLength": 40
+    },
+    "way": {
+      "type": "choice",
+      "label": "Way",
+      "options": [
+        "assemble",
+        "dissolve"
+      ],
+      "default": "assemble"
+    },
+    "count": {
+      "type": "number",
+      "label": "Specks",
+      "default": 1400,
+      "min": 300,
+      "max": 3000,
+      "step": 1
+    },
+    "seed": {
+      "type": "number",
+      "label": "Seed",
+      "default": 1,
+      "min": 1,
+      "max": 999,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the lit ground",
+    "cloud": "the cloud",
+    "type": "the letters"
+  },
+  "beats": {
+    "in": 0.3,
+    "out": -0.5
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge"
+    ]
+  }
+}

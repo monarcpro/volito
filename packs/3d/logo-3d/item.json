@@ -24,7 +24,7 @@
     "wordmark": {
       "type": "text",
       "label": "Wordmark",
-      "default": "MONARC",
+      "default": "VOLITO",
       "maxLength": 16
     },
     "tagline": {

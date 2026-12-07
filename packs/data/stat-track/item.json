@@ -1,0 +1,102 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "stat-track",
+  "name": "Stat on a track",
+  "description": "One figure, stated plainly: a large numeral counts up to its value while a thin track under it fills to the same point on its scale, a label above and a line of context below.",
+  "category": "chart",
+  "tags": [
+    "stat",
+    "number",
+    "count",
+    "progress",
+    "track",
+    "minimal",
+    "kpi",
+    "percent"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5,
+    "min": 2.5,
+    "max": 30
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "Label",
+      "default": "Setup completed",
+      "maxLength": 40
+    },
+    "value": {
+      "type": "number",
+      "label": "Value",
+      "default": 72,
+      "min": -1000000000,
+      "max": 1000000000,
+      "step": 0.01
+    },
+    "max": {
+      "type": "number",
+      "label": "Full scale",
+      "default": 100,
+      "min": 0,
+      "max": 1000000000,
+      "step": 0.01
+    },
+    "prefix": {
+      "type": "text",
+      "label": "Before numbers",
+      "default": "",
+      "maxLength": 3
+    },
+    "suffix": {
+      "type": "text",
+      "label": "After numbers",
+      "default": "%",
+      "maxLength": 6
+    },
+    "decimals": {
+      "type": "number",
+      "label": "Decimals",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 1
+    },
+    "caption": {
+      "type": "text",
+      "label": "Caption",
+      "default": "of new accounts finish setup on their first day",
+      "maxLength": 120
+    },
+    "count": {
+      "type": "number",
+      "label": "Seconds to count",
+      "default": 1.6,
+      "min": 0.3,
+      "max": 8,
+      "step": 0.1
+    },
+    "ends": {
+      "type": "boolean",
+      "label": "Scale ends",
+      "default": true
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "label": "the label",
+    "number": "the figure",
+    "track": "the track",
+    "caption": "the caption"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  }
+}

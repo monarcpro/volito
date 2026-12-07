@@ -2,12 +2,13 @@
  * Packs on disk: the ones this package ships (packs/), any folders a caller adds (a team's own
  * library), and single items — a folder with item.json + frame.js, or a .js file holding a
  * program someone wrote. An item is named by its ref ("essentials/lower-third"), by its id alone
- * when only one pack has it, or by a path.
+ * when only one pack has it, by a path, or by the name its job has in the registry.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { type ItemManifest, type MotionItem, type MotionPack, type PackManifest, MOTION_FORMAT, MotionError, customItem, makeItem } from "../pack.js";
 import { packsDir } from "./paths.js";
+import { registryItem } from "./registry.js";
 import "./setup.js";
 
 const readJson = <T>(file: string): T => {
@@ -40,7 +41,7 @@ export function builtinPacks(): MotionPack[] {
   if (builtin) return builtin;
   const dir = packsDir();
   // Essentials first, then the rest in the order they are shown, then any others by name.
-  const order = ["essentials", "broadcast", "social", "data", "3d", "carousels", "transitions", "annotate", "cursors", "type", "captions", "backdrops", "promo", "ui", "effects", "moments"];
+  const order = ["essentials", "broadcast", "social", "data", "3d", "carousels", "transitions", "annotate", "cursors", "type", "captions", "backdrops", "orbs", "promo", "ui", "product", "camera", "code", "sketch", "effects", "moments"];
   const rank = (d: string) => (order.includes(d) ? order.indexOf(d) : order.length);
   builtin = existsSync(dir)
     ? readdirSync(dir)
@@ -96,6 +97,9 @@ export function findItem(name: string, lib: Library = library()): MotionItem {
   const byId = lib.items.filter((i) => i.id === n);
   if (byId.length === 1) return byId[0]!;
   if (byId.length > 1) throw new MotionError(`"${n}" is in more than one pack: ${byId.map((i) => i.ref).join(", ")}`);
+  // A name from the registry: the Volito graphic that does its job, opened as that look.
+  const fromRegistry = registryItem(n, lib.items);
+  if (fromRegistry) return fromRegistry;
   // Closest first: ids that start with the words, then ids that hold them, then names and tags that do.
   const q = n.toLowerCase();
   const score = (i: MotionItem) => (i.id.startsWith(q) ? 0 : i.id.includes(q) || q.includes(i.id) ? 1 : i.name.toLowerCase().includes(q) ? 2 : (i.tags ?? []).some((t) => t.includes(q)) ? 3 : 9);

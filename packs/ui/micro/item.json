@@ -1,0 +1,51 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "micro",
+  "name": "Micro-transitions",
+  "description": "Six small moves on one board, each on its own loop: a count badge that pops, a menu that drops open, a modal that scales in, a tab pill that slides, a tooltip that rises and a tick that draws. A motion system at a glance.",
+  "category": "scene",
+  "tags": [
+    "ui",
+    "micro-interaction",
+    "product",
+    "micro transitions",
+    "badge",
+    "dropdown",
+    "modal",
+    "tabs",
+    "tooltip",
+    "design system",
+    "showcase"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 6,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "title": {
+      "type": "text",
+      "label": "Board title",
+      "default": "Motion, in the small things",
+      "maxLength": 40
+    },
+    "labels": {
+      "type": "boolean",
+      "label": "Name each tile",
+      "default": true
+    }
+  },
+  "parts": {
+    "board": "the tiles"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

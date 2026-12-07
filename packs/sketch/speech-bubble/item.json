@@ -1,0 +1,105 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "speech-bubble",
+  "name": "Speech bubble",
+  "description": "A hand-drawn speech bubble over your footage: its outline is drawn in one stroke, tail and all, the paper fills in behind it, and the words are written inside letter by letter. The tail points where you say, and the outline boils.",
+  "category": "callout",
+  "tags": [
+    "hand-drawn",
+    "sketch",
+    "handwriting",
+    "speech",
+    "bubble",
+    "balloon",
+    "comic",
+    "says",
+    "quote",
+    "callout",
+    "overlay"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 5,
+    "min": 2,
+    "max": 30
+  },
+  "props": {
+    "text": {
+      "type": "text",
+      "label": "Text",
+      "default": "Wait, it draws itself?",
+      "maxLength": 120
+    },
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "width": {
+      "type": "number",
+      "label": "Width (% of the frame)",
+      "default": 46,
+      "min": 15,
+      "max": 90,
+      "step": 1
+    },
+    "size": {
+      "type": "number",
+      "label": "Letter size",
+      "default": 76,
+      "min": 30,
+      "max": 160,
+      "step": 2
+    },
+    "tail": {
+      "type": "choice",
+      "label": "Tail",
+      "options": [
+        "bottom-left",
+        "bottom-right",
+        "top-left",
+        "top-right",
+        "left",
+        "right",
+        "none"
+      ],
+      "default": "bottom-left"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Letters a second",
+      "default": 22,
+      "min": 4,
+      "max": 60,
+      "step": 1
+    }
+  },
+  "parts": {
+    "bubble": "the bubble",
+    "words": "the words"
+  },
+  "beats": {
+    "in": 0.1
+  },
+  "fonts": [
+    "Caveat:700",
+    "Patrick Hand:400",
+    "Permanent Marker:400"
+  ]
+}

@@ -26,7 +26,7 @@ By [MONARC STUDIOS](https://monarcpro.app), the team behind MONARC PRO. Volito i
 inside the [MONARC PRO](https://monarcpro.app) video editor, opened up; the name is Latin for “to flutter”.
 Every graphic is a small program — `function frame(t, $)` returns the SVG of one frame — so it is
 readable, diffable, seekable to any frame, and something an AI agent can write and fix. It ships with
-241 ready-made graphics in sixteen packs (3D, maps, transitions, kinetic type, captions on the voice, interactive UI, filter effects and a library of film Moments among them), 37 brand styles,
+471 ready-made graphics in twenty-one packs (3D, maps of the world and of the United States, India and Spain, transitions, kinetic type, captions on the voice, interactive UI, product scenes, camera moves, code windows, hand-drawn sketches, filter effects and a library of film Moments among them), 37 brand styles,
 sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG — one graphic, or a whole film of them on one timeline.
 
 - **One design, every brand.** Items draw with colour roles and faces, not fixed colours: pass one of 37
@@ -72,27 +72,32 @@ stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with li
 
 ## The packs
 
-<img src=".github/assets/packs.jpg" alt="241 graphics in 16 packs: a render from each of Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Promo, UI, Effects and Moments" width="100%">
+<img src=".github/assets/packs.jpg" alt="A render from each of the twenty-one packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Orbs, Promo, UI, Product, Camera, Code, Sketch, Effects and Moments" width="100%">
 
-241 graphics in sixteen packs. Every one takes any brand style and any aspect, and every part of it takes any move.
+471 graphics in twenty-one packs. Every one takes any brand style and any aspect, and every part of it takes any move.
 
 | Pack | Items |
 | --- | --- |
 | **Essentials** (19) | `lower-third` · `title-card` · `headline` (kinetic, on the voice) · `subscribe` · `social` · `callout` · `stat` · `bar-chart` · `steps` · `quote` · `banner` · `end-card` · `logo-sting` · `wipe` · `chapter` (outlined number, chapter segments) · `logo-wall` ("trusted by" wordmarks) · `progress-bar` (export, upload) · `before-after` (a handle that sweeps) · `agenda` (topics and timestamps) |
-| **Broadcast** (10) | Lower thirds in five looks — `lt-bars`, `lt-reveal` (mask reveal), `lt-kicker`, `lt-pill` (picture or initials, status dot), `lt-news` (tight boxes) — `ticker` (crawl), `live-badge` (viewers, clock), `score-bug` (teams, scores, clock, goal flash), `location` (pin and place card), `countdown` |
+| **Broadcast** (18) | Lower thirds in twelve looks — `lt-bars`, `lt-reveal` (mask reveal), `lt-kicker`, `lt-pill` (picture or initials, status dot), `lt-news` (tight boxes) — `ticker` (crawl), `live-badge` (viewers, clock), `score-bug` (teams, scores, clock, goal flash), `location` (pin and place card), `countdown` · `lt-clean-bar` · `lt-dark-card` · `lt-accent-underline` · `lt-bold-block` · `lt-color-block` · `lt-side-rule` · `lt-neon-border` · `camcorder-hud` |
 | **Social** (13) | `follow-card` (profile, count, Follow press) · `notification` (phone or desktop) · `notifications` (a stack that cascades) · `comments` (typing on) · `chat` (thread with typing dots) · `post` (counts and a heart) · `now-playing` (music card) · `rating` (stars, score, review) · `poll` (bars fill to results) · `milestone` (count rolls to the goal, confetti) · `story` (story frame over footage) · `live-chat` (stream chat) · `joined` (avatar group) |
-| **Data** (14) | `line-chart` (draws on, target line) · `donut` · `bar-race` (overtaking across periods) · `goals` (meters) · `versus` · `timeline` (milestone cards) · `funnel` · `world-map` (a choropleth: one colour scale, legend, source, regions) · `flight` (a great-circle route between two places) · `heatmap` (calendar) · `gauge` (needle dial) · `kpi-grid` (tiles with change chips and trends) · `waffle` (one cell a percent) · `leaderboard` |
-| **3D** (9) | `logo-3d` (extruded wordmark, light sweep) · `title-3d` (letters flip up) · `number-3d` (an extruded counter) · `card-flip` (front and back) · `cube` (a word prism that rolls) · `bars-3d` (orbiting camera) · `globe` (spins to a country, routes arc in) · `exploded-stack` (isometric layers spread apart with labels) · `iso-blocks` (an isometric block chart) |
-| **Carousels** (5) | Your pictures, or tiles in the brand's colours: `ring-carousel` (a ring that swings card to card) · `orbit-carousel` (cards orbit a title) · `path-carousel` (a conveyor along a curve) · `text-ring` (words circling a centre) · `cover-flow` |
-| **Transitions** (11) | Cover the frame by the cut, reveal the next shot: `iris` (circle, diamond, star, square) · `blinds` · `doors` (with a Bauhaus disc) · `glitch` · `ink` (wobbly blooms) · `clock` · `tiles` (Bauhaus shapes) · `pixels` · `stripes` · `slices` · `whip` — each with a word at the cut |
-| **Annotate** (15) | Point at things in footage (places in % of the frame): `arrow` (hand-drawn or clean) · `circle` · `spotlight` (feathered dim) · `focus` (brackets that lock on) · `highlight` (highlighter, underline, box, strike) · `stamp` (pressed ink) · `reactions` (live hearts, likes, fire) · `pointer` (leader line and card) · `emphasis` · `markers` (numbered) · `bracket` (curly brace and note) · `box-label` (box with a tab) · `cursor` (glides in and clicks) · `measure` (dimension line) · `check` (tick or cross) |
-| **Cursors** (5) | Over screen recordings: `agent-cursor` (an AI agent types each step and clicks) · `multiplayer` (people's cursors with name tags) · `drag-drop` (a file dragged to a drop zone) · `text-select` (a selection and its toolbar) · `context-menu` (a right-click menu) |
-| **Type** (16) | Kinetic type: `typewriter` · `word-swap` (a word that keeps changing) · `split-flap` · `marquee` (tilted scrolling bands) · `echo` · `liquid-fill` · `decode` · `word-by-word` · `key-phrase` (marker on *marked* words) · `stack` (editorial) · `slot` (a reel that rolls and lands) · `outline-draw` (traced, then filled) · `flex` (weight in a wave) · `shimmer` (a sheen sweeps across) · `stream` (an AI answer streaming in) · `tile-flip` (tiles turn over to a second headline) |
+| **Data** (30) | `line-chart` (draws on, target line) · `donut` · `bar-race` (overtaking across periods) · `goals` (meters) · `versus` · `timeline` (milestone cards) · `funnel` · `world-map` (a choropleth: one colour scale, legend, source, regions) · `flight` (a great-circle route between two places) · `heatmap` (calendar) · `gauge` (needle dial) · `kpi-grid` (tiles with change chips and trends) · `waffle` (one cell a percent) · `leaderboard` · `us-map` · `spain-map` · `us-hex-map` · `us-bubbles` · `us-flows` · `combo-chart` · `decline` · `chart-story` · `stat-track` · `oscilloscope` · `bounce-race` · `india-map` · `india-bubbles` · `india-flows` · `money-count` · `country-focus` |
+| **3D** (11) | `logo-3d` (extruded wordmark, light sweep) · `title-3d` (letters flip up) · `number-3d` (an extruded counter) · `card-flip` (front and back) · `cube` (a word prism that rolls) · `bars-3d` (orbiting camera) · `globe` (spins to a country, routes arc in) · `exploded-stack` (isometric layers spread apart with labels) · `iso-blocks` (an isometric block chart) · `frost-orbit` · `turntable` |
+| **Carousels** (9) | Your pictures, or tiles in the brand's colours: `ring-carousel` (a ring that swings card to card) · `orbit-carousel` (cards orbit a title) · `path-carousel` (a conveyor along a curve) · `text-ring` (words circling a centre) · `cover-flow` · `sphere-carousel` · `arc-wall` · `headline-ring` · `cuboid-wave` |
+| **Transitions** (17) | Cover the frame by the cut, reveal the next shot: `iris` (circle, diamond, star, square) · `blinds` · `doors` (with a Bauhaus disc) · `glitch` · `ink` (wobbly blooms) · `clock` · `tiles` (Bauhaus shapes) · `pixels` · `stripes` · `slices` · `whip` — each with a word at the cut · `curtain` · `paper-rip` · `paper-scraps` · `scribble-wipe` · `word-wall` · `portal` |
+| **Annotate** (16) | Point at things in footage (places in % of the frame): `arrow` (hand-drawn or clean) · `circle` · `spotlight` (feathered dim) · `focus` (brackets that lock on) · `highlight` (highlighter, underline, box, strike) · `stamp` (pressed ink) · `reactions` (live hearts, likes, fire) · `pointer` (leader line and card) · `emphasis` · `markers` (numbered) · `bracket` (curly brace and note) · `box-label` (box with a tab) · `cursor` (glides in and clicks) · `measure` (dimension line) · `check` (tick or cross) · `countdown-circle` |
+| **Cursors** (14) | Over screen recordings: `agent-cursor` (an AI agent types each step and clicks) · `multiplayer` (people's cursors with name tags) · `drag-drop` (a file dragged to a drop zone) · `text-select` (a selection and its toolbar) · `context-menu` (a right-click menu) · `annotate-pen` · `marquee-select` · `dart` · `magnetic` · `oversized` · `pull-to-refresh` · `touch` · `glyph-trail` · `swipe-rail` |
+| **Type** (50) | Kinetic type: `typewriter` · `word-swap` (a word that keeps changing) · `split-flap` · `marquee` (tilted scrolling bands) · `echo` · `liquid-fill` · `decode` · `word-by-word` · `key-phrase` (marker on *marked* words) · `stack` (editorial) · `slot` (a reel that rolls and lands) · `outline-draw` (traced, then filled) · `flex` (weight in a wave) · `shimmer` (a sheen sweeps across) · `stream` (an AI answer streaming in) · `tile-flip` (tiles turn over to a second headline) · `reveal` · `swap` · `caret-swap` · `strike-replace` · `morph` · `center-build` · `title-calm` · `wordmark-close` · `number-wheel` · `number-pop` · `slam-assemble` · `headline-slam` · `ticker-takeover` · `annotate-word` · `tile-resolve` · `perspective-marquee` · `ghost-word` · `invert` · `shutter-slam` · `texture-fill` · `hanging-sign` · `parallax-layers` · `colorama-wipe` · `echo-trail` · `particle-text` · `scan-band` · `slit-scan` · `mask-reveal` · `ink-bleed` · `canopy-part` · `glass-hero` · `glass-shards` · `cursor-light` · `wireframe-portal` |
 | **Captions** (67) | On the voice from a transcript (see *Captions on the voice*): `camera-follow` (a camera that follows the words) · `karaoke` · `pop` · `subtitles`, 30 motion styles (`marker`, `neon-tubes`, `scramble`, `slam`, `typed`, `flipboard`, `lyrics`, `messages`, `crawl` …), 23 social looks — line styles (`index-card`, `tape-bars`, `punch-outline`, `ember-caps` …) and key-word lockups (`headline-word`, `tide-poster`, `circled-word`, `notebook` …) — and 10 script styles: `pen-write` · `cursive-neon` · `groovy-script` · `script-sandwich` · `swash-mark` · `vow-script` · `brush-ribbon` · `script-fill` · `doodle-script` · `script-duet` |
-| **Backdrops** (14) | Moving grounds: `pattern` (any of the sixteen) · `aurora` · `tiles` (Bauhaus field) · `retro-grid` (synthwave) · `blobs` (lava goo) · `gradient` · `starfield` · `bokeh` · `topo` · `halftone` (riso screens) · `waves` · `orbits` · `dot-grid` (ripples) · `paper-cut` (layered hills) |
-| **Promo** (8) | `sale-badge` (starburst) · `price-card` (counts down, strike, click) · `coupon` (copy the code) · `offer-countdown` (D:H:M:S) · `features` (checklist) · `cta` (button and cursor) · `launch` · `ribbon` (crossing tapes) |
-| **UI** (5) | Interactive states (see *Interactive states*): `button` (idle, hover, press, loading, done) · `toggle` · `like` (rolling count) · `loader` (success or failure) · `bell` (badge, read) |
-| **Effects** (6) | SVG filters, no GPU: `grain` (film grain, re-rolled every film frame) · `light-leak` · `glass` (frosted card over drifting colour) · `chromatic` (channels split and snap) · `warp` (liquid ripple settling) · `neon` (flickers on) |
+| **Backdrops** (38) | Moving grounds: `pattern` (any of the sixteen) · `aurora` · `tiles` (Bauhaus field) · `retro-grid` (synthwave) · `blobs` (lava goo) · `gradient` · `starfield` · `bokeh` · `topo` · `halftone` (riso screens) · `waves` · `orbits` · `dot-grid` (ripples) · `paper-cut` (layered hills) · `clouds` · `streaks` · `marble` · `plasma` · `swirl` · `liquid` · `cells` · `spectrum` · `falling-lines` · `god-rays` · `ripples` · `sine-wave` · `spiral` · `strands` · `equalizer` · `prism` · `lens-flare` · `anamorphic` · `galaxy` · `tunnel` · `lcd-board` · `beat-pulse` · `snow` · `facet-morph` |
+| **Promo** (9) | `sale-badge` (starburst) · `price-card` (counts down, strike, click) · `coupon` (copy the code) · `offer-countdown` (D:H:M:S) · `features` (checklist) · `cta` (button and cursor) · `launch` · `ribbon` (crossing tapes) · `avatar-mosaic` |
+| **UI** (25) | Interactive states (see *Interactive states*): `button` (idle, hover, press, loading, done) · `toggle` · `like` (rolling count) · `loader` (success or failure) · `bell` (badge, read) · `avatar-group` · `card-expand` · `icon-swap` · `icon-morph` · `input-feedback` · `menu-morph` · `accordion` · `skeleton` · `success-check` · `line-loader` · `tabs` · `hover-card` · `sheet` · `typing-indicator` · `gloss-card` · `card-exit` · `focus-swap` · `card-stack` · `micro` · `gooey-split` |
+| **Effects** (16) | SVG filters, no GPU: `grain` (film grain, re-rolled every film frame) · `light-leak` · `glass` (frosted card over drifting colour) · `chromatic` (channels split and snap) · `warp` (liquid ripple settling) · `neon` (flickers on) · `ascii-pass` · `beat-hit` · `confetti` · `light-sweep` · `dither-pass` · `particle-reveal` · `vignette` · `screen-look` · `freeze-frame` · `cinemagraph` |
+| **Orbs** (14) | Spheres of light and matter, for a ground or a hero: `chrome` · `plastic` · `obsidian` · `thin-film` · `holographic` · `hologram` · `thermal` · `nebula` · `water` · `liquid-metal` · `goo` · `frost` · `light-edge` · `cosmic` |
+| **Product** (43) | Scenes a product film is cut from: `device-stage` · `multi-device` · `screen-flow` · `sticky-swap` · `focus-zoom` · `zoom-follow` · `hub` · `surround` · `orbit` · `overwhelm` · `avatar-cloud` · `card-grid` · `split-cards` · `stack-shuffle` · `tracing-beam` · `path-traveler` · `throw-snap` · `scroll-feed` · `scan-gate` · `segmentation` · `vector-editor` · `telemetry-hud` · `state-chips` · `stepper` · `settings-flow` · `signup-flow` · `soft-blob` · `notes-typing` · `store-badges` · `app-proof` · `typed-prompt` · `media-grid` · `vertical-fill` · `channel-intro` · `answer-rank` · `ai-chat` · `avatar-match-cut` · `converge-to-mark` · `glass-cards` · `glass-os` · `mark-to-wordmark` · `app-install` · `orbit-card` |
+| **Camera** (15) | A camera over your interface: `push-in` · `pull-back` · `pan-stations` · `drift-hold` · `focus-rack` · `device-dive` · `scroll-story` · `dolly-zoom` · `rack-focus` · `shake` · `depth-stack` · `zoom-cards` · `move` · `filmed-screen` · `tilt-reveal` |
+| **Code** (10) | Code on screen: `typing` · `diff` · `highlight` · `morph` · `scroll` · `editor` · `terminal` · `slab` · `particles` · `dissolve` |
+| **Sketch** (13) | Drawn by hand, lines that boil and a pen that leads: `title` · `write-title` · `path-text` · `speech-bubble` · `frame` · `flow` · `whiteboard` · `stroke-trace` · `checklist-card` · `decision-tree` · `stitched-text` · `stop-motion` · `walk-and-point` |
 
 | **Moments** (24) | Passages of a film, full-frame, each holding to its cut (see *Moments*). Hooks: `question-typed` · `stat-punch` · `three-word-cut` · `headline-reveal` · `static-caption` · `problem-stack`. Turns: `product-reveal` · `one-click` · `old-new-wipe` · `word-swap` · `whip-to-answer` · `window-pullback`. Proofs: `browser-demo` · `feature-trio` · `checklist-run` · `metric-wall` · `logo-wall` · `testimonial` · `steps-flow` · `speed-race`. Calls to action: `cta-button` · `logo-lockup` · `url-type` · `recap-close` |
 
@@ -160,7 +165,7 @@ volito render launch.json --sound --motion-blur --out launch.mp4
   hook), `"turn.start + 1.2"`, `"prev"`. `track` layers scenes; `from` and `rate` play a scene's own time from a
   point and at a speed; `duration` cuts it. Options on the command line win over the file: `--aspect 9:16`
   re-lays the whole film, `--style` re-skins it.
-- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris` and `zoom` are drawn by the film itself
+- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` and thirty more (`diagonal`, `clock`, `blinds`, `doors`, `grid`, `halftone`, `spin`, `flip`, `cube`, `elastic`, `whip`, `shatter`, `blur`, `light-leak`, `burn`, `glitch`, `ripple`, `swirl`, `lens` … `volito api` lists them) are drawn by the film itself
   (the outgoing scene holds its last frame under the incoming one); `{ "item": "transitions/ink" }` lays any
   item of the transitions pack over the cut. A film-level `transition` is the default between full-frame scenes.
 - **One sound track.** With `--sound` (or `"sound"` in the file) every scene's own cues are placed at film
@@ -258,6 +263,31 @@ documents all of it.
 Maps use Natural Earth's countries (177, packed into 30 KB): `worldMap($, { center, zoom })` projects them
 flat (Equal Earth), `worldGlobe(S, …)` puts them on a 3D globe, and `worldFind("UK")` finds one by name,
 short name or ISO number. `volito api` documents both.
+
+One country's regions come the same way: `regionMap($, "us" | "india" | "spain", { x, y, w, h })` fits the 50
+states and DC (Albers USA), India's 28 states and 8 union territories (with the country's official boundaries) or
+Spain's autonomous communities into a box; `m.path("Maharashtra")`, `m.center("TX")` and `m.project(lon, lat)`
+draw them, label them and place cities on them, and `regionFind("india", "Orissa")` knows old names and codes.
+`data/us-map`, `data/india-map` and `data/spain-map` are choropleths built on it, `us-bubbles`, `us-flows`,
+`india-bubbles` and `india-flows` put cities and routes on it, and `us-hex-map` is the states as equal tiles.
+
+## The registry
+
+A graphic is often known by more than one name. The registry holds 460 of them — names of components, blocks and
+example films — and each resolves to what does that job here, so the name itself finds it:
+
+```sh
+volito registry                 # the whole registry, grouped by kind
+volito registry us-map-bubble   # one entry: what it is in Volito, and how
+volito render hw-title --out title.mov
+```
+
+Each entry says how it is answered: a graphic written for it, a graphic Volito already had, one look of a graphic
+(the props are filled in for you), a film transition, an example film in `examples/films/`, or something the motion
+kit does for every graphic. Where a name suggests something Volito does another way — a look drawn in SVG rather
+than run as a shader, a device that is drawn and not a 3D model, an effect that needs a matte from your editor —
+the entry's note says so. The registry is `registry/names.json`; `registryMap()`, `registryEntry(name)` and
+`registryTally()` read it from Node.
 
 ## Captions on the voice
 
@@ -727,6 +757,11 @@ faces (`src/fonts-extra.ts`), styles (`src/styles-extra.ts`) and patterns (`src/
 - The engine: [MIT](LICENSE).
 - The MONARC packs: the [MONARC Packs License](PACKS-LICENSE.md). Use them in any video, personal or
   commercial, with no attribution required. Don't resell them as templates.
+- Map data in `libs/`: countries from Natural Earth (public domain); United States boundaries from the U.S. Census
+  Bureau (public domain) by way of us-atlas (ISC); Spain's autonomous communities © Instituto Geográfico Nacional
+  (CC BY 4.0) by way of es-atlas (MIT); India's states and union territories © DataMeet India community
+  (CC BY 2.5 IN) by way of geoBoundaries. The Spain and India maps print their credit beside the source line: keep it.
+- Third-party notices are in `NOTICE.md`.
 - The fonts: each family's SIL Open Font License, in `fonts/licenses/` of the installed package
   (`pnpm build` writes that folder in a checkout).
 

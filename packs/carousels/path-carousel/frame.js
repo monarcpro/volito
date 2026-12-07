@@ -14,9 +14,17 @@ function frame(t, $) {
   const room = { x: A.x, y: head.y, w: A.w, h: A.y + A.h - head.y };
   const cw = vert ? room.w * 0.5 : Math.min(room.w * 0.2, room.h * 0.5), ch = cw * (vert ? 0.7 : 1.25);
   // The path: across the frame (down it on tall frames), bowing in a sine; u runs 0 … 1 along it.
+  // How far the path bows off its straight line at u, as a share of the room across it: an S, an arch, a V, a slope or a wave.
+  const bow = function (u) {
+    if (p.path === "arc") return -Math.sin(u * Math.PI) * 0.26 + 0.1;
+    if (p.path === "v") return (1 - Math.abs(u - 0.5) * 2) * 0.34 - 0.17;
+    if (p.path === "diagonal") return (u - 0.5) * 0.56;
+    if (p.path === "wave") return Math.sin(u * Math.PI * 4) * 0.12;
+    return Math.sin(u * Math.PI * 2) * 0.17;
+  };
   const P = function (u) {
-    if (vert) return [W / 2 + Math.sin(u * Math.PI * 2) * room.w * 0.18, room.y - ch + u * (room.h + ch * 2)];
-    return [room.x - cw + u * (room.w + cw * 2), room.y + room.h / 2 + Math.sin(u * Math.PI * 2) * room.h * 0.16];
+    if (vert) return [W / 2 + bow(u) * room.w, room.y - ch + u * (room.h + ch * 2)];
+    return [room.x - cw + u * (room.w + cw * 2), room.y + room.h / 2 + bow(u) * room.h];
   };
   const speed = (Number(p.speed) || 1) * 0.07;
   let out = [];

@@ -3,7 +3,7 @@
   "id": "data",
   "name": "MONARC Data",
   "version": "1.0.0",
-  "description": "Line charts, donuts, bar races, goal meters, gauges, KPI tiles, waffles, heatmaps, leaderboards, versus splits, timelines, funnels, a world-map choropleth and flight routes — data that moves, in any brand, any aspect.",
+  "description": "Charts and maps that move, in any brand, any aspect: line charts, donuts, bar races, bars with a line, goal meters, gauges, KPI tiles, waffles, heatmaps, leaderboards, versus splits, timelines, funnels, a stat on a track, a falling metric, a money counter and an oscilloscope; a world-map choropleth, flight routes and a country picked out of the world; and the United States, India and Spain by region — choropleths, cities as bubbles, routes as arcs and the states as equal tiles.",
   "author": "MONARC STUDIOS",
   "license": "MONARC Packs License 1.0 (free to use in any video; not for resale as templates)",
   "homepage": "https://volito.dev/docs/packs/data",
@@ -23,6 +23,22 @@
     "gauge",
     "kpi-grid",
     "waffle",
-    "leaderboard"
+    "leaderboard",
+    "us-map",
+    "spain-map",
+    "us-hex-map",
+    "us-bubbles",
+    "us-flows",
+    "combo-chart",
+    "decline",
+    "chart-story",
+    "stat-track",
+    "oscilloscope",
+    "bounce-race",
+    "india-map",
+    "india-bubbles",
+    "india-flows",
+    "money-count",
+    "country-focus"
   ]
 }

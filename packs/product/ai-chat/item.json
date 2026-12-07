@@ -1,0 +1,128 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "ai-chat",
+  "name": "AI chat",
+  "description": "A whole exchange with an assistant in one card: the prompt is typed and sent, a dot thinks, and the answer streams in word by word in uneven bursts — as a list of points, as a comparison table that builds row by row, or after a run of working steps that tick off first, with sources and actions under it. It can cut to a closing card.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "ai",
+    "chat",
+    "assistant",
+    "streaming",
+    "answer",
+    "prompt",
+    "table",
+    "steps",
+    "typing",
+    "llm"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 9,
+    "min": 5,
+    "max": 40
+  },
+  "props": {
+    "assistant": {
+      "type": "text",
+      "label": "Assistant's name",
+      "default": "Assistant",
+      "maxLength": 24
+    },
+    "prompt": {
+      "type": "text",
+      "label": "Prompt",
+      "default": "Compare three ways to caption a video",
+      "maxLength": 90
+    },
+    "answer": {
+      "type": "choice",
+      "label": "The answer is",
+      "options": [
+        "list",
+        "table",
+        "steps"
+      ],
+      "default": "list",
+      "description": "list: points · table: each point is a row, its cells split by | (or by a colon) · steps: working steps first, then points with sources"
+    },
+    "intro": {
+      "type": "text",
+      "label": "It opens with",
+      "default": "Here's how they stack up.",
+      "maxLength": 80
+    },
+    "points": {
+      "type": "list",
+      "label": "Points (or table rows: a | b | c)",
+      "of": {
+        "text": "text"
+      },
+      "default": [
+        {
+          "text": "Burned in: looks the same everywhere"
+        },
+        {
+          "text": "Sidecar file: viewers can switch it off"
+        },
+        {
+          "text": "Auto captions: fastest, least exact"
+        }
+      ],
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "columns": {
+      "type": "text",
+      "label": "Table headings",
+      "default": "Way | What you get",
+      "maxLength": 60
+    },
+    "steps": {
+      "type": "text",
+      "label": "Working steps",
+      "default": "Searching the web | Reading 6 sources | Comparing options",
+      "maxLength": 120,
+      "description": "Split by |"
+    },
+    "closing": {
+      "type": "text",
+      "label": "Closing card",
+      "default": "",
+      "maxLength": 40,
+      "description": "A name to end on; empty for none"
+    },
+    "tagline": {
+      "type": "text",
+      "label": "Closing line",
+      "default": "",
+      "maxLength": 60
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "card": "the chat",
+    "closing": "the closing card"
+  },
+  "beats": {
+    "in": 0.2
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

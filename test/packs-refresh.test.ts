@@ -1,4 +1,6 @@
 /** Pack styles reach their items, and the 0.4 additions to Essentials, Data, Social, Annotate, Type and Backdrops behave. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findItem, library, openSession } from "../src/index.js";
 
@@ -10,7 +12,11 @@ async function svgAt(ref: string, t: number, props: Record<string, unknown> = {}
 describe("pack styles", () => {
   it("an item without a style of its own is shown in its pack's", () => {
     const lib = library();
-    for (const p of lib.packs) for (const e of p.entries) if (p.style) expect(e.style, e.ref).toBe(p.style);
+    // An item may name the style it is shown in (a whiteboard drawing in a sketch pack); the rest take their pack's.
+    const own = (ref: string) => (JSON.parse(readFileSync(join(import.meta.dirname, "../packs", ref, "item.json"), "utf8")) as { style?: string }).style;
+    for (const p of lib.packs) for (const e of p.entries) if (p.style) expect(e.style, e.ref).toBe(own(e.ref) ?? p.style);
+    expect(findItem("sketch/whiteboard").style).toBe("whiteboard");
+    expect(findItem("sketch/title").style).toBe("sketch");
     expect(findItem("data/donut").style).toBe("cream");
     expect(findItem("essentials/lower-third").style).toBe("studio");
   });

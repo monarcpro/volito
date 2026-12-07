@@ -1,0 +1,73 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "orbit",
+  "name": "Orbit",
+  "description": "A fixed centre and the things that turn about it: satellites ride two tilted orbits at their own speeds, passing behind the centre and in front of it, then slow and lock into place round it.",
+  "category": "scene",
+  "tags": [
+    "product",
+    "demo",
+    "orbit",
+    "nucleus",
+    "satellites",
+    "integrations",
+    "ecosystem",
+    "loop",
+    "system"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "label": {
+      "type": "text",
+      "label": "The centre",
+      "default": "Core",
+      "maxLength": 12
+    },
+    "logo": {
+      "type": "image",
+      "label": "Your mark",
+      "description": "Drawn in the centre; a monogram when empty"
+    },
+    "satellites": {
+      "type": "list",
+      "label": "Satellites",
+      "default": [
+        "API",
+        "Plugins",
+        "Teams",
+        "Cloud",
+        "Mobile",
+        "Docs"
+      ],
+      "minItems": 2,
+      "maxItems": 8
+    },
+    "lockAt": {
+      "type": "number",
+      "label": "Lock at (s)",
+      "default": 3.6,
+      "min": 1,
+      "max": 25,
+      "step": 0.1
+    }
+  },
+  "parts": {
+    "stage": "the lit stage",
+    "orbits": "the orbits and satellites",
+    "center": "the centre"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "scroll",
+  "name": "Code scroll",
+  "description": "A long file, and the one line in it you came for: the editor scrolls down through the module, slows as the line arrives and stops with it in the middle, lit, the rest dimmed around it.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "scroll",
+    "long file",
+    "module",
+    "walkthrough",
+    "spotlight",
+    "find",
+    "navigate"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 5.5,
+    "min": 3,
+    "max": 30
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { readFile } from \"node:fs/promises\";\nimport { parse } from \"./parser.js\";\nimport { render } from \"./render.js\";\n\nconst cache = new Map();\n\nexport async function load(path) {\n  if (cache.has(path)) return cache.get(path);\n  const text = await readFile(path, \"utf8\");\n  const film = parse(text);\n  cache.set(path, film);\n  return film;\n}\n\nexport function validate(film) {\n  const errors = [];\n  for (const scene of film.scenes) {\n    if (!scene.item) errors.push(\"scene needs an item\");\n    if (scene.duration <= 0) errors.push(\"scene is empty\");\n  }\n  return errors;\n}\n\nexport async function build(path, options) {\n  const film = await load(path);\n  const errors = validate(film);\n  if (errors.length) throw new Error(errors.join(\"; \"));\n  return render(film, { ...options, sound: true });\n}\n\nexport function clear() {\n  cache.clear();\n}",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "film.js",
+      "maxLength": 28
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern",
+        "pro"
+      ],
+      "default": "midnight"
+    },
+    "line": {
+      "type": "number",
+      "label": "Line it scrolls to",
+      "default": 28,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    "note": {
+      "type": "text",
+      "label": "Note",
+      "default": "Sound is on by default",
+      "maxLength": 44
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code",
+    "note": "the note"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  },
+  "audit": {
+    "allow": [
+      "low_contrast"
+    ]
+  }
+}

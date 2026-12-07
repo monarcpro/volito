@@ -115,7 +115,14 @@ Maps (Natural Earth, 177 countries). Call one and the library comes with your pr
   worldFind("India" | "UK" | "USA" | 356) → {name, id, c: [lon, lat], rings}
   const m = worldMap($, { x, y, w, h, center: [lon, lat], zoom });  m.path(country | name) → path data · m.project(lon, lat) → [x, y]
         m.countries · m.outline (the map's edge) · m.clipId() (clip to it) · m.ring(points)
-  worldGlobe(S, { r, spin, tilt, colorOf: (country) => colour }) countries on a 3D globe · worldOnSphere(lon, lat, r, spin, tilt) → a 3D point`;
+  worldGlobe(S, { r, spin, tilt, colorOf: (country) => colour }) countries on a 3D globe · worldOnSphere(lon, lat, r, spin, tilt) → a 3D point
+
+One country's regions: "us" (50 states and DC, Albers USA, Alaska and Hawaii set below the south-west), "spain"
+(autonomous communities, the Canary Islands in a box off the south-west; credit "© Instituto Geográfico Nacional") and
+"india" (28 states and 8 union territories with India's official boundaries; credit "© DataMeet India community"):
+  const m = regionMap($, "us" | "spain" | "india", { x, y, w, h });  m.regions → [{name, code ("TX", "MH"), id}] · m.path(region | "Texas" | "TX") → path data
+        m.center(region | name) → [x, y] label point · m.project(lon, lat) → [x, y] (cities, routes) · m.box · m.inset · m.credit
+  regionFind("us", "CA") → a region · regionTiles() → [{code, name, col, row}] the states as equal tiles (odd rows half a step right)`;
 
 /** Sound design: what a program may return from sound($), and what --sound does to a graphic that returns none. */
 export const SOUND_GUIDE = `Sound: every graphic can carry its own

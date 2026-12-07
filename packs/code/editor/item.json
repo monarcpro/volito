@@ -1,0 +1,103 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "editor",
+  "name": "Editor",
+  "description": "A whole editor at work: the activity bar, the file tree, tabs, a status bar and a terminal panel, with the file in the middle typing itself character by character and the terminal answering once it is saved.",
+  "category": "scene",
+  "tags": [
+    "code",
+    "developer",
+    "snippet",
+    "editor",
+    "ide",
+    "workbench",
+    "vscode",
+    "typing",
+    "terminal",
+    "file tree",
+    "dev tool"
+  ],
+  "placement": "full",
+  "duration": {
+    "default": 8,
+    "min": 4,
+    "max": 40
+  },
+  "props": {
+    "code": {
+      "type": "longtext",
+      "label": "Code",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "maxLength": 2400
+    },
+    "file": {
+      "type": "text",
+      "label": "File name",
+      "default": "render.ts",
+      "maxLength": 28
+    },
+    "project": {
+      "type": "text",
+      "label": "Project",
+      "default": "launch-film",
+      "maxLength": 22
+    },
+    "files": {
+      "type": "list",
+      "label": "Files in the tree",
+      "default": [
+        "package.json",
+        "launch.json",
+        "render.ts",
+        "DESIGN.md",
+        "README.md"
+      ],
+      "minItems": 2,
+      "maxItems": 8
+    },
+    "command": {
+      "type": "text",
+      "label": "Terminal command",
+      "default": "node render.ts",
+      "maxLength": 36
+    },
+    "output": {
+      "type": "text",
+      "label": "Terminal output",
+      "default": "done: launch.mp4  19.2 s  1920x1080",
+      "maxLength": 48
+    },
+    "theme": {
+      "type": "choice",
+      "label": "Theme",
+      "options": [
+        "midnight",
+        "modern"
+      ],
+      "default": "midnight"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Characters a second",
+      "default": 40,
+      "min": 8,
+      "max": 120,
+      "step": 1
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "window": "the editor",
+    "code": "the code",
+    "terminal": "the terminal"
+  },
+  "beats": {
+    "in": 0.2,
+    "out": 600
+  }
+}

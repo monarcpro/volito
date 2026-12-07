@@ -1,0 +1,100 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "country-focus",
+  "name": "Country focus",
+  "description": "The map of the world, and then one country in it: the camera drops from the whole globe down to the place you name, which takes the accent while everything round it stays quiet; a marker ring is scrawled round it, a label slaps down beside it and a wash of the accent settles over the frame.",
+  "category": "chart",
+  "tags": [
+    "map",
+    "world",
+    "country",
+    "zoom",
+    "focus",
+    "scribble",
+    "circle",
+    "label",
+    "editorial",
+    "news",
+    "geo"
+  ],
+  "placement": "full",
+  "libs": [
+    "world"
+  ],
+  "duration": {
+    "default": 7,
+    "min": 3.5,
+    "max": 30
+  },
+  "props": {
+    "country": {
+      "type": "text",
+      "label": "Country",
+      "default": "Iceland",
+      "maxLength": 40
+    },
+    "label": {
+      "type": "text",
+      "label": "Label",
+      "default": "Start here",
+      "maxLength": 30
+    },
+    "line": {
+      "type": "text",
+      "label": "Line under it",
+      "default": "The story begins on this island",
+      "maxLength": 70
+    },
+    "zoom": {
+      "type": "number",
+      "label": "How close",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.5,
+      "step": 0.1
+    },
+    "wash": {
+      "type": "number",
+      "label": "Colour wash",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "source": {
+      "type": "text",
+      "label": "Source",
+      "default": "",
+      "maxLength": 80
+    }
+  },
+  "parts": {
+    "ground": "the ground",
+    "map": "the map",
+    "highlights": "the country",
+    "ring": "the scrawled ring",
+    "label": "the label",
+    "wash": "the colour wash"
+  },
+  "beats": {
+    "in": 0.15,
+    "out": -0.45
+  },
+  "audit": {
+    "allow": [
+      "text_off_frame",
+      "text_clipped",
+      "text_overlap",
+      "text_covered",
+      "low_contrast",
+      "text_past_edge",
+      "text_off_centre",
+      "text_off_line"
+    ]
+  }
+}

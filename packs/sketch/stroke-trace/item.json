@@ -1,0 +1,124 @@
+{
+  "aspects": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:5"
+  ],
+  "id": "stroke-trace",
+  "name": "Stroke trace",
+  "description": "A shape that draws itself over your footage: a star, a heart, a bolt, a tick, a cloud, a loop or a spark — or any SVG path of your own — traced along its length in one go, filled softly once it closes, then left drifting a little where it stands.",
+  "category": "callout",
+  "tags": [
+    "trace",
+    "stroke",
+    "draw-on",
+    "svg",
+    "path",
+    "outline",
+    "shape",
+    "logo",
+    "overlay"
+  ],
+  "placement": "overlay",
+  "duration": {
+    "default": 4,
+    "min": 1.5,
+    "max": 30
+  },
+  "props": {
+    "shape": {
+      "type": "choice",
+      "label": "Shape",
+      "options": [
+        "star",
+        "heart",
+        "bolt",
+        "check",
+        "cloud",
+        "loop",
+        "spark"
+      ],
+      "default": "star"
+    },
+    "path": {
+      "type": "text",
+      "label": "Your own path",
+      "default": "",
+      "maxLength": 4000,
+      "description": "SVG path data; drawn in place of the shape when given"
+    },
+    "x": {
+      "type": "number",
+      "label": "Across (%)",
+      "default": 50,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "y": {
+      "type": "number",
+      "label": "Down (%)",
+      "default": 46,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "size": {
+      "type": "number",
+      "label": "Size (% of the short side)",
+      "default": 44,
+      "min": 5,
+      "max": 95,
+      "step": 1
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "default": "",
+      "description": "empty: the brand's colour"
+    },
+    "weight": {
+      "type": "number",
+      "label": "Line weight",
+      "default": 9,
+      "min": 2,
+      "max": 40,
+      "step": 1
+    },
+    "draw": {
+      "type": "number",
+      "label": "Seconds to draw",
+      "default": 1.5,
+      "min": 0.3,
+      "max": 8,
+      "step": 0.1
+    },
+    "fill": {
+      "type": "boolean",
+      "label": "Fill when it closes",
+      "default": true
+    },
+    "drift": {
+      "type": "number",
+      "label": "Drift",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "label": {
+      "type": "text",
+      "label": "Label",
+      "default": "",
+      "maxLength": 40
+    }
+  },
+  "parts": {
+    "shape": "the traced shape",
+    "label": "the label"
+  },
+  "beats": {
+    "in": 0.1
+  }
+}
