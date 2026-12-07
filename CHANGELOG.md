@@ -36,6 +36,10 @@
   now bounded one by one, so a faded group goes with its label. `camera/zoom-cards` at 9:16 found it: its
   neighbour cards slide far past the edges as the camera closes in. `node scripts/raster-sweep.mjs` draws every
   item at every aspect and several moments, each in a process of its own: run it before a release.
+- **Example text names no one else's product.** `data/bar-race`'s sample rows had a real company among them, and
+  `product/signup-flow`'s first button named a sign-in provider; both are plain now. `3d/logo-3d` and
+  `essentials/logo-sting` spell `VOLITO` by default, and `social/notification`, `data/bar-race` and `data/versus`
+  write the editor's full name, MONARC PRO.
 
 ## 0.6.0 — 2026-12-06
 

@@ -37,7 +37,7 @@
     "social": {
       "type": "text",
       "label": "First button",
-      "default": "Continue with Google",
+      "default": "Continue with email",
       "maxLength": 28
     },
     "email": {
