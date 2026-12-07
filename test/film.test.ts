@@ -261,7 +261,9 @@ describe("mcp: moments and films", () => {
     const call = async (name: string, args: Record<string, unknown>) => (await client.callTool({ name, arguments: args })) as Reply;
     const textOf = (r: Reply) => r.content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
     expect((await client.listTools()).tools.map((t) => t.name)).toEqual(expect.arrayContaining(["motion_search", "motion_moments", "motion_moment", "motion_film"]));
-    expect(client.getInstructions()).toMatch(/motion_moments finds timed passages/);
+    // A film is written; the Moments are a quick cut and source to learn from, and the instructions say which is which.
+    expect(client.getInstructions()).toMatch(/WRITE its scenes/);
+    expect(client.getInstructions()).toMatch(/motion_moments \/ motion_moment browse the Moments/);
     expect(textOf(await call("motion_search", { query: "customer quote with stars", limit: 3 }))).toMatch(/moments\/testimonial · proof moment/);
     const ctas = textOf(await call("motion_moments", { role: "cta" }));
     expect(ctas).toMatch(/moments\/cta-button/);

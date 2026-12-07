@@ -34,7 +34,7 @@ import { type LoadedSpec, formatIssues, isSpecFile, itemOfSpec, loadSpecFile, sp
 import { specJsonSchema } from "./spec.js";
 import { bundleSpec, isBundleFile, loadBundleFile } from "./node/bundle.js";
 import { MIX_KINDS, MIX_NOTES, filmJsonSchema, timelineText } from "./film.js";
-import { checkFilm, closeFilm, describeFilmCheck, filmFrom, isFilmFile, loadFilmFile, openFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm } from "./node/film.js";
+import { SCENE_KINDS, SCENE_KIND_NOTES, SCENE_KIND_SECONDS, type SceneKind, checkFilm, closeFilm, describeFilmCheck, filmFrom, isFilmFile, loadFilmFile, openFilm, renderFilm, renderFilmSheet, renderFilmStill, sceneKindAt, validateFilm } from "./node/film.js";
 import { describeMoment, isMoment, momentLine, queryMoments } from "./moments.js";
 import { exportMoments, libraryManifest, momentSpec } from "./node/moments.js";
 import { MOMENT_MECHANICS, MOMENT_ROLES, SLOT_KINDS } from "./pack.js";
@@ -61,7 +61,12 @@ Commands
                                                   with manifest.json
   moment <id> [--json] [--code]                   one moment's written spec: why it works, what is yours to fill, its
                                                   timeline measured from its own frames
-  film <item> <item> … [--out film.json]          start a film from moments or items, in order (then edit the file)
+  film --own <scene> <scene> … [--out film.json]  start a film of your own scenes: a film file and a scene program
+                                                  for each name (scenes/<name>.js), staged and ready to rewrite;
+                                                  name=kind picks its start (${SCENE_KINDS.join(", ")})
+  film <item> <item> … [--out film.json]          a quick cut from library moments or items, in order
+  scene <id> [--kind k] [--from item] [--film f]  add a scene of your own to a film: a program to write (--kind
+                                                  ${SCENE_KINDS.join(" | ")}), or a library graphic's source to change (--from)
   timeline <film.json>                            a film's scenes as bars on a timeline
   search <words> [--json]                         the closest graphics and moments to what you describe, best first
   registry [name | words] [--json]                the registry: other names a graphic is known by, and what does
@@ -75,7 +80,7 @@ Commands
   sheet <item> [--out sheet.png]                  frames across its time in one picture
   sound <item> [--out track.wav]                  its sound alone, as a WAV, with the cue list
   check <item|file.js> [--aspect a]               run it at every aspect and report problems
-  add <item> [--dir ./motion]                     copy an item's source into your project to edit
+  add <item> [--dir ./motion]                     copy an item's source into your project to edit (also: eject)
   new <id> [--moment] [--dir ./motion]            start a new item from a template (--moment: a film passage with
                                                   its moment block, laid out by measurement)
   api                                             the program API (for writing your own graphics)
@@ -85,8 +90,10 @@ Commands
 An item is "pack/id" (essentials/lower-third), its id alone (lower-third), an item folder, a .js program, or a
 Graphic spec (.json with "volito": 1); options given on the command line win over the spec's.
 A film (.json with "volito": 1 and "scenes") goes where an item goes for render, still, sheet, check and
-validate: several graphics on one timeline with transitions (${MIX_KINDS.join(", ")}, or a transitions item)
-and one sound track. "volito schema film" prints its format.
+validate: scenes on one timeline with transitions (${MIX_KINDS.join(", ")}, or a transitions item)
+and one sound track. A scene is your own program (the director's kit: volito api), a library graphic, or one
+of those the film directs itself: "camera" (framings in time), "box" (a part of the frame to draw it in),
+"keys" (the whole scene moved) and "bare" (no ground of its own). "volito schema film" prints the format.
 
 Options
   --prop name=value      set a prop (repeat it); lists take "a; b; c" or JSON
@@ -173,6 +180,9 @@ const OPTIONS = {
   export: { type: "string" },
   transition: { type: "string" },
   moment: { type: "boolean" },
+  own: { type: "boolean" },
+  kind: { type: "string" },
+  film: { type: "string" },
   format: { type: "string" },
   out: { type: "string" },
   t: { type: "string" },
@@ -195,6 +205,8 @@ const OPTIONS = {
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>["values"];
+
+const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 
 const num = (s: string | undefined, name: string): number | undefined => {
   if (s === undefined) return undefined;
@@ -571,15 +583,82 @@ async function main(argv: string[]): Promise<number> {
     }
     case "film": {
       const refs = [target, ...rest].filter(Boolean) as string[];
-      if (!refs.length) throw new MotionError("film needs moments or items, in order: volito film question-typed product-reveal browser-demo cta-button");
+      if (!refs.length) throw new MotionError("film needs its scenes, in order: volito film --own hook demo proof close (scenes of your own to write), or volito film question-typed product-reveal cta-button (a quick cut from library moments)");
       if (v.transition && !(MIX_KINDS as readonly string[]).includes(v.transition)) throw new MotionError(`--transition is one of ${MIX_KINDS.map((k) => `${k} (${MIX_NOTES[k]})`).join("; ")}`);
+      if (v.own) {
+        // Scenes of the film's own: a program for each name, started from a staged scene of its kind.
+        const out = resolve(v.out ?? "film.json"), base = dirname(out);
+        if (existsSync(out) && !v.force) throw new MotionError(`${out} already exists (--force writes over it)`);
+        const names = refs.map((r) => ({ id: r.split("=")[0]!.trim(), kind: r.split("=")[1]?.trim() }));
+        const scenes: Array<Record<string, unknown>> = [];
+        const written: string[] = [];
+        names.forEach((n, i) => {
+          // A pack item named among them stays a library scene.
+          if (n.id.includes("/")) {
+            scenes.push({ id: findItem(n.id, lib).id, item: findItem(n.id, lib).ref });
+            return;
+          }
+          if (!SLUG.test(n.id)) throw new MotionError(`"${n.id}" is not a scene name: lowercase words joined by hyphens`);
+          if (n.kind && !(SCENE_KINDS as readonly string[]).includes(n.kind)) throw new MotionError(`${n.id}=${n.kind}: a scene starts as one of ${SCENE_KINDS.join(", ")}`);
+          const kind = (n.kind as SceneKind | undefined) ?? sceneKindAt(i, names.length);
+          const file = join(base, "scenes", `${n.id}.js`);
+          if (existsSync(file) && !v.force) throw new MotionError(`${file} already exists (--force writes over it)`);
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, readFileSync(join(packsDir(), "..", "templates", "scene", `${kind}.js`), "utf8"));
+          written.push(`scenes/${n.id}.js (${kind}: ${SCENE_KIND_NOTES[kind]})`);
+          scenes.push({ id: n.id, program: `scenes/${n.id}.js`, placement: "full", duration: SCENE_KIND_SECONDS[kind] });
+        });
+        const spec = { $schema: "https://volito.dev/schema/film.v1.json", volito: 1, aspect: v.aspect ?? "16:9", ...(v.style ? { style: v.style } : {}), transition: v.transition ?? "fade", sound: true, scenes };
+        mkdirSync(base, { recursive: true });
+        writeFileSync(out, `${JSON.stringify(spec, null, 2)}\n`);
+        const rep = validateFilm(spec, { dir: base, lib });
+        process.stdout.write(`${out}\n${written.map((w) => `  ${w}`).join("\n")}\n${rep.timeline ?? ""}\n  each scene is a starting point, not the film: rewrite it for your subject (volito api lists the director's kit),\n  then: volito check ${JSON.stringify(v.out ?? "film.json")} · volito sheet … · volito render … --sound\n`);
+        return 0;
+      }
       const spec = filmFrom(refs, lib, { aspect: v.aspect, style: v.style, transition: v.transition });
       const out = resolve(v.out ?? "film.json");
       if (existsSync(out) && !v.force) throw new MotionError(`${out} already exists (--force writes over it)`);
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, `${JSON.stringify(spec, null, 2)}\n`);
       const rep = validateFilm(spec, { dir: dirname(out), lib });
-      process.stdout.write(`${out}\n${rep.timeline ?? ""}\n  fill each scene's props with your own, then: volito check ${JSON.stringify(v.out ?? "film.json")} · volito sheet … · volito render …\n`);
+      process.stdout.write(`${out}\n${rep.timeline ?? ""}\n  a quick cut from the library: fill each scene's props with your own, then direct it — a "camera", a "box" or "keys"\n  on a scene, "motion" on its parts — and write the scenes that carry your subject: volito scene <id> --film ${JSON.stringify(v.out ?? "film.json")}\n  then: volito check ${JSON.stringify(v.out ?? "film.json")} · volito sheet … · volito render …\n`);
+      return 0;
+    }
+    case "scene": {
+      if (!target || !SLUG.test(target)) throw new MotionError("scene needs a name: lowercase words joined by hyphens (volito scene demo --kind demo)");
+      const filmPath = v.film ? resolve(v.film) : existsSync(resolve("film.json")) && isFilmFile(resolve("film.json")) ? resolve("film.json") : null;
+      if (v.film && !isFilmFile(filmPath!)) throw new MotionError(`${v.film} is not a film file`);
+      const base = filmPath ? dirname(filmPath) : process.cwd();
+      const dir = resolve(base, v.dir ?? "scenes");
+      let entry: Record<string, unknown>, made: string;
+      if (v.from) {
+        // A library graphic's own source, to change as freely as anything written here.
+        const item = findItem(v.from, lib), out = join(dir, target);
+        if (existsSync(out)) throw new MotionError(`${out} already exists`);
+        mkdirSync(out, { recursive: true });
+        const { code, pack: _p, ref: _r, ...manifest } = item;
+        writeFileSync(join(out, "item.json"), `${JSON.stringify({ ...manifest, id: target }, null, 2)}\n`);
+        writeFileSync(join(out, "frame.js"), code);
+        made = `${out}\n  ${item.ref}'s source: item.json (its props) and frame.js (how it is drawn) — change anything`;
+        entry = { id: target, item: relative(base, out).split("\\").join("/") };
+      } else {
+        const kind = (v.kind ?? "open") as SceneKind;
+        if (!(SCENE_KINDS as readonly string[]).includes(kind)) throw new MotionError(`--kind is one of ${SCENE_KINDS.map((k) => `${k} (${SCENE_KIND_NOTES[k]})`).join("; ")}`);
+        const out = join(dir, `${target}.js`);
+        if (existsSync(out)) throw new MotionError(`${out} already exists`);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(out, readFileSync(join(packsDir(), "..", "templates", "scene", `${kind}.js`), "utf8"));
+        made = `${out}\n  starts as: ${SCENE_KIND_NOTES[kind]} — a starting point; rewrite it for your subject (volito api lists the director's kit)`;
+        entry = { id: target, program: relative(base, out).split("\\").join("/"), placement: "full", duration: num(v.duration, "duration") ?? SCENE_KIND_SECONDS[kind] };
+      }
+      if (filmPath) {
+        const doc = JSON.parse(readFileSync(filmPath, "utf8")) as { scenes: Array<Record<string, unknown>> };
+        if (doc.scenes.some((sc) => String(sc.id ?? "").toLowerCase() === target)) throw new MotionError(`${v.film ?? "film.json"} already has a scene named "${target}"`);
+        doc.scenes.push(entry);
+        writeFileSync(filmPath, `${JSON.stringify(doc, null, 2)}\n`);
+        made += `\n  added to ${relative(process.cwd(), filmPath) || filmPath} as its last scene (move it where it belongs)`;
+      } else made += `\n  in a film: ${JSON.stringify(entry)}`;
+      process.stdout.write(`${made}\n  then: volito check ${JSON.stringify(relative(process.cwd(), v.from ? join(dir, target) : join(dir, `${target}.js`)))} · volito sheet …\n`);
       return 0;
     }
     case "init": {
@@ -696,7 +775,8 @@ async function main(argv: string[]): Promise<number> {
       process.stdout.write(v.json ? `${JSON.stringify(rep, null, 2)}\n` : `${describeReport(rep)}\n`);
       return rep.ok ? 0 : 1;
     }
-    case "add": {
+    case "add":
+    case "eject": {
       const item = need();
       const dir = resolve(v.dir ?? "motion", item.id);
       if (existsSync(dir)) throw new MotionError(`${dir} already exists`);

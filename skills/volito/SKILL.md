@@ -1,6 +1,6 @@
 ---
 name: volito
-description: Make motion graphics for videos — lower thirds, title cards, kinetic headlines, subscribe/follow calls to action, social handles, callouts, stats, bar charts, step lists, quotes, news banners, end screens, logo stings, brand wipes — in the creator's brand and aspect, and render them to ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames with Volito (npx volito), by MONARC STUDIOS. Use when someone asks for an animated overlay, a graphic for their video, a title or name plate, animated text, or a render of one; also to write a new motion graphic as code.
+description: Make motion graphics for videos — lower thirds, title cards, kinetic headlines, subscribe/follow calls to action, social handles, callouts, stats, bar charts, step lists, quotes, news banners, end screens, logo stings, brand wipes — in the creator's brand and aspect, and render them to ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames with Volito (npx volito), by MONARC STUDIOS. Also whole films — a launch film, a product ad, an explainer — written scene by scene with a camera, a stage and the product's own screen. Use when someone asks for an animated overlay, a graphic for their video, a title or name plate, animated text, a launch or product video, or a render of one; also to write a new motion graphic as code.
 ---
 
 # Volito
@@ -12,7 +12,8 @@ render with alpha so the result drops straight onto footage in any editor.
 Everything below runs through the CLI (`npx -y volito …`, or just `volito …` once installed). If the
 `volito` MCP server is connected, its tools do the same: `motion_list`, `motion_search`, `motion_info`,
 `motion_preview`, `motion_check`, `motion_render`, `motion_sound`, `motion_moves`, `motion_api` — each takes `motion`, `mood`,
-`seed` and `speed` — and for whole films `motion_moments`, `motion_moment` and `motion_film`.
+`seed` and `speed` — and for whole films `motion_film`, `motion_scene` (a scene of your own to start from),
+`motion_moments` and `motion_moment`.
 
 ## Read these when the task needs them
 
@@ -24,7 +25,8 @@ The references in `references/` are the craft behind the commands. Load only wha
 | Changing how parts move, timing, moods and seeds | `references/motion-craft.md` |
 | Using or writing someone's brand (DESIGN.md, from a website) | `references/brand.md` |
 | Text that has to fit, every aspect, safe zones, contrast on footage, what the layout audit reports | `references/type-and-layout.md` |
-| A film of several scenes (a launch film, an explainer, an ad): Moments and film files | `references/films.md` |
+| A film (a launch film, a product ad, an explainer): writing its scenes with the director's kit | `references/directing.md` |
+| The film file: scenes on a timeline, transitions, a camera or a box on any scene, sound | `references/films.md` |
 | Landing on spoken words, beats, placing graphics in an edit | `references/voice-and-timing.md` |
 | Before handing over any render | `references/self-review.md` |
 | "Make it look like this" with a screenshot or clip | `references/matching-a-reference.md` |
@@ -36,7 +38,7 @@ The references in `references/` are the craft behind the commands. Load only wha
 
 1. **Find the item.** `volito search "a number that counts up"` ranks everything against what you describe;
    `volito list` shows it all. 471 items in twenty-one packs — `moments/…` are whole passages of a film (hooks,
-   turns, proofs, calls to action; see *Films from Moments*), the rest are single graphics:
+   turns, proofs, calls to action; see *Films: direct them*), the rest are single graphics:
    `essentials/…` (lower third, title card, headline, stat, chart, steps, quote, end card, logo sting, chapter, logo wall, progress bar, before/after, agenda …), `broadcast/…` (lower thirds, ticker, live badge, score bug, location, countdown),
    `social/…` (follow card, notifications, comments, chat, post, now playing, rating, poll, milestone, story frame,
    live chat, joined), `data/…` (line, donut, bar race, goals, versus, timeline, funnel, world map choropleth, flight route,
@@ -96,24 +98,55 @@ The references in `references/` are the craft behind the commands. Load only wha
 npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
 ```
 
-## Films from Moments
+## Films: direct them
 
-For anything longer than one graphic — a launch film, a product ad, an explainer — do not render clips and
-stitch them: write a film. Moments are passages that already work, with slots for the subject:
+Anything longer than one graphic — a launch film, a product ad, an explainer — is a film: scenes on one
+timeline, rendered once, with one sound track. **A film is written, not filled in.** The library's graphics and
+Moments are finished shots from somebody else's film: put this subject's words in them and the result looks
+like every other film cut from them (`volito check film.json` says so: "8 of 8 scenes are library graphics
+exactly as they ship"). The scenes that carry the subject are yours to write:
 
 ```bash
-volito moments "someone typing a question"      # or --role hook|turn|proof|cta, --slot logo|stat|quote|screenshot…
-volito moment question-typed                    # why it works, its slots, its timeline
-volito film question-typed product-reveal metric-wall cta-button --out film.json
-# fill every scene's props with the person's own words, numbers and name, then:
-volito validate film.json    # warns for each slot still on its example
-volito sheet film.json       # look at it: every scene and every transition
-volito render film.json --sound --out film.mp4
+volito film --own hook demo proof close --out film.json   # a film file and scenes/<name>.js for each, staged, to rewrite
+volito scene captions --kind proof                        # one more scene of your own: open | demo | proof | close
+volito scene stat --from moments/stat-punch               # or a library graphic's own source, to change as you like
 ```
 
-A film is hook → turn → proof(s) → call to action; 15–30 s is four to six scenes. One style for the whole
-film (`"style"` at the top), one transition as the default and a different one only where the story turns.
-`references/films.md` has the file format, placing scenes against each other, transitions and motion blur.
+A scene is a `frame(t, $)` program that asks for the director's kit and gets a lit stage, boxes to lay the
+frame out in, a camera, any value keyed in time, and a product's screen piece by piece:
+
+```js
+function frame(t, $) {
+  const D = direct($, t), k = D.k;
+  const T = D.seq({ type: 1.8, press: 0.5, back: 1.4, hold: 2 }, 0.3);          // named moments, end to end
+  const [words, screen] = D.wide ? D.cols(D.safe, [4, 8], 70 * k) : D.rows(D.safe, [2, 7], 40 * k);   // the frame, in boxes
+  const head = D.headline("Ask for it. *Watch it happen.*", { box: words, align: "left" });
+  const win = D.window(screen, { title: "Their product" });                     // draw THEIR screen in win.body
+  const field = D.ui.field(D.place(D.inset(win.body, 36 * k), win.body.w - 72 * k, 88 * k, 0, 1), { text: "Make the first cut", typed: T.type, send: true, pressAt: T.press });
+  const cam = D.camera([{ box: field.box, pad: 0.25 }, { at: T.press, box: D.frame, pad: 0, dur: 1.3 }]);   // open close, pull back
+  return D.stage({ light: [0.7, 0.3] }) + cam.wrap(win.m, field.m, head.draw({ at: T.back }));
+}
+```
+
+How a film is directed (`references/directing.md` has the whole kit and worked patterns — read it first):
+
+1. **Find what is specific.** The product's real screen, its real words, its real numbers: read its site, ask
+   for screenshots (`"images": { "screen": "shot.png" }` in the film, `D.image("screen", box)` in the scene).
+   Never invent a number, a customer, a quote or a logo.
+2. **Storyboard before code**, one line a scene: what is on screen, where it sits, what moves, how it hands over.
+3. **Stage every scene differently.** Words left and the subject right, a close-up, a screen that fills the
+   frame, a wall the camera travels along. Something in every frame is big. Five centred blocks in a row is a
+   slideshow, and the check reports it.
+4. **One scene, several beats, one camera.** A demo is one shot the camera moves through — the request typed,
+   the press, the result — not three cuts.
+5. **A library graphic where it is the best thing for the job** (a chart, a map, captions, 3D) — and directed:
+   `"camera"`, `"box"` and `"keys"` on the scene in the film file, `"motion"` on its parts.
+6. `volito check film.json` until it reports nothing, **look at** `volito sheet film.json`, then
+   `volito render film.json --sound --out film.mp4`.
+
+For a draft in a minute, `volito film question-typed product-reveal metric-wall cta-button` cuts one from
+Moments (`volito moments` lists them, with what each is for). It is a draft: `references/films.md` has the file
+format, placing scenes against each other, transitions, and how to direct a scene from the file.
 
 ## Keep the recipe
 
@@ -142,6 +175,8 @@ ding, swell, zap, type, scratch, tone, chord). Time cues off the same beats the 
 the biggest moment, a hit when it lands, ticks for small things, silence between.
 
 ## When no item fits: write one
+
+(For a scene of a film, start from `volito scene` and the director's kit above; this is for a single graphic.)
 
 `volito api` prints the whole runtime (timing, springs, text, cards, charts, icons, brand colours and faces)
 and the libraries: layout helpers, `scene3d` for real 3D (extruded text, cards, boxes, spheres, a camera

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import type { TitleProgram } from "../engine.js";
-import { type ActiveLayer, type FilmScene, type FilmSpec, type PlacedScene, type Timeline, filmTime, isFilmDoc, layersAt, mixMarkup, namespaceIds, parseFilm, resolveTimeline, timelineText } from "../film.js";
+import { type ActiveLayer, type FilmScene, type FilmSpec, type PlacedScene, type SceneFacts, type Timeline, directMarkup, filmTime, isDirected, isFilmDoc, layersAt, mixMarkup, namespaceIds, parseFilm, resolveTimeline, sceneCanvas, sceneDirection, timelineText } from "../film.js";
 import { isMoment } from "../moments.js";
 import { type MotionItem, MotionError, canvasFor, parseAspect } from "../pack.js";
 import { type SoundCue, type SoundSpec, renderSound, wavEncode } from "../sound.js";
@@ -16,8 +16,8 @@ import type { GraphicSpec, SpecIssue } from "../spec.js";
 import { checkItem } from "./check.js";
 import { FfmpegMissing, probeFfmpeg } from "./ffmpeg.js";
 import { fontFilesFor, fontFilesForDocument } from "./fonts.js";
-import { loadMedia } from "./inputs.js";
-import type { LayoutFinding } from "./layout.js";
+import { loadImage, loadMedia } from "./inputs.js";
+import { type LayoutFinding, contentBox } from "./layout.js";
 import { type Library, findItem, library } from "./packs.js";
 import { type FrameJob, type RenderOptions, type Session, type SoundResult, type VideoFormat, type VideoResult, VIDEO_FORMATS, audioArgs, blurOf, closeSession, designSound, encodeFrames, formatFromPath, frameDocument, openSession, parseError, programFrame, resvgOptions } from "./render.js";
 import { itemOfSpec, specToOptions, validateSpec } from "./spec.js";
@@ -66,14 +66,39 @@ export function loadFilm(input: string | Record<string, unknown>, dir = process.
   return { film, dir };
 }
 
-/** A scene as the Graphic spec it would be by itself (the film's style and colours under its own). */
-function sceneSpec(film: FilmSpec, sc: FilmScene): GraphicSpec {
+/** The film's shared helpers, read once: the code its scene programs are given ahead of their own. */
+function sharedCode(film: FilmSpec, dir: string): string {
+  if (!film.shared) return "";
+  const p = resolve(dir, film.shared);
+  if (!existsSync(p) || !statSync(p).isFile()) throw new MotionError(`shared: ${film.shared} not found (looked in ${p})`);
+  return readFileSync(p, "utf8").trim();
+}
+
+/**
+ * A scene as the Graphic spec it would be by itself (the film's style and colours under its own). A scene that is
+ * a program of the film's own — a file or inline code — gets the film's shared helpers ahead of it.
+ */
+function sceneSpec(film: FilmSpec, sc: FilmScene, dir?: string): GraphicSpec {
   const colors = { ...(film.colors ?? {}), ...(sc.colors ?? {}) };
+  let program = sc.program, code = sc.code;
+  if (film.shared && dir && !sc.item) {
+    const shared = sharedCode(film, dir);
+    if (program) {
+      const p = resolve(dir, program);
+      // A folder (an item with its own shared.js) stays as it is.
+      if (existsSync(p) && statSync(p).isFile()) {
+        code = `${shared}\n\n${readFileSync(p, "utf8")}`;
+        program = undefined;
+      }
+    } else if (code) code = `${shared}\n\n${code}`;
+  }
   return {
     volito: 1,
+    ...(sc.id && !sc.item ? { name: sc.id } : {}),
     ...(sc.item ? { item: sc.item } : {}),
-    ...(sc.program ? { program: sc.program } : {}),
-    ...(sc.code ? { code: sc.code } : {}),
+    ...(program ? { program } : {}),
+    ...(code ? { code } : {}),
+    ...(sc.duration && !sc.item ? { duration: sc.duration } : {}),
     ...(sc.placement && !sc.item ? { placement: sc.placement } : {}),
     ...(sc.props ? { props: sc.props } : {}),
     ...(sc.style ?? film.style ? { style: sc.style ?? film.style } : {}),
@@ -86,6 +111,19 @@ function sceneSpec(film: FilmSpec, sc: FilmScene): GraphicSpec {
     ...(sc.seed !== undefined ? { seed: sc.seed } : {}),
     ...(sc.speed ? { speed: sc.speed } : {}),
   } as GraphicSpec;
+}
+
+/**
+ * What the timeline needs to know of a scene. One the film draws in a box is a layer over the picture, whatever
+ * its item is: it starts with the scene listed before it and sits on track 1 unless it says otherwise.
+ */
+function sceneFacts(sc: FilmScene, item: MotionItem): SceneFacts {
+  return { id: sc.id, natural: item.duration.default, placement: sc.box ? "overlay" : item.placement, start: sc.start, duration: sc.duration, track: sc.track, from: sc.from, rate: sc.rate, transition: sc.transition, hold: sc.hold };
+}
+
+/** True when a scene's ground can be left out: it is drawn by the director's stage or by a pack's stage(). */
+export function canBeBare(item: MotionItem): boolean {
+  return /\bdirect\s*\(\s*\$\s*,|\bstage\s*\(\s*\$|\bstageOn\s*\(|\bground\s*\(\s*\$/.test(item.code);
 }
 
 export interface FilmEntry {
@@ -125,25 +163,34 @@ export async function openFilm(loaded: LoadedFilm, lib: Library = library(), opt
   const warnings: string[] = [];
   const items = film.scenes.map((sc, i) => {
     try {
-      return itemOfSpec({ spec: sceneSpec(film, sc), dir }, lib);
+      return itemOfSpec({ spec: sceneSpec(film, sc, dir), dir }, lib);
     } catch (e) {
       throw new MotionError(`scene ${sc.id ?? i + 1}: ${(e as Error).message}`);
     }
   });
-  const timeline = resolveTimeline(
-    film.scenes.map((sc, i) => ({ id: sc.id, natural: items[i]!.duration.default, placement: items[i]!.placement, start: sc.start, duration: sc.duration, track: sc.track, from: sc.from, rate: sc.rate, transition: sc.transition, hold: sc.hold })),
-    film.transition,
-  );
+  const timeline = resolveTimeline(film.scenes.map((sc, i) => sceneFacts(sc, items[i]!)), film.transition);
   if (timeline.errors.length) throw new MotionError(`the film's timeline does not work:\n${issues(timeline.errors)}`);
   for (const w of timeline.warnings) warnings.push(`${w.path}: ${w.message}`);
   const entries: FilmEntry[] = [];
+  const pictures = new Map<string, string>();
   for (const placed of timeline.scenes) {
     const sc = film.scenes[placed.index]!, item = items[placed.index]!;
-    const base = specToOptions({ spec: sceneSpec(film, sc), dir }, item);
+    const base = specToOptions({ spec: sceneSpec(film, sc, dir), dir }, item);
     // A scene that holds to its cut never plays its exit: its "out" moment is put at its end.
     const beats = placed.hold ? { ...(base.beats ?? {}), out: 600 } : base.beats;
-    const options: RenderOptions = { ...base, aspect, fps, width, duration: placed.programDuration, ...(beats ? { beats } : {}) };
+    // A scene the film draws in a box is laid out for that box: its program's canvas is the box.
+    const own = sc.box ? sceneCanvas(sc, canvas.width, canvas.height) : null;
+    const options: RenderOptions = { ...base, aspect: own ?? aspect, fps, width: own ? Math.max(16, Math.round((width * own.width) / canvas.width)) : width, duration: placed.programDuration, ...(beats ? { beats } : {}), ...(sc.bare ? { bare: true } : {}) };
     options.media = await loadMedia(item, options.props ?? {});
+    // A scene program's pictures: the film's own, then the scene's (a library item takes its pictures as props).
+    if (!sc.item) for (const [name, src] of Object.entries({ ...(film.images ?? {}), ...(sc.images ?? {}) })) {
+      try {
+        options.media[name] = pictures.get(src) ?? (await loadImage(/^(https?:|data:)/i.test(src) ? src : resolve(dir, src)));
+        pictures.set(src, options.media[name]!);
+      } catch (e) {
+        throw new MotionError(`scene ${placed.id}: image "${name}": ${(e as Error).message}`);
+      }
+    }
     entries.push({ placed, item, options, scene: sc });
   }
   // A transitions-pack item named on a scene is laid over the cut, its middle on the cut.
@@ -205,13 +252,18 @@ export async function filmFrame(fs: FilmSession, T: number): Promise<FrameJob> {
   }
   const { width: W, height: H } = fs.canvas;
   let svg = "", defs = "";
-  const plain = drawn.length === 1 && !drawn[0]!.layer.mix && drawn[0]!.entry.scene?.opacity === undefined;
+  const plain = drawn.length === 1 && !drawn[0]!.layer.mix && drawn[0]!.entry.scene?.opacity === undefined && !(drawn[0]!.entry.scene && isDirected(drawn[0]!.entry.scene));
   if (plain) {
     // One scene by itself is drawn exactly as it would be alone: the same frame, byte for byte.
     svg = drawn[0]!.svg;
     defs = drawn[0]!.defs;
   } else {
-    const parts = drawn.map((d, i) => ({ ...d, ...namespaceIds({ svg: d.svg, defs: d.defs }, `f${i}-`), used: false }));
+    const parts = drawn.map((d, i) => {
+      const own = namespaceIds({ svg: d.svg, defs: d.defs }, `f${i}-`);
+      // The film's own direction of the scene: its camera, its box, its move in the frame.
+      const staged = d.entry.scene ? directMarkup(own.svg, sceneDirection(d.entry.scene, d.layer.scene, t, W, H), `fdir${i}`) : { svg: own.svg, defs: "" };
+      return { ...d, svg: staged.svg, defs: own.defs + staged.defs, used: false };
+    });
     for (const part of parts) {
       if (part.used) continue;
       defs += part.defs;
@@ -395,6 +447,23 @@ export async function renderFilm(loaded: LoadedFilm, lib: Library = library(), o
   }
 }
 
+/**
+ * The film's picture scenes (full frame, on the picture track), and which of them are library graphics the film
+ * has not touched: no camera, box or keys from the film, no motion of its own, no mood or seed.
+ */
+export function stockScenes(film: FilmSpec, items: ReadonlyArray<MotionItem | null>, lib: Library): { picture: number; stock: string[] } {
+  let picture = 0;
+  const stock: string[] = [];
+  film.scenes.forEach((sc, i) => {
+    const item = items[i];
+    if (!item || item.placement !== "full" || sc.box || (sc.track ?? 0) !== 0) return;
+    picture++;
+    const shipped = !!sc.item && item.pack !== "local" && lib.items.some((it) => it.ref === item.ref);
+    if (shipped && !isDirected(sc) && !sc.motion && !sc.mood && sc.seed === undefined) stock.push(sc.id ?? item.id);
+  });
+  return { picture, stock };
+}
+
 export interface FilmReport {
   ok: boolean;
   errors: SpecIssue[];
@@ -415,8 +484,14 @@ export function validateFilm(input: unknown, opts: { dir?: string; lib?: Library
   const { film, errors } = parseFilm(input);
   if (!film) return { ok: false, errors, warnings: [] };
   const errs: SpecIssue[] = [], warnings: SpecIssue[] = [];
+  // The helpers every scene program is given: a film that names a file that is not there cannot be read at all.
+  try {
+    sharedCode(film, dir);
+  } catch (e) {
+    return { ok: false, errors: [{ path: "shared", message: (e as Error).message.replace(/^shared: /, "") }], warnings: [] };
+  }
   const items: Array<MotionItem | null> = film.scenes.map((sc, i) => {
-    const spec = sceneSpec(film, sc);
+    const spec = sceneSpec(film, sc, dir);
     const rep = validateSpec(spec, { dir, lib });
     for (const e of rep.errors) errs.push({ path: `scenes.${i}${e.path ? `.${e.path}` : ""}`, message: e.message });
     for (const w of rep.warnings) warnings.push({ path: `scenes.${i}${w.path ? `.${w.path}` : ""}`, message: w.message });
@@ -438,11 +513,22 @@ export function validateFilm(input: unknown, opts: { dir?: string; lib?: Library
       if (given === undefined || same(given, dflt)) warnings.push({ path: `scenes.${i}.props.${prop}`, message: `still the example that ${item.ref} ships with (${JSON.stringify(dflt).slice(0, 60)}) — put your own ${kind} here` });
     }
   });
+  // A film that is library passages with the words changed looks like every other film made from them.
+  const stock = stockScenes(film, items, lib);
+  if (stock.picture >= 3 && stock.stock.length / stock.picture >= 0.7) {
+    warnings.push({ path: "scenes", message: `${stock.stock.length} of ${stock.picture} scenes are library graphics exactly as they ship (${stock.stock.slice(0, 6).join(", ")}${stock.stock.length > 6 ? ", …" : ""}): a cut of stock passages with new words in them, and it will look like one. Write the scenes that carry the subject — volito scene <id> starts one that is yours (--from <item> opens a library graphic's source to change) — and where a library graphic is the right thing, direct it: "camera", "box" and "keys" on the scene, "motion" on its parts` });
+  }
+  film.scenes.forEach((sc, i) => {
+    const item = items[i];
+    if (!item) return;
+    for (const [name, src] of Object.entries({ ...(film.images ?? {}), ...(sc.images ?? {}) })) if (!sc.item && !/^(https?:|data:)/i.test(src) && !existsSync(resolve(dir, src))) errs.push({ path: `scenes.${i}.images.${name}`, message: `no picture at ${resolve(dir, src)}` });
+    if (sc.images && sc.item) warnings.push({ path: `scenes.${i}.images`, message: "images are for a scene program; a library item takes its pictures as props" });
+    if (/VOLITO SCENE TEMPLATE/.test(item.code)) warnings.push({ path: `scenes.${i}`, message: `${sc.program ?? sc.item ?? "this scene"} is still the starting template — write the scene (and delete its first line)` });
+    if (sc.bare && !canBeBare(item)) warnings.push({ path: `scenes.${i}.bare`, message: `${item.ref} draws its ground itself, so "bare" leaves it there — give the scene a box with a radius instead, or eject it and take the ground out (volito eject ${item.ref})` });
+    if (sc.radius !== undefined && !sc.box) warnings.push({ path: `scenes.${i}.radius`, message: "radius rounds a scene's box — it does nothing without one" });
+  });
   if (items.every(Boolean)) {
-    const tl = resolveTimeline(
-      film.scenes.map((sc, i) => ({ id: sc.id, natural: items[i]!.duration.default, placement: items[i]!.placement, start: sc.start, duration: sc.duration, track: sc.track, from: sc.from, rate: sc.rate, transition: sc.transition, hold: sc.hold })),
-      film.transition,
-    );
+    const tl = resolveTimeline(film.scenes.map((sc, i) => sceneFacts(sc, items[i]!)), film.transition);
     errs.push(...tl.errors);
     warnings.push(...tl.warnings);
     for (const sc of tl.scenes) {
@@ -462,12 +548,14 @@ export function validateFilm(input: unknown, opts: { dir?: string; lib?: Library
 export interface FilmCheck extends FilmReport {
   /** Each scene checked at the film's shape: its errors, warnings and layout findings. */
   scenes: Array<{ id: string; ref: string; errors: string[]; warnings: string[]; layout: LayoutFinding[] }>;
+  /** What only the whole film shows: scenes small in an empty frame, a run of scenes staged the same way. */
+  direction: Array<{ code: "small_in_frame" | "same_staging"; scenes: string[]; message: string }>;
 }
 
 /** Validate a film, then run every scene's own check at the film's shape and brand (the layout audit included). */
 export async function checkFilm(loaded: LoadedFilm, lib: Library = library()): Promise<FilmCheck> {
   const rep = validateFilm(loaded.film, { dir: loaded.dir, lib });
-  const out: FilmCheck = { ...rep, scenes: [] };
+  const out: FilmCheck = { ...rep, scenes: [], direction: [] };
   if (!rep.ok) return out;
   const fs = await openFilm(loaded, lib, { width: 480 });
   try {
@@ -478,6 +566,37 @@ export async function checkFilm(loaded: LoadedFilm, lib: Library = library()): P
       out.scenes.push({ id: e.placed.id, ref: e.item.ref, errors: a.errors, warnings: a.warnings, layout: a.layout });
       for (const er of a.errors) out.errors.push({ path: `scenes.${e.placed.index}`, message: `${e.placed.id}: ${er}` });
     }
+    // How the film is staged, which no single scene can show: each picture scene's content box late in its time.
+    const staged: Array<{ id: string; share: number; wide: number; tall: number; cx: number }> = [];
+    const { width: W, height: H } = fs.canvas;
+    for (const e of fs.entries) {
+      const sc = e.scene;
+      if (!sc || e.item.placement !== "full" || sc.box || e.placed.track !== 0) continue;
+      const T = e.placed.start + (e.placed.end - e.placed.start) * 0.78;
+      try {
+        const f = await programFrame(await sessionOf(fs, e), Math.max(0, Math.min(e.placed.programDuration, e.placed.from + (T - e.placed.start) * e.placed.rate)));
+        const d = directMarkup(f.svg, sceneDirection(sc, e.placed, T, W, H), "fchk");
+        const b = contentBox(d.svg, f.defs + d.defs, W, H);
+        if (b) staged.push({ id: e.placed.id, share: (b.w * b.h) / (W * H), wide: b.w / W, tall: b.h / H, cx: (b.x + b.w / 2) / W });
+      } catch {
+        // a scene that cannot be drawn is reported by its own check
+      }
+    }
+    const pct = (v: number) => `${Math.round(v * 100)} %`;
+    const small = staged.filter((s) => s.share < 0.25 && s.wide < 0.62 && s.tall < 0.62);
+    for (const s of small) out.direction.push({ code: "small_in_frame", scenes: [s.id], message: `${s.id}: what it shows takes ${pct(s.wide)} of the frame's width and ${pct(s.tall)} of its height — small in an empty frame. Make it bigger or come closer ("camera": [{ "t": 0, "zoom": ${Math.min(2.4, Math.max(1.3, Math.round((0.8 / Math.max(s.wide, s.tall)) * 10) / 10))} }])` });
+    // A run of scenes that are each a block in the middle of the frame.
+    let run: string[] = [];
+    const flush = () => {
+      if (run.length >= 4) out.direction.push({ code: "same_staging", scenes: [...run], message: `${run.join(", ")}: ${run.length} scenes in a row are each a block centred in the frame with room all round it. Stage them differently: words to one side and the subject to the other, a close-up, a screen that fills the frame, a camera that travels` });
+      run = [];
+    };
+    for (const s of staged) {
+      if (Math.abs(s.cx - 0.5) < 0.03 && s.share < 0.6) run.push(s.id);
+      else flush();
+    }
+    flush();
+    for (const d of out.direction) out.warnings.push({ path: "direction", message: d.message });
     // Looks only a whole film has: one that opens on nothing, and one with no sound at all.
     const film = loaded.film;
     if (fs.duration > 15 && !film.sound) out.warnings.push({ path: "sound", message: `a ${fs.duration.toFixed(0)} s film with no sound — add "sound": true (every scene's own sound) or { "bed": "Dm" }` });
@@ -499,6 +618,22 @@ export function describeFilmCheck(rep: FilmCheck | FilmReport): string {
     if (notes.length) lines.push(`  ${s.id} (${s.ref})`, ...notes);
   }
   return lines.join("\n");
+}
+
+export const SCENE_KINDS = ["open", "demo", "proof", "close"] as const;
+export type SceneKind = (typeof SCENE_KINDS)[number];
+export const SCENE_KIND_NOTES: Record<SceneKind, string> = {
+  open: "one line set big, a label over it, a line under it, a camera that eases back",
+  demo: "the product's window: a request typed in, one press, the result, the camera closing in on it",
+  proof: "true figures set big in a row, the hero in the accent, each counting up",
+  close: "the mark and the name, one line, a button that is pressed, the address",
+};
+/** How long a starting scene of each kind runs, s. */
+export const SCENE_KIND_SECONDS: Record<SceneKind, number> = { open: 4.5, demo: 7, proof: 5, close: 5 };
+
+/** The kind a scene starts as from its place in a film: the first opens, the last closes, the middle shows and proves. */
+export function sceneKindAt(i: number, n: number): SceneKind {
+  return i === 0 ? "open" : i === n - 1 && n > 1 ? "close" : i % 2 ? "demo" : "proof";
 }
 
 /** A film from a list of items, in order: the file to start editing from. */

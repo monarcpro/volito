@@ -19,6 +19,37 @@
   a frame matches `volito still` at the same time. Setting `film` again restarts only the scenes that changed. Paths
   in a film loaded from a URL (program files, DESIGN.md styles, transcripts, pictures) are fetched from beside it.
   Films play silent in the browser; a render carries the sound.
+- **Films you direct.** A film made of library passages with new words in them looked like one: every scene a
+  block in the middle of the same ground, whatever the subject. A film is now written. `const D = direct($, t)`
+  gives any scene program a director's kit: a lit stage (`D.stage`), boxes to lay the frame out in (`D.safe`,
+  `D.cols`, `D.rows`, `D.grid`, `D.place`, `D.fit`), any value keyed in time on any ease or spring (`D.tween`,
+  `D.seq`, `D.stagger`), any markup posed, carried from one box to another or sent along a route (`D.pose`,
+  `D.morph`, `D.along`), a camera that frames any box and travels between framings (`D.camera`, with `wrap`,
+  `layer` for depth and `point` for what rides outside it), type set by measurement (`D.headline` with its words'
+  boxes, `D.label`, `D.copy`, `D.count`, `D.typed`) and a product's screen piece by piece (`D.window`, `D.card`,
+  `D.cursor`, `D.ui.field`, `bubble`, `timeline`, `progress`, `toggle`, `tabs`, `toast`, `key`, `wave`). It is a
+  library like `scene3d` and the maps: a program that calls it gets it.
+- **Scenes of your own from the command line.** `volito film --own hook ask proof close` writes a film file and a
+  program for each scene, started from a staged scene of its kind (`open`, `demo`, `proof`, `close`);
+  `volito scene <id> --kind …` adds one to a film, and `volito scene <id> --from <item>` opens a library graphic's
+  own source as a scene to change (`volito eject` is `add` by another name). MCP: `motion_scene`.
+- **Any scene directed from the film file.** `"camera"` (framings in time over a scene: zoom about a point),
+  `"box"` (the scene drawn in a part of the frame, laid out for that shape, over the scene under it; `"radius"`,
+  and `"bare"` for no ground of its own) and `"keys"` (the whole scene moved: x, y, scale, turn, opacity) — on a
+  program or on any library graphic, so a ready graphic is not stuck in its own staging. A film also names
+  `"shared"`, one file of helpers every scene program gets, and `"images"`, pictures the programs draw. The browser
+  player follows all of it, with the same code (`sceneDirection`, `directMarkup` in `src/film-timeline.ts`).
+- **The check reads the film as a whole.** `volito validate` warns when most of a film's scenes are library
+  graphics exactly as they ship, and while a scene is still its starting template; `volito check` measures each
+  scene's content in the frame and reports a scene that is small in an empty frame and a run of scenes each staged
+  as a centred block. Node: `stockScenes`, `contentBox`, `FilmCheck.direction`.
+- **A travelling camera no longer aborts a fade.** resvg aborts the process when a layer sits inside a layer whose
+  own extent runs far past the canvas: a scene whose camera has travelled along a wall, fading out through a
+  transition while one line in it is still fading in. Inside anything that makes a layer, every element that lies
+  wholly off the canvas is now cut before rasterising, layer or not.
+- **Text under a camera is not reported from where it is drawn.** `$.text` warns when a line runs off the frame;
+  under a camera or a pose, where a line is drawn is not where it is seen. A program on the director's kit opens
+  the space (`$.space(box)`), and the layout audit, which reads the finished frame, is the judge.
 - **`<volito-player>` plays a Graphic spec.** Its `spec` property takes a whole spec; setting it again with the same
   graphic rebuilds it in place, laid out again when the aspect changed.
 - **`<volito-player>` and frameworks.** React 19 sets a custom element's attributes as properties once the element is

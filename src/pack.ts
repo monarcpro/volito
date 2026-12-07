@@ -288,7 +288,7 @@ export function makeItem(pack: string, manifest: ItemManifest, frameCode: string
 // Libraries: code that ships with the package and is added to a program when it is built
 // ---------------------------------------------------------------------------------------------
 
-export const LIBRARY_NAMES = ["3d", "world", "regions", "three"] as const;
+export const LIBRARY_NAMES = ["3d", "world", "regions", "three", "direct"] as const;
 export type LibraryName = (typeof LIBRARY_NAMES)[number];
 
 /** What code calls when it needs a library — so a program someone writes gets it without asking. */
@@ -297,6 +297,8 @@ const LIBRARY_USE: Record<LibraryName, RegExp> = {
   world: /\b(worldMap|worldShapes|MM_WORLD)\b/,
   regions: /\b(regionMap|regionShapes|regionFind|regionTiles|MM_REGIONS)\b/,
   three: /\b(THREE\s*\.|renderThree\s*\(|threeText\s*\(|threeImage\s*\(|threeToScreen\s*\()/,
+  // The director's kit: one global, asked for with the frame's own `$`.
+  direct: /\bdirect\s*\(\s*\$\s*,/,
 };
 
 export function librariesUsed(code: string): LibraryName[] {
@@ -546,6 +548,8 @@ export interface BuildOptions {
    * (the same on the machine's graphics card). The host draws the WebGL ones; see src/node/three-gl.ts.
    */
   three?: "svg" | "webgl" | "gpu";
+  /** Leave out the graphic's own ground (programs built on the director's stage, or a pack's stage): a film sets this for a scene it lays over another. */
+  bare?: boolean;
 }
 
 /** One caption cue: when it comes on and goes, clip seconds. */
@@ -655,7 +659,7 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
       fonts: item.fonts ?? [],
       style,
       palette: stylePalette(style),
-      data: { ...props, ...(Object.keys(mo.motion).length ? { __motion: mo.motion } : {}), ...(cues ? { __cues: cues } : {}) },
+      data: { ...props, ...(Object.keys(mo.motion).length ? { __motion: mo.motion } : {}), ...(cues ? { __cues: cues } : {}), ...(opts.bare ? { __bare: true } : {}) },
       ...(opts.words?.length ? { words: opts.words } : {}),
       ...(Object.keys(beats).length ? { beats } : {}),
       ...(Object.keys(media).length ? { media: Object.keys(media) } : {}),

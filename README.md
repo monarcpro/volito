@@ -140,14 +140,33 @@ slots, why, timeline labels, a fingerprint of its code, and with `--export` its 
 
 ## Films
 
-A film is several graphics on one timeline, rendered as one video with one sound track.
+A film is scenes on one timeline, rendered as one video with one sound track. **You write the scenes.** A
+library graphic is a finished shot; a film made only of them with new words dropped in looks like every other
+film made of them, and `volito check` says so. The scenes that carry your subject are programs of your own,
+staged with the director's kit — a lit ground, boxes to lay the frame out in, a camera that frames any box and
+travels between framings, any value keyed in time, and a product's screen piece by piece:
 
 ```bash
-volito film question-typed product-reveal browser-demo cta-button --out launch.json   # start from moments
-volito validate launch.json        # shape, every scene's props, the timeline, slots still on their example
-volito timeline launch.json        # scenes as bars
-volito sheet launch.json           # a contact sheet: every scene and every transition
-volito render launch.json --sound --motion-blur --out launch.mp4
+volito film --own hook ask proof close --out launch.json   # a film file and scenes/<name>.js each, staged, to rewrite
+volito scene numbers --kind proof                          # one more scene of your own: open | demo | proof | close
+volito scene stat --from moments/stat-punch                # or a library graphic's own source, to change freely
+volito check launch.json                                   # every scene's audit, and how the film is staged
+volito sheet launch.json                                   # a contact sheet: every scene and every transition
+volito render launch.json --sound --out launch.mp4
+```
+
+```js
+// scenes/ask.js — close on the request being typed, then back to the whole frame as it is sent
+function frame(t, $) {
+  const D = direct($, t), k = D.k;
+  const T = D.seq({ type: 1.8, press: 0.5, back: 1.4, hold: 2 }, 0.3);          // named moments, end to end
+  const [words, screen] = D.wide ? D.cols(D.safe, [4, 8], 70 * k) : D.rows(D.safe, [2, 7], 40 * k);   // the frame, in boxes
+  const head = D.headline("Ask for it. *Watch it happen.*", { box: words, align: "left" });
+  const win = D.window(screen, { title: "Their product" });                     // draw THEIR screen in win.body
+  const field = D.ui.field(D.place(D.inset(win.body, 36 * k), win.body.w - 72 * k, 88 * k, 0, 1), { text: "Make the first cut", typed: T.type, send: true, pressAt: T.press });
+  const cam = D.camera([{ box: field.box, pad: 0.25 }, { at: T.press, box: D.frame, pad: 0, dur: 1.3 }]);   // open close, pull back
+  return D.stage({ light: [0.7, 0.3] }) + cam.wrap(win.m, field.m, head.draw({ at: T.back }));
+}
 ```
 
 ```json
@@ -155,34 +174,57 @@ volito render launch.json --sound --motion-blur --out launch.mp4
   "$schema": "https://volito.dev/schema/film.v1.json",
   "volito": 1,
   "aspect": "16:9",
-  "style": "premiere",
-  "transition": "zoom",
+  "style": "DESIGN.md",
+  "transition": "fade",
+  "shared": "scenes/shared.js",
+  "images": { "logo": "assets/logo.svg" },
   "sound": { "bed": "Dm" },
   "scenes": [
-    { "id": "hook", "item": "moments/question-typed", "props": { "question": "Why does every edit take a week?", "answer": "It takes *four minutes* now." } },
-    { "id": "turn", "item": "moments/product-reveal", "start": "hook - 0.3", "props": { "name": "Tempo", "tagline": "The edit, *done*" } },
-    { "id": "proof", "item": "moments/metric-wall", "transition": { "kind": "push", "direction": "left" } },
-    { "id": "close", "item": "moments/cta-button", "transition": { "item": "transitions/ink" } }
+    { "id": "hook", "program": "scenes/hook.js", "placement": "full", "duration": 5 },
+    { "id": "ask", "program": "scenes/ask.js", "placement": "full", "duration": 8, "transition": "zoom" },
+    { "id": "stat", "item": "moments/stat-punch", "props": { "value": 99, "suffix": "+", "label": "caption *languages*" },
+      "camera": [{ "t": 0, "zoom": 1.5, "at": [50, 42] }, { "t": 3, "zoom": 1.7 }] },
+    { "id": "close", "program": "scenes/close.js", "placement": "full", "duration": 6, "transition": "through" }
   ]
 }
 ```
 
-- **Placing scenes.** Full-frame scenes follow one another; overlays (captions on a voice-over, a name over
-  footage) ride on top, starting with the scene listed before them unless they say when. A `start` is seconds,
-  or a place on another scene: `"hook"` (its end), `"hook - 0.3"` (0.3 s before it: the turn comes in over the
-  hook), `"turn.start + 1.2"`, `"prev"`. `track` layers scenes; `from` and `rate` play a scene's own time from a
-  point and at a speed; `duration` cuts it. Options on the command line win over the file: `--aspect 9:16`
-  re-lays the whole film, `--style` re-skins it.
-- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` and thirty more (`diagonal`, `clock`, `blinds`, `doors`, `grid`, `halftone`, `spin`, `flip`, `cube`, `elastic`, `whip`, `shatter`, `blur`, `light-leak`, `burn`, `glitch`, `ripple`, `swirl`, `lens` … `volito api` lists them) are drawn by the film itself
-  (the outgoing scene holds its last frame under the incoming one); `{ "item": "transitions/ink" }` lays any
-  item of the transitions pack over the cut. A film-level `transition` is the default between full-frame scenes.
-- **One sound track.** With `--sound` (or `"sound"` in the file) every scene's own cues are placed at film
-  time, over an optional bed in a key.
+- **The director's kit** (`const D = direct($, t)`; `volito api` lists it all). Time: `D.seq` (named moments end
+  to end), `D.tween` (any number, point, box or colour over keys, on any ease or spring), `D.stagger`. Boxes:
+  `D.safe`, `D.cols`, `D.rows`, `D.grid`, `D.place`, `D.fit`, `D.union`. Motion: `D.pose` (any markup moved,
+  scaled, turned, faded, blurred or clipped by keys), `D.morph` (carried from one box to another), `D.along` (a
+  place on a route). The camera: `D.camera([{ box }, { at, box, pad, dur, drift }])` with `wrap`, `layer`,
+  `point`. The ground: `D.stage`. Type: `D.headline`, `D.label`, `D.copy`, `D.count`, `D.typed`. A product's
+  screen: `D.window`, `D.card`, `D.cursor`, `D.ui.field`, `bubble`, `timeline`, `progress`, `toggle`, `tabs`,
+  `toast`, `key`, `wave`.
+- **Any scene directed from the file.** `"camera"` puts a camera over a scene (framings in time: `zoom` about a
+  point `at`, in % of the scene); `"box"` draws it in a part of the frame, laid out for that shape, over the
+  scene under it (`"radius"` rounds it, `"bare"` leaves out its own ground); `"keys"` move the whole scene
+  (`x`, `y`, `s`, `r`, `op`). So a library graphic is not stuck in its own staging either.
+- **Shared code and pictures.** `"shared"` names one file of helpers every scene program gets (the product's
+  screen, drawn once); `"images"` are pictures the programs draw with `D.image(name, box)`.
+- **Placing scenes.** Full-frame scenes follow one another; overlays and boxed scenes ride on top, starting
+  with the scene listed before them unless they say when. A `start` is seconds, or a place on another scene:
+  `"hook"` (its end), `"hook - 0.3"`, `"turn.start + 1.2"`, `"prev"`. `track` layers scenes; `from` and `rate`
+  play a scene's own time from a point and at a speed; `duration` cuts it. Options on the command line win over
+  the file: `--aspect 9:16` re-lays the whole film, `--style` re-skins it.
+- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` and thirty more (`diagonal`,
+  `clock`, `blinds`, `doors`, `grid`, `halftone`, `spin`, `flip`, `cube`, `elastic`, `whip`, `shatter`, `blur`,
+  `light-leak`, `burn`, `glitch`, `ripple`, `lens` …) play over the first half second of the incoming scene (the
+  outgoing scene holds its last frame under it); `{ "item": "transitions/ink" }` lays any item of the
+  transitions pack over the cut. A film-level `transition` is the default between full-frame scenes.
+- **What the check says about the whole film.** How many scenes are library graphics exactly as they ship; a
+  scene whose content is small in an empty frame; a run of scenes each staged as a centred block; a scene that
+  is still its starting template.
+- **One sound track.** With `--sound` (or `"sound"` in the file) every scene's own cues — a pose's first move, a
+  camera's travel, typing, a press — are placed at film time, over an optional bed in a key.
 - **Motion blur.** `--motion-blur` (or `"motionBlur": { "shutter": 180, "samples": 12 }`) opens a shutter:
   fast movers and transitions streak, still frames are drawn once and stay sharp. It works on single graphics too.
 - **A stretch of it.** `--from 4 --to 9` renders only those seconds (of a film or a graphic).
-- `volito check launch.json` runs every scene's own check and layout audit; `volito schema film` prints the
-  JSON Schema. A scene is an `item`, a `program` file or inline `code`, with the same options a Graphic spec takes.
+- **In the browser.** `<volito-player film="launch.film.json">` plays a film with the same timeline, mixes and
+  direction a render uses: the film's camera, boxes, keys, shared helpers and pictures included.
+- **A quick cut.** `volito film question-typed product-reveal browser-demo cta-button --out draft.json` cuts a
+  draft from Moments; `volito schema film` prints the JSON Schema.
 
 ## Motion without limits
 

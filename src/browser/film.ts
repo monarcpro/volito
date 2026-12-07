@@ -9,7 +9,7 @@
  *   player.play();
  */
 import type { FilmScene, FilmSpec } from "../film.js";
-import { type PlacedScene, type Timeline, layersAt, mixMarkup, namespaceIds, resolveTimeline } from "../film-timeline.js";
+import { type PlacedScene, type Timeline, directMarkup, isDirected, layersAt, mixMarkup, namespaceIds, resolveTimeline, sceneCanvas, sceneDirection } from "../film-timeline.js";
 import { type BuildOptions, type MotionItem, type StyleInput, type StyleOverrides, MotionError, canvasFor, customItem, parseAspect } from "../pack.js";
 import { normalizeWords } from "../words.js";
 import { CDN_BASE, type FrameMarkup, MotionPlayer, STD_DEFS, absoluteBase, findItem, loadRegistry } from "./index.js";
@@ -158,18 +158,21 @@ export class FilmPlayer {
     this.size = canvasFor(aspect);
     const styleOf = async (s: StyleInput): Promise<StyleInput> => (typeof s === "string" && /\.(md|markdown|txt)$/i.test(s.trim()) ? this.fetchText(s.trim(), "DESIGN.md") : s);
     const items: MotionItem[] = [];
+    // The film's shared helpers go ahead of every scene program's own code, as a render gives them.
+    const shared = film.shared ? `${(await this.fetchText(film.shared, "shared helpers")).trim()}\n\n` : "";
     for (const [i, sc] of film.scenes.entries()) {
       try {
         if (sc.item) items.push(findItem(reg, sc.item));
-        else if (sc.code) items.push(customItem(sc.code, { placement: sc.placement, duration: sc.duration, id: sc.id }));
-        else if (sc.program) items.push(customItem(await this.fetchText(sc.program, "program"), { placement: sc.placement, duration: sc.duration, id: sc.id }));
+        else if (sc.code) items.push(customItem(shared + sc.code, { placement: sc.placement, duration: sc.duration, id: sc.id }));
+        else if (sc.program) items.push(customItem(shared + (await this.fetchText(sc.program, "program")), { placement: sc.placement, duration: sc.duration, id: sc.id }));
         else throw new MotionError("give item, program or code");
       } catch (e) {
         throw new MotionError(`scene ${sc.id ?? i + 1}: ${(e as Error).message}`);
       }
     }
     const tl = resolveTimeline(
-      film.scenes.map((sc, i) => ({ id: sc.id, natural: items[i]!.duration.default, placement: items[i]!.placement, start: sc.start, duration: sc.duration, track: sc.track, from: sc.from, rate: sc.rate, transition: sc.transition, hold: sc.hold })),
+      // A scene the film draws in a box is a layer over the picture, whatever its item is.
+      film.scenes.map((sc, i) => ({ id: sc.id, natural: items[i]!.duration.default, placement: sc.box ? "overlay" : items[i]!.placement, start: sc.start, duration: sc.duration, track: sc.track, from: sc.from, rate: sc.rate, transition: sc.transition, hold: sc.hold })),
       film.transition,
     );
     if (tl.errors.length) throw new MotionError(`the film's timeline does not work: ${tl.errors.map((e) => `${e.path}: ${e.message}`).join("; ")}`);
@@ -185,9 +188,11 @@ export class FilmPlayer {
         props: { ...(sc.props ?? {}) },
         ...(style ? { style } : {}),
         ...(Object.keys(colors).length ? { colors } : {}),
-        aspect,
+        // A scene drawn in a box is laid out for that box: its program's canvas is the box.
+        aspect: sc.box ? sceneCanvas(sc, this.size.width, this.size.height) : aspect,
         duration: placed.programDuration,
         ...(beats ? { beats } : {}),
+        ...(sc.bare ? { bare: true } : {}),
         ...(sc.motion ? { motion: sc.motion as BuildOptions["motion"] } : {}),
         ...(sc.mood ? { mood: sc.mood } : {}),
         ...(sc.seed !== undefined ? { seed: sc.seed } : {}),
@@ -196,6 +201,8 @@ export class FilmPlayer {
       const words = sc.words === undefined ? undefined : typeof sc.words === "string" ? normalizeWords(JSON.parse(await this.fetchText(sc.words, "transcript")), sc.offset ?? 0) : normalizeWords(sc.words, sc.offset ?? 0);
       if (words?.length) options.words = words;
       const media = await this.mediaOf(item, sc.props ?? {});
+      // A scene program's pictures: the film's own, then the scene's.
+      if (!sc.item) for (const [name, src] of Object.entries({ ...(film.images ?? {}), ...(sc.images ?? {}) })) media[name] = await this.dataUrl(src);
       if (Object.keys(media).length) options.media = media;
       entries.push({ key: keyOf(item, options), placed, item, options, scene: sc });
     }
@@ -358,13 +365,18 @@ export class FilmPlayer {
     let svg = "", defs = "";
     const rules = new Set<string>();
     for (const d of drawn) for (const r of d.m.css.split("}")) if (r.trim()) rules.add(`${r}}`);
-    const plain = drawn.length === 1 && !drawn[0]!.layer.mix && drawn[0]!.entry.scene?.opacity === undefined;
+    const plain = drawn.length === 1 && !drawn[0]!.layer.mix && drawn[0]!.entry.scene?.opacity === undefined && !(drawn[0]!.entry.scene && isDirected(drawn[0]!.entry.scene));
     if (plain) {
       // One scene by itself is drawn exactly as it would be alone.
       svg = drawn[0]!.m.svg;
       defs = drawn[0]!.m.defs;
     } else {
-      const parts = drawn.map((d, i) => ({ ...d, ...namespaceIds({ svg: d.m.svg, defs: d.m.defs }, `f${i}-`), used: false }));
+      const parts = drawn.map((d, i) => {
+        const own = namespaceIds({ svg: d.m.svg, defs: d.m.defs }, `f${i}-`);
+        // The film's own direction of the scene: its camera, its box, its move in the frame.
+        const staged = d.entry.scene ? directMarkup(own.svg, sceneDirection(d.entry.scene, d.layer.scene, t, W, H), `fdir${i}`) : { svg: own.svg, defs: "" };
+        return { ...d, svg: staged.svg, defs: own.defs + staged.defs, used: false };
+      });
       for (const part of parts) {
         if (part.used) continue;
         defs += part.defs;

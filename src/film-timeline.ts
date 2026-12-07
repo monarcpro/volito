@@ -3,7 +3,7 @@
  * free of zod, so the browser player can compose films with exactly the code a render uses; film.ts adds the
  * format (its zod schemas and parseFilm) and re-exports all of this.
  */
-import type { FilmTransition } from "./film.js";
+import type { FilmScene, FilmTransition } from "./film.js";
 import type { SpecIssue } from "./spec.js";
 
 export const FILM_SCHEMA_URL = "https://volito.dev/schema/film.v1.json";
@@ -276,6 +276,123 @@ export function layersAt(tl: Timeline, T: number): ActiveLayer[] {
   }
   // A held scene draws under the scene mixing in over it.
   return out.sort((a, b) => a.scene.track - b.scene.track || Number(!a.held) - Number(!b.held) || a.scene.start - b.scene.start);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Direction: a scene placed, framed and moved by the film
+// ---------------------------------------------------------------------------------------------
+
+const SPRINGS: Record<string, [number, number]> = { snappy: [2.2, 6.5], punchy: [2.8, 8.5], bouncy: [2.5, 4.8], calm: [1.1, 10], gentle: [1.5, 9.5], wobbly: [2.0, 3.2], stiff: [3.4, 12] };
+/** Eased progress for a name the film file may use (the motion kit's plain eases and springs). */
+export function easeNamed(name: string | undefined, p: number): number {
+  const q = Math.max(0, Math.min(1, p));
+  const sp = name ? SPRINGS[name] : undefined;
+  if (sp) return q <= 0 ? 0 : 1 - Math.exp(-sp[1] * q * 0.65) * Math.cos(2 * Math.PI * sp[0] * q * 0.65);
+  switch (name) {
+    case "linear": return q;
+    case "in": return q * q * q;
+    case "out": case "smooth": return 1 - (1 - q) ** 3;
+    case "expo": return q >= 1 ? 1 : 1 - 2 ** (-10 * q);
+    case "sine": return 0.5 - 0.5 * Math.cos(Math.PI * q);
+    case "back": { const c = 1.70158; return 1 + (c + 1) * (q - 1) ** 3 + c * (q - 1) ** 2; }
+    default: return q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
+  }
+}
+export const FILM_EASES = ["linear", "in", "out", "inOut", "expo", "sine", "back", ...Object.keys(SPRINGS)] as const;
+
+/** One property of a list of keys at a time: held before its first key and after its last; `log` blends ratios (zoom, scale). */
+function keyedProp<K extends { t: number; ease?: string }>(keys: readonly K[], prop: keyof K, at: number, length: number, log = false): number | undefined {
+  const list = keys
+    .filter((k) => typeof k[prop] === "number" && Number.isFinite(k[prop] as number))
+    .map((k) => ({ t: k.t < 0 ? length + k.t : k.t, v: k[prop] as unknown as number, ease: k.ease }))
+    .sort((a, b) => a.t - b.t);
+  if (!list.length) return undefined;
+  if (at <= list[0]!.t) return list[0]!.v;
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1]!, b = list[i]!;
+    if (at >= b.t) continue;
+    const e = easeNamed(b.ease, (at - a.t) / Math.max(1e-6, b.t - a.t));
+    return log && a.v > 0 && b.v > 0 ? Math.exp(Math.log(a.v) + (Math.log(b.v) - Math.log(a.v)) * e) : a.v + (b.v - a.v) * e;
+  }
+  return list[list.length - 1]!.v;
+}
+
+export interface SceneDirection {
+  /** The part of the frame the scene is drawn in, px; the whole frame when it has no box. */
+  box: { x: number; y: number; w: number; h: number };
+  /** True when the scene is laid out for its box (its program's canvas is the box). */
+  boxed: boolean;
+  radius: number;
+  /** The camera inside the scene: zoom about a point of its own canvas. */
+  camera: { zoom: number; cx: number; cy: number; roll: number } | null;
+  /** The scene moved as a whole. */
+  pose: { x: number; y: number; s: number; r: number; op: number } | null;
+}
+
+/** True when the film places, frames or moves this scene itself. */
+export function isDirected(sc: Pick<FilmScene, "box" | "camera" | "keys">): boolean {
+  return !!(sc.box || sc.camera?.length || sc.keys?.length);
+}
+
+/** The canvas a scene's program is built for: the film's, or its box's shape. */
+export function sceneCanvas(sc: Pick<FilmScene, "box">, W: number, H: number): { width: number; height: number } {
+  if (!sc.box) return { width: W, height: H };
+  return { width: Math.max(16, Math.round((W * sc.box[2]) / 100)), height: Math.max(16, Math.round((H * sc.box[3]) / 100)) };
+}
+
+/** Where a scene is, how it is framed and how it is posed at film time T (null when the film leaves it alone). */
+export function sceneDirection(sc: Pick<FilmScene, "box" | "radius" | "camera" | "keys">, placed: Pick<PlacedScene, "start" | "end">, T: number, W: number, H: number): SceneDirection | null {
+  if (!isDirected(sc)) return null;
+  const at = T - placed.start, length = placed.end - placed.start;
+  const canvas = sceneCanvas(sc, W, H);
+  const box = sc.box ? { x: (W * sc.box[0]) / 100, y: (H * sc.box[1]) / 100, w: canvas.width, h: canvas.height } : { x: 0, y: 0, w: W, h: H };
+  let camera: SceneDirection["camera"] = null;
+  if (sc.camera?.length) {
+    const zoom = keyedProp(sc.camera, "zoom", at, length, true) ?? 1;
+    const pts = sc.camera.filter((k) => k.at).map((k) => ({ t: k.t, ease: k.ease, ax: k.at![0], ay: k.at![1] }));
+    let cx = ((keyedProp(pts, "ax", at, length) ?? 50) / 100) * box.w, cy = ((keyedProp(pts, "ay", at, length) ?? 50) / 100) * box.h;
+    // Closer than the whole scene, the view stays inside it: the film's ground never shows at an edge.
+    if (zoom >= 1) {
+      cx = Math.max(box.w / 2 / zoom, Math.min(box.w - box.w / 2 / zoom, cx));
+      cy = Math.max(box.h / 2 / zoom, Math.min(box.h - box.h / 2 / zoom, cy));
+    }
+    camera = { zoom, cx, cy, roll: keyedProp(sc.camera, "roll", at, length) ?? 0 };
+  }
+  let pose: SceneDirection["pose"] = null;
+  if (sc.keys?.length) {
+    pose = {
+      x: ((keyedProp(sc.keys, "x", at, length) ?? 0) / 100) * W,
+      y: ((keyedProp(sc.keys, "y", at, length) ?? 0) / 100) * H,
+      s: keyedProp(sc.keys, "s", at, length, true) ?? 1,
+      r: keyedProp(sc.keys, "r", at, length) ?? 0,
+      op: Math.max(0, Math.min(1, keyedProp(sc.keys, "op", at, length) ?? 1)),
+    };
+  }
+  return { box, boxed: !!sc.box, radius: sc.box && sc.radius ? (sc.radius * Math.min(W, H)) / 1080 : 0, camera, pose };
+}
+
+/** A scene's frame as the film directs it: the camera inside, clipped to its box, set in place, then posed. */
+export function directMarkup(svg: string, d: SceneDirection | null, uid: string): { svg: string; defs: string } {
+  if (!d || !svg) return { svg, defs: "" };
+  let m = svg, defs = "";
+  const { box } = d;
+  if (d.camera) {
+    const c = d.camera;
+    m = `<g transform="translate(${n4(box.w / 2)} ${n4(box.h / 2)})${c.roll ? ` rotate(${n4(c.roll)})` : ""} scale(${n4(c.zoom)}) translate(${n4(-c.cx)} ${n4(-c.cy)})">${m}</g>`;
+  }
+  if (d.boxed) {
+    defs += `<clipPath id="${uid}"><rect x="0" y="0" width="${n4(box.w)}" height="${n4(box.h)}"${d.radius ? ` rx="${n4(d.radius)}"` : ""}/></clipPath>`;
+    m = `<g transform="translate(${n4(box.x)} ${n4(box.y)})"><g clip-path="url(#${uid})">${m}</g></g>`;
+  }
+  if (d.pose) {
+    const p = d.pose, ox = box.x + box.w / 2, oy = box.y + box.h / 2;
+    if (p.op <= 0.002) return { svg: "", defs: "" };
+    let tf = "";
+    if (p.x || p.y) tf += `translate(${n4(p.x)} ${n4(p.y)}) `;
+    if (p.r || p.s !== 1) tf += `translate(${n4(ox)} ${n4(oy)}) ${p.r ? `rotate(${n4(p.r)}) ` : ""}${p.s !== 1 ? `scale(${n4(p.s)}) ` : ""}translate(${n4(-ox)} ${n4(-oy)})`;
+    if (tf || p.op < 0.999) m = `<g${tf ? ` transform="${tf.trim()}"` : ""}${p.op < 0.999 ? ` opacity="${n4(p.op)}"` : ""}>${m}</g>`;
+  }
+  return { svg: m, defs };
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -40,6 +40,32 @@ export const FilmTransitionSchema = z.union([
 ]);
 export type FilmTransition = z.infer<typeof FilmTransitionSchema>;
 
+/** One key of a scene's own move in the frame: where the whole scene is, how big, how turned, how solid. */
+export const FilmKeySchema = z
+  .object({
+    t: z.number().describe("Seconds after the scene comes on; negative counts back from when it goes"),
+    x: z.number().optional().describe("Shift right, % of the frame's width"),
+    y: z.number().optional().describe("Shift down, % of the frame's height"),
+    s: z.number().positive().max(20).optional().describe("Scale about the scene's middle (1)"),
+    r: z.number().optional().describe("Turn, degrees"),
+    op: z.number().min(0).max(1).optional().describe("Opacity"),
+    ease: z.string().optional().describe("How it arrives at this key: linear, in, out, inOut (default), expo, back, sine, or a spring: snappy, punchy, bouncy, gentle, calm"),
+  })
+  .strict();
+export type FilmKey = z.infer<typeof FilmKeySchema>;
+
+/** One framing of a camera over a scene: how close, looking at which point. */
+export const FilmShotSchema = z
+  .object({
+    t: z.number().describe("Seconds after the scene comes on; negative counts back from when it goes"),
+    zoom: z.number().positive().max(20).optional().describe("1 is the whole scene; 2 is twice as close"),
+    at: z.tuple([z.number(), z.number()]).optional().describe("The point the camera looks at, in % of the scene ([50, 50] is its middle)"),
+    roll: z.number().optional().describe("Tilt, degrees"),
+    ease: z.string().optional().describe("How it arrives at this framing (inOut)"),
+  })
+  .strict();
+export type FilmShot = z.infer<typeof FilmShotSchema>;
+
 export const FilmSceneSchema = z
   .object({
     id: slug.optional().describe("A name other scenes place themselves by; s1, s2 … when omitted"),
@@ -48,6 +74,7 @@ export const FilmSceneSchema = z
     code: z.string().optional().describe("Your own frame(t, $) program, inline"),
     placement: z.enum(["overlay", "full"]).optional().describe("For a program: overlay (transparent) or full (draws its own ground)"),
     props: z.record(z.string(), z.unknown()).optional(),
+    images: z.record(z.string(), z.string()).optional().describe('Pictures a scene program draws with D.image(name, box) or $.image(name, …): { "screen": "shots/editor.png" }, paths relative to the film file (8 a scene, with the film\'s own)'),
     style: z.string().optional().describe("This scene's style, when it is not the film's"),
     colors: SpecColorsSchema.optional(),
     duration: z.number().positive().max(600).optional().describe("Seconds on the timeline; the item's own length when omitted"),
@@ -58,6 +85,11 @@ export const FilmSceneSchema = z
     transition: FilmTransitionSchema.optional().describe("How it comes in over the scene before it on its track"),
     hold: z.boolean().optional().describe("Keep the scene on screen to its cut instead of playing its exit (default: true for full-frame scenes)"),
     opacity: z.number().min(0).max(1).optional(),
+    box: z.tuple([z.number(), z.number(), z.number().positive(), z.number().positive()]).optional().describe("Draw the scene in this part of the frame — [x, y, width, height] in % — laid out for that shape, over the scene under it (track 1 unless given)"),
+    radius: z.number().min(0).max(400).optional().describe("With box: round its corners (px at 1080)"),
+    bare: z.boolean().optional().describe("Leave out the scene's own ground, so it sits on the scene under it (scenes built on the director's stage, and the moments, product and camera packs)"),
+    camera: z.array(FilmShotSchema).min(1).max(32).optional().describe("A camera over this scene: framings in time, moved between"),
+    keys: z.array(FilmKeySchema).min(1).max(64).optional().describe("The whole scene moved in the frame: keys in time"),
     words: z.union([z.array(SpecWordSchema), z.string()]).optional(),
     offset: z.number().optional(),
     beats: z.record(z.string(), z.number()).optional(),
@@ -87,6 +119,8 @@ export const FilmSpecSchema = z
     style: z.string().optional().describe("Every scene's style unless it names its own: a built-in name or a DESIGN.md path"),
     colors: SpecColorsSchema.optional(),
     transition: FilmTransitionSchema.optional().describe("The transition between scenes that name none (cut)"),
+    images: z.record(z.string(), z.string()).optional().describe('Pictures every scene program in the film can draw: { "logo": "assets/logo.svg" }, paths relative to the film file'),
+    shared: z.string().optional().describe("A file of helpers every scene program in this film can call (the product's screen drawn once, a logo, the film's own ground): a path relative to the film file. Function declarations only"),
     scenes: z.array(FilmSceneSchema).min(1).max(200),
     sound: z
       .union([z.boolean(), z.object({ bed: z.string().optional(), level: z.number().min(0).max(2).optional() }).strict()])

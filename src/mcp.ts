@@ -5,7 +5,7 @@
  * way. Runs on stdio:  volito mcp   (claude mcp add volito -- npx -y volito mcp)
  */
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -17,12 +17,12 @@ import { ASPECT_NAMES, CATEGORIES, type MotionItem, customItem, describeItem, pa
 import { checkItem, describeReport } from "./node/check.js";
 import { loadImage, loadMedia, normalizeWords, readWords } from "./node/inputs.js";
 import { type Library, findItem, library, searchItems } from "./node/packs.js";
-import { packageVersion } from "./node/paths.js";
+import { packageVersion, packsDir } from "./node/paths.js";
 import { formatIssues, itemOfSpec, specToOptions, validateSpec } from "./node/spec.js";
 import { loadAnySpec } from "./node/bundle.js";
 import { describeReview, reviewItem } from "./node/review.js";
 import { MIX_KINDS, MIX_NOTES, timelineText } from "./film.js";
-import { checkFilm, describeFilmCheck, loadFilm, openFilm, closeFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm } from "./node/film.js";
+import { SCENE_KINDS, SCENE_KIND_NOTES, SCENE_KIND_SECONDS, checkFilm, describeFilmCheck, loadFilm, openFilm, closeFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm } from "./node/film.js";
 import { describeMoment, isMoment, momentLine, queryMoments } from "./moments.js";
 import { momentSpec } from "./node/moments.js";
 import { MOMENT_MECHANICS, MOMENT_ROLES, SLOT_KINDS } from "./pack.js";
@@ -144,7 +144,7 @@ export function mcpInstructions(packs: { id: string; entries: unknown[] }[]): st
     packs.length ? `${total} graphics in ${packs.length} packs: ${packs.map((p) => `${p.id} (${p.entries.length})`).join(", ")}; motion_list says what each one is.` : "",
     "Motion is open-ended: any part takes any move, ease, idle, emphasis or keyframes (motion_moves lists them) through `motion`, and `mood` + `seed` give a new choreography for every seed.",
     "The preview, still, check, review, render and sound tools take an `item`, your own `code`, or a Graphic spec (`spec`: a .json file with \"volito\": 1, or a .volito bundle) that keeps the whole recipe; motion_validate checks a spec before rendering.",
-    "For a whole film, start from Moments: motion_moments finds timed passages that already work (hooks, turns, proofs, calls to action) with slots for your own subject, motion_moment gives one's written spec, and motion_film puts moments and items on one timeline with transitions and one sound track (validate, preview, check, render).",
+    "For a whole film (a launch film, a product ad, an explainer): WRITE its scenes. A film of library Moments with new words in them looks like every other one, and motion_film's check says so. motion_scene returns a staged scene program to start from (open, demo, proof, close); it uses the director's kit — const D = direct($, t): a lit stage, boxes to lay the frame out in, a camera that frames any box and travels (D.camera), any value keyed in time (D.tween), any markup posed (D.pose), headlines set by measurement and a product's screen piece by piece (D.window, D.ui.field, D.ui.timeline, D.cursor); motion_api lists it. Put each scene in the film as { \"id\", \"code\" | \"program\", \"placement\": \"full\", \"duration\" }, share helpers with the film's \"shared\" file and pictures with \"images\". A library graphic or Moment goes where it is the best thing for the job, directed from the film: \"camera\" (framings in time), \"box\" (a part of the frame), \"keys\" (the whole scene moved), \"motion\" (its parts). motion_moments / motion_moment browse the Moments (a quick cut, or source to learn from); motion_film validates, previews, checks and renders.",
     "motion_search ranks every graphic and moment against words (\"a number that counts up\"); search before writing your own.",
     "motion_check also audits the layout of settled frames: labels off centre in their pills, icons not level with text, text past an edge, over other text, off the frame or hard to read. Fix what it reports before rendering; in your own code centre text with midY / textMid / stackY and pick colours with readable (motion_api).",
     "To make something no item covers, write a program against motion_api (it includes 3D scenes and world maps) and use the same tools with `code`.",
@@ -418,10 +418,32 @@ export function createMcpServer(opts: { packs?: string[] } = {}): McpServer {
   );
 
   server.registerTool(
+    "motion_scene",
+    {
+      title: "A scene of your own to start from",
+      description: `A film is written scene by scene. This returns a staged, working frame(t, $) program of one kind — ${SCENE_KINDS.map((k) => `${k} (${SCENE_KIND_NOTES[k]})`).join("; ")} — on the director's kit (direct($, t): motion_api lists it). It is a starting point, not the scene: rewrite it for the subject — its real screen, words and numbers; where things sit; what the camera does — then put it in the film as { "id", "code": "<the program>", "placement": "full", "duration" } (or save it and use "program": "scenes/<id>.js"). \`from\` returns a library graphic's own source instead, to open and change.`,
+      inputSchema: { kind: z.enum(SCENE_KINDS).optional().describe("Default: open."), from: z.string().optional().describe('A library item whose source to return instead: "moments/stat-punch".') },
+    },
+    async ({ kind, from }) => {
+      try {
+        if (from) {
+          const item = findItem(from, lib());
+          return text(`${item.ref} — its source (props in item.json: motion_info ${item.ref}). Change anything; as a scene of your own it draws from $.data what the film gives as "props".\n\n${item.code}`);
+        }
+        const k = kind ?? "open";
+        const code = readFileSync(join(packsDir(), "..", "templates", "scene", `${k}.js`), "utf8");
+        return text(`A ${k} scene to rewrite (${SCENE_KIND_NOTES[k]}); about ${SCENE_KIND_SECONDS[k]} s. Delete its first line once it is yours.\n\n${code}`);
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
     "motion_film",
     {
-      title: "Make a film from several graphics",
-      description: `A film is several graphics on one timeline, rendered as one video with one sound track: { "volito": 1, "aspect": "16:9", "style": "premiere", "sound": { "bed": "Dm" }, "scenes": [ { "id": "hook", "item": "moments/question-typed", "props": {…} }, { "id": "turn", "item": "moments/product-reveal", "transition": "zoom" }, { "id": "name", "item": "essentials/lower-third", "start": "turn.start + 1.2", "props": {…} } ] }. Full-frame scenes follow one another; overlays ride on top; a start is seconds or a place on another scene ("hook", "hook - 0.4", "turn.start + 1"). Transitions the film draws: ${MIX_KINDS.map((k) => `${k} (${MIX_NOTES[k]})`).join("; ")}; or { "item": "transitions/ink" }. Actions: validate (shape, every scene's props, the timeline, and any moment slot still on its example), timeline, preview (a contact sheet of every scene and transition, as an image), still (one frame at t), check (validate plus every scene's own check and layout audit), render (a file; mp4 by default).`,
+      title: "Make a film: scenes on one timeline",
+      description: `A film is scenes on one timeline, rendered as one video with one sound track. Write the scenes that carry the subject (motion_scene starts one; the director's kit is in motion_api) and direct any library graphic you use: { "volito": 1, "aspect": "16:9", "style": "premiere", "shared": "scenes/shared.js", "images": { "logo": "logo.svg" }, "sound": { "bed": "Dm" }, "scenes": [ { "id": "hook", "program": "scenes/hook.js", "placement": "full", "duration": 5 }, { "id": "ask", "code": "function frame(t, $) { const D = direct($, t); … }", "placement": "full", "duration": 8, "transition": "zoom" }, { "id": "stat", "item": "moments/stat-punch", "props": {…}, "camera": [{ "t": 0, "zoom": 1.5, "at": [50, 42] }] }, { "id": "chart", "item": "data/bar-race", "start": "stat.start + 0.6", "box": [54, 14, 40, 72], "radius": 28, "keys": [{ "t": 0, "x": 6, "op": 0 }, { "t": 0.6, "x": 0, "op": 1 }] } ] }. On any scene: "camera" (framings in time — zoom about a point "at" in % of the scene), "box" ([x, y, w, h] in % of the frame: drawn there, laid out for that shape, over the scene under it; "radius" rounds it, "bare" leaves out its own ground) and "keys" (the whole scene moved: x, y in %, s, r, op). check also reads the film as a whole: scenes that are library graphics exactly as they ship, a scene small in an empty frame, a run of scenes each staged as a centred block. Full-frame scenes follow one another; overlays ride on top; a start is seconds or a place on another scene ("hook", "hook - 0.4", "turn.start + 1"). Transitions the film draws: ${MIX_KINDS.map((k) => `${k} (${MIX_NOTES[k]})`).join("; ")}; or { "item": "transitions/ink" }. Actions: validate (shape, every scene's props, the timeline, and any moment slot still on its example), timeline, preview (a contact sheet of every scene and transition, as an image), still (one frame at t), check (validate plus every scene's own check and layout audit), render (a file; mp4 by default).`,
       inputSchema: {
         film: z.union([z.string(), z.record(z.string(), z.unknown())]).describe("A path to a film .json, or the film itself"),
         action: z.enum(["validate", "timeline", "preview", "still", "check", "render"]).optional().describe("Default: validate."),

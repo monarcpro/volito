@@ -95,6 +95,33 @@ interface TextLine {
   shadow: boolean;
 }
 
+/**
+ * The box round what a viewer reads in a frame: its words and its furniture (cards, windows, pictures, icons),
+ * without the ground under them — shapes as big as the frame, and the faint lines and rings a lit ground is made
+ * of. Null when the frame holds nothing but ground. Canvas px: x, y, w, h.
+ */
+export function contentBox(svg: string, defs: string, W: number, H: number): { x: number; y: number; w: number; h: number } | null {
+  const lay = readFrame(svg, defs);
+  if (!lay) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const take = (b: Box) => {
+    const c: Box = [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(W, b[2]), Math.min(H, b[3])];
+    if (c[2] - c[0] < 1 || c[3] - c[1] < 1) return;
+    x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[2]); y1 = Math.max(y1, c[3]);
+  };
+  for (const t of lay.texts) if (!t.hidden && t.opacity * t.fill.a > 0.3) take(t.clip ? [Math.max(t.ink[0], t.clip[0]), Math.max(t.ink[1], t.clip[1]), Math.min(t.ink[2], t.clip[2]), Math.min(t.ink[3], t.clip[3])] : t.ink);
+  for (const s of lay.shapes) {
+    const w = s.box[2] - s.box[0], h = s.box[3] - s.box[1];
+    // Ground: as wide and as tall as the frame, or nearly.
+    if (w >= W * 0.9 && h >= H * 0.9) continue;
+    // What a lit ground is drawn with — washes of light (gradients), faint outlines, hairlines — is not content:
+    // a picture, an icon, a solid shape or a firm outline is.
+    const solid = (s.fill.kind === "solid" ? s.fill.a : 0) * s.opacity, line = (s.stroke.kind === "solid" ? s.stroke.a : 0) * s.opacity;
+    if (s.kind === "image" || s.kind === "icon" || solid >= 0.34 || (s.kind !== "line" && line >= 0.6)) take(s.box);
+  }
+  return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+
 const NOT_DRAWN = new Set(["defs", "clipPath", "mask", "pattern", "linearGradient", "radialGradient", "filter", "marker", "symbol", "style", "script", "title", "desc", "metadata"]);
 const NAMED: Record<string, [number, number, number]> = { white: [255, 255, 255], black: [0, 0, 0], red: [255, 0, 0], green: [0, 128, 0], blue: [0, 0, 255], gray: [128, 128, 128], grey: [128, 128, 128], yellow: [255, 255, 0], orange: [255, 165, 0] };
 const NONE: Paint = { kind: "none", rgb: [0, 0, 0], a: 0 };

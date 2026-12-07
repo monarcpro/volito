@@ -7,6 +7,13 @@
  * curves and arcs, stroke, text by its size and length, and a filter's own region — a filter draws nothing beyond
  * it, so a shadow thrown onto the canvas keeps its element) and removes those whose bounds miss the canvas.
  * Anything it cannot bound (use, a nested svg, foreignObject, a CSS transform) is left as it is.
+ *
+ * The same abort has a second door. A layer inside a layer is placed against the outer layer's own extent, and
+ * when that extent runs far past the canvas (resvg caps a layer at the canvas and two more each way) the inner
+ * one lands outside it: a scene whose camera has travelled, so most of its world is thousands of pixels off the
+ * frame, fading out through a transition while one line of text in it is still fading in. So inside anything
+ * that makes a layer, every element that lies wholly outside the canvas is cut too, layer or not — it draws
+ * nothing, and without it the outer layer is no bigger than what can be seen.
  */
 
 export type Matrix = [number, number, number, number, number, number];
@@ -66,7 +73,7 @@ export function cullOffCanvasLayers(body: string, width: number, height: number,
   if (!roots) return body;
   const cuts: Array<[number, number]> = [];
   const filters = /<filter\b/.test(defs) || /<filter\b/.test(body) ? filterRegions(defs + body) : new Map<string, FilterRegion | null>();
-  walk(roots, IDENTITY, 0, 16, "start", width, height, cuts, filters);
+  walk(roots, IDENTITY, 0, 16, "start", width, height, cuts, filters, false);
   if (!cuts.length) return body;
   let out = "", at = 0;
   for (const [s, e] of cuts) {
@@ -76,10 +83,12 @@ export function cullOffCanvasLayers(body: string, width: number, height: number,
   return out + body.slice(at);
 }
 
-function walk(nodes: Node[], ctm: Matrix, stroke: number, font: number, anchor: string, W: number, H: number, cuts: Array<[number, number]>, filters: Map<string, FilterRegion | null>): void {
+function walk(nodes: Node[], ctm: Matrix, stroke: number, font: number, anchor: string, W: number, H: number, cuts: Array<[number, number]>, filters: Map<string, FilterRegion | null>, inLayer: boolean): void {
   for (const n of nodes) {
     if (NOT_DRAWN.has(n.name)) continue;
-    if (makesLayer(n)) {
+    const layer = makesLayer(n);
+    // Inside a layer, anything off the canvas goes (unless something may point at it by id).
+    if (layer || (inLayer && !/\bid\s*=/.test(n.attrs))) {
       let b = bounds(n, ctm, stroke, font, anchor);
       const f = prop(n, "filter");
       if (b !== "unknown" && b !== "empty" && f && f !== "none") b = filtered(n, b, f, ctm, filters);
@@ -91,7 +100,7 @@ function walk(nodes: Node[], ctm: Matrix, stroke: number, font: number, anchor: 
     if (!n.children.length || OPAQUE.has(n.name)) continue;
     const m = ownTransform(n);
     if (!m) continue;
-    walk(n.children, multiply(ctm, m), strokeOf(n, stroke), fontOf(n, font), prop(n, "text-anchor") || anchor, W, H, cuts, filters);
+    walk(n.children, multiply(ctm, m), strokeOf(n, stroke), fontOf(n, font), prop(n, "text-anchor") || anchor, W, H, cuts, filters, inLayer || layer);
   }
 }
 

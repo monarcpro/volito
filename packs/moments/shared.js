@@ -18,6 +18,7 @@ function ease01($, t, a, b, how) {
  * reach (0.62 of the long side), depth "rings" | "grid" | "beams" | "arcs" | "none", rim false for no second light.
  */
 function stage($, o) {
+  if ($.data && $.data.__bare) return "";
   o = o || {};
   var W = $.W, H = $.H, c = $.c, k = $.k, day = $.style.mode === "light";
   var lx = (o.light ? o.light[0] : 0.5) * W, ly = (o.light ? o.light[1] : 0.42) * H;

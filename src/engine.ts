@@ -31,8 +31,28 @@ import { withLabelCentring, withReadableOn } from "./metrics.js";
 Object.assign(GRAPHIC_FONTS, EXTRA_FONTS);
 for (const p of PATTERN_NAMES) if (!(BRAND_TEXTURES as readonly string[]).includes(p)) (BRAND_TEXTURES as unknown as string[]).push(p);
 
+/**
+ * $.space(box): the space text is being drawn in, when it is not the frame — a camera's world, a wall wider than
+ * the screen that the lens travels along. $.text reports a line that runs off the frame from where it is drawn;
+ * under a camera where it is drawn is not where it is seen, so the director's kit opens the space and leaves
+ * the question to the layout audit, which reads the frame as it ends up. $.space(null) closes it again.
+ */
+function withOpenSpace(runtime: string): string {
+  const edits: Array<[RegExp, string]> = [
+    [/var box = o\.within \|\| region;/, "var box = o.within || MMSPACE || region;"],
+    [/var ASC = 0\.8;/, "var ASC = 0.8; var MMSPACE = null;"],
+    [/region: region, window: win,/, "region: region, space: function (b) { MMSPACE = b || null; }, window: win,"],
+  ];
+  let out = runtime;
+  for (const [re, to] of edits) {
+    if (!re.test(out)) throw new Error("Volito: the engine runtime changed shape (text overflow) — update src/engine.ts");
+    out = out.replace(re, () => to);
+  }
+  return out;
+}
+
 /** The runtime every program runs on: the engine's, knowing the package's extra faces and patterns, its pills and buttons centred by type metrics. */
-export const MG_RUNTIME = withReadableOn(withLabelCentring(withPatterns(withExtraFamilies(ENGINE_RUNTIME, GRAPHIC_FONTS))));
+export const MG_RUNTIME = withOpenSpace(withReadableOn(withLabelCentring(withPatterns(withExtraFamilies(ENGINE_RUNTIME, GRAPHIC_FONTS)))));
 const addedLines = MG_RUNTIME.split("\n").length - ENGINE_RUNTIME.split("\n").length;
 
 /** A program's worker source (see the engine's programWorkerSource), on Volito's runtime. */

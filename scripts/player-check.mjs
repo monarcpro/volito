@@ -195,6 +195,29 @@ try {
     return out;
   })()`);
   check(api.duration === 13 && api.scenes === 4 && api.mixed, `createFilmPlayer works without the element: ${JSON.stringify(api)}`);
+  // A film that directs its scenes: a scene program on the director's kit with the film's shared helpers and a
+  // picture, a camera over it, and a library graphic drawn bare in a box over it, moved by keys.
+  const directed = await run(`(async () => {
+    const { createFilmPlayer } = await import("/dist/browser.js");
+    const dot = "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f00"/></svg>');
+    const shared = "data:text/javascript," + encodeURIComponent("function badge($, x, y) { return $.circle(x, y, 40, { fill: $.c.accent }); }");
+    const film = { volito: 1, aspect: "16:9", shared, images: { dot }, scenes: [
+      { id: "own", code: "function frame(t, $) { const D = direct($, t); const cam = D.camera([{ zoom: 1 }, { at: 0.5, zoom: 1.2, dur: 1 }]); return D.stage({ light: [0.3, 0.3] }) + cam.wrap(badge($, 300, 300), D.image('dot', D.box(100, 500, 200, 200)), D.headline('Write *the film*', { box: D.inset(D.safe, 200, 200) }).draw({ at: 0.2 })); }", placement: "full", duration: 4, camera: [{ t: 0, zoom: 1 }, { t: 3, zoom: 1.5, at: [30, 40] }] },
+      { id: "stat", item: "moments/stat-punch", duration: 3, box: [50, 10, 40, 80], radius: 30, bare: true, props: { value: 99, label: "languages" }, keys: [{ t: 0, op: 0, y: 6 }, { t: 0.5, op: 1, y: 0 }] }
+    ] };
+    const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 360;
+    const fp = await createFilmPlayer(canvas, film, { base: "/" });
+    const svg = await fp.frameSvg(2.5, 640, 360);
+    await fp.draw(2.5);
+    const out = { duration: fp.duration, track: fp.timeline.scenes.find((s) => s.id === "stat").track, start: fp.timeline.scenes.find((s) => s.id === "stat").start,
+      camera: /scale\\(1\\.[0-9]+\\) translate\\(-/.test(svg), boxed: svg.includes('<g transform="translate(960 108)">') && /<clipPath id="fdir1"><rect x="0" y="0" width="768" height="864" rx="30"\\/>/.test(svg),
+      helper: svg.includes("<circle"), picture: svg.includes("data:image/svg+xml;base64,"), png: canvas.toDataURL("image/png") };
+    fp.destroy();
+    return out;
+  })()`);
+  savePng("film-directed-2.5.png", directed.png);
+  delete directed.png;
+  check(directed.duration === 4 && directed.track === 1 && directed.start === 0 && directed.camera && directed.boxed && directed.helper && directed.picture, `a film directs its scenes in the browser as a render does: ${JSON.stringify(directed)}`);
   check(logs.length === 0, `no errors logged${logs.length ? `: ${logs.join(" | ")}` : ""}`);
 } catch (err) {
   check(false, String(err?.stack ?? err));
