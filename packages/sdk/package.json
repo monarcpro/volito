@@ -1,7 +1,7 @@
 {
   "name": "@monarcpro/volito-sdk",
-  "version": "0.8.0",
-  "description": "Edit Volito films and Graphic specs from code: typed edits, undo and redo, JSON Patch events, autosave and template overrides, with a live <volito-player> preview. Headless and framework-neutral; runs in browsers, Workers and Node.",
+  "version": "0.9.0",
+  "description": "Edit Volito Graphic specs from code: typed edits, undo and redo, JSON Patch events, autosave and template overrides, with a live <volito-player> preview. Headless and framework-neutral; runs in browsers, Workers and Node.",
   "type": "module",
   "license": "MIT",
   "author": "MONARC STUDIOS <hello@monarcpro.app>",
@@ -22,8 +22,6 @@
     "editor",
     "json patch",
     "undo",
-    "film",
-    "timeline",
     "agents"
   ],
   "sideEffects": false,

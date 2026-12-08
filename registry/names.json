@@ -1,6 +1,6 @@
 {
- "about": "The registry: other names a graphic is known by, and what does that job in Volito — a graphic (item, with props when it is one look of it), a film transition, an example film, or something the motion kit does for every graphic.",
- "count": 460,
+ "about": "The registry: other names a graphic is known by, and what does that job in Volito — a graphic (item, with props when it is one look of it), a transition between two scenes of a program, or something the motion kit does for every graphic.",
+ "count": 454,
  "entries": [
   {
    "name": "agent-cursor",
@@ -388,14 +388,14 @@
    "kind": "component",
    "title": "CTA Close",
    "how": "same",
-   "item": "moments/cta-button"
+   "item": "promo/cta"
   },
   {
    "name": "cta-lockup",
    "kind": "component",
    "title": "CTA Lockup",
    "how": "same",
-   "item": "moments/cta-button"
+   "item": "promo/cta"
   },
   {
    "name": "cursor-annotate",
@@ -1513,14 +1513,14 @@
    "kind": "component",
    "title": "Testimonial Card",
    "how": "same",
-   "item": "moments/testimonial"
+   "item": "essentials/quote"
   },
   {
    "name": "testimonial-proof-card",
    "kind": "component",
    "title": "Testimonial Proof Card",
    "how": "same",
-   "item": "moments/testimonial"
+   "item": "essentials/quote"
   },
   {
    "name": "text-match-cut",
@@ -2652,7 +2652,7 @@
    "kind": "block",
    "title": "Logo Outro",
    "how": "same",
-   "item": "moments/logo-lockup"
+   "item": "essentials/logo-sting"
   },
   {
    "name": "lottie-character-walk",
@@ -3466,13 +3466,6 @@
    "item": "sketch/decision-tree"
   },
   {
-   "name": "kinetic-type",
-   "kind": "example",
-   "title": "Kinetic Type",
-   "how": "film",
-   "film": "examples/films/kinetic-type.json"
-  },
-  {
    "name": "nyt-graph",
    "kind": "example",
    "title": "Newspaper Graph",
@@ -3487,41 +3480,6 @@
    "how": "kit",
    "use": "write the scene with THREE and draw it with renderThree; volito render --three webgl gives shadow maps, PBR and film passes (ambient occlusion, depth of field, bloom). There is no path tracer.",
    "item": "3d/title-3d"
-  },
-  {
-   "name": "play-mode",
-   "kind": "example",
-   "title": "Play Mode",
-   "how": "film",
-   "film": "examples/films/play-mode.json"
-  },
-  {
-   "name": "product-promo",
-   "kind": "example",
-   "title": "Product Promo",
-   "how": "film",
-   "film": "examples/films/product-promo.json"
-  },
-  {
-   "name": "swiss-grid",
-   "kind": "example",
-   "title": "Swiss Grid",
-   "how": "film",
-   "film": "examples/films/swiss-grid.json"
-  },
-  {
-   "name": "vignelli",
-   "kind": "example",
-   "title": "Vignelli",
-   "how": "film",
-   "film": "examples/films/vignelli.json"
-  },
-  {
-   "name": "warm-grain",
-   "kind": "example",
-   "title": "Warm Grain",
-   "how": "film",
-   "film": "examples/films/warm-grain.json"
   }
  ]
 }

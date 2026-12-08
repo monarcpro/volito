@@ -1,7 +1,7 @@
 # @monarcpro/volito-player
 
-`<volito-player>`: [Volito](https://volito.dev) motion graphics, Graphic specs and whole films playing live in
-any web page. One self-contained ES module with no dependencies: each graphic runs in a sandboxed Web Worker
+`<volito-player>`: [Volito](https://volito.dev) motion graphics and Graphic specs playing live in any web
+page. One self-contained ES module with no dependencies: each graphic runs in a sandboxed Web Worker
 and draws through the same SVG path a render uses, so what plays on the page is what renders.
 
 ```html
@@ -10,8 +10,6 @@ and draws through the same SVG path a render uses, so what plays on the page is 
 <volito-player item="essentials/lower-third"
   props='{"name":"Ada Lovelace","role":"First programmer"}'
   brand="cobalt" aspects="all" controls autoplay loop></volito-player>
-
-<volito-player film="/films/launch.film.json" controls></volito-player>
 ```
 
 Or from npm, in a bundled app:
@@ -36,28 +34,25 @@ on its own: a page that only plays graphics does not need volito's renderer, CLI
 | `item="pack/id"` (+ `props`, `brand`, `aspect` …) | one graphic from the catalog |
 | the `program` property | your own `function frame(t, $) { … }` |
 | the `spec` property | a whole Graphic spec: `{ volito: 1, item, props, style, aspect, motion … }` |
-| `film="url"` or the `film` property | a film: scenes on one timeline with their transitions |
 
 ```js
 const player = document.querySelector("volito-player");
 player.spec = { volito: 1, item: "essentials/lower-third", props: { name: "Grace Hopper" }, style: "riso", aspect: "9:16" };
-player.film = await (await fetch("/films/launch.film.json")).json();
 ```
 
-Setting `spec` again with the same graphic rebuilds it in place; setting `film` again restarts only the scenes
-that changed, which is what makes it a live preview for an editor
-([`@monarcpro/volito-sdk`](https://www.npmjs.com/package/@monarcpro/volito-sdk) drives it with `playerPreview`).
+Setting `spec` again with the same graphic rebuilds it in place, which is what makes it a live preview for an
+editor ([`@monarcpro/volito-sdk`](https://www.npmjs.com/package/@monarcpro/volito-sdk) drives it with
+`playerPreview`).
 
-A film plays in its own aspect unless you give `aspect` or `aspects` (then every scene is laid out again for it);
-`brand` and the colour attributes restyle every scene. Paths inside a film loaded from a URL (program files,
-DESIGN.md styles, transcripts, pictures) are fetched from beside it. Films play silent here; a render carries
-their sound.
+A long piece is a program too: one made of scenes (the director's kit's `D.scenes`) plays at the length of its
+scenes, and `player.player.scenes` lists them. Graphics play silent here; a render carries their sound. Film
+files were archived in 0.9.0: `@monarcpro/volito-player@0.8` still plays them.
 
 ## Attributes
 
 | Attribute | What it does |
 | --- | --- |
-| `item` · `film` | what plays: `pack/id` or an id · a film's URL |
+| `item` | what plays: `pack/id` or an id |
 | `props` | the item's props as JSON |
 | `brand` | a built-in style; the `brand` property also takes DESIGN.md text. `accent`, `accent2`, `ink`, `paper`, `mode` override colours |
 | `aspect` · `aspects` | the aspect shown (`16:9`, `9:16`, `1:1`, `4:5`, `WIDTHxHEIGHT`) · the tabs to offer (`all` or a list) |
@@ -70,8 +65,8 @@ their sound.
 | `base` · `loading` · `resolution` | where `fonts/` and `dist/registry.json` live · `eager` to load at once · the canvas's longest side (1920) |
 
 Properties and methods: `play()`, `pause()`, `seek(t)`, `load()`, `currentTime`, `duration`, `paused`, `ended`,
-`ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `film`, `program`, `options`, `state`, `warnings`
-and `player` (the `MotionPlayer` or `FilmPlayer` underneath). Events, none of which bubble: `ready`, `play`,
+`ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `program`, `options`, `state`, `warnings`
+and `player` (the `MotionPlayer` underneath). Events, none of which bubble: `ready`, `play`,
 `pause`, `ended`, `timeupdate`, `durationchange`, `aspectchange`, `statechange`, `warnings` and `error`.
 
 It loads when it nears the screen, pauses off screen and in a hidden tab, and does not autoplay for readers who
@@ -90,9 +85,9 @@ jsDelivr by default. To stay offline or on your own CDN, serve `fonts/` and `dis
 
 ## TypeScript and frameworks
 
-Types ship with it (`VolitoPlayer`, `PlayerSpec`, `FilmDoc`, the event map), and `document.querySelector("volito-player")`
+Types ship with it (`VolitoPlayer`, `PlayerSpec`, the event map), and `document.querySelector("volito-player")`
 is typed. It is a standard custom element, so it works in React 19, Vue, Svelte and plain HTML; in React set
-`film` and `spec` through a ref, as you would any property that takes an object.
+`spec` and `program` through a ref, as you would any property that takes an object.
 
 ## Licence
 

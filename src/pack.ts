@@ -16,6 +16,7 @@ import {
   PROGRAM_LIMITS,
   findStyle,
   normalizeProgram,
+  normalizeProgramCode,
   normalizeProgramStyle,
   parseDesignMd,
   programProblems,
@@ -104,96 +105,11 @@ export interface ItemManifest {
   states?: Record<string, StateDef>;
   /** The page events that switch states by default: "pointerenter(idle): hover; click: press". */
   on?: string;
-  /** Makes the item a Moment: a timed passage of a film with a job in it (see MomentInfo). */
-  moment?: MomentInfo;
   /**
    * What the layout audit should not report for this item, because it is the design: a ticker that runs text off
    * the frame allows "text_off_frame", a stack of words that overlap allows "text_overlap" (codes in layout.ts).
    */
   audit?: { allow?: string[] };
-}
-
-// ---------------------------------------------------------------------------------------------
-// Moments: timed passages of a film — a hook, a turn, a proof, a call to action
-// ---------------------------------------------------------------------------------------------
-
-/** The job a passage does in a film: stop the scroll, bring the product in, show it is true, say what to do. */
-export const MOMENT_ROLES = ["hook", "turn", "proof", "cta"] as const;
-export type MomentRole = (typeof MOMENT_ROLES)[number];
-
-/** Where it can sit: only first, only last, or anywhere. */
-export const MOMENT_POSITIONS = ["opener", "floating", "closer"] as const;
-export type MomentPosition = (typeof MOMENT_POSITIONS)[number];
-
-/** What a proof shows. */
-export const MOMENT_PROOFS = ["demo", "feature-list", "output", "number", "social-proof"] as const;
-export type MomentProof = (typeof MOMENT_PROOFS)[number];
-
-/** How a passage moves: the words a search and a film plan use. */
-export const MOMENT_MECHANICS = [
-  // type
-  "kinetic-type", "typewriter", "word-stagger", "text-morph", "static-caption", "counter",
-  // reveals
-  "mask-reveal", "wipe-reveal", "logo-reveal", "light-sweep", "line-draw", "scale-pop", "stagger",
-  // camera
-  "camera-push", "camera-pull", "camera-pan", "whip-pan", "focus-pull", "parallax", "orbit",
-  // cuts
-  "hard-cut", "flash-cut", "montage", "split-screen", "color-flood",
-  // interface
-  "ui-transition", "cursor-click", "cursor-drag", "scroll", "layout-motion",
-  // weight
-  "squash-stretch", "shape-morph", "stepped-motion",
-] as const;
-export type MomentMechanic = (typeof MOMENT_MECHANICS)[number];
-
-/**
- * What a slot stands for. Every slot is the creator's own subject: a film that leaves one on its example
- * shows somebody else's name or number, so a film check reports it.
- */
-export const SLOT_KINDS = ["text", "name", "tagline", "stat", "list", "logo", "screenshot", "quote", "person", "url"] as const;
-export type SlotKind = (typeof SLOT_KINDS)[number];
-
-export interface MomentInfo {
-  role: MomentRole;
-  /** Default "floating". */
-  position?: MomentPosition;
-  /** Proofs only: what the evidence is. */
-  proof?: MomentProof;
-  /** How it moves, the strongest first. */
-  mechanics: MomentMechanic[];
-  /** The props that carry the creator's subject: prop name → what it stands for. */
-  slots: Record<string, SlotKind>;
-  /** What the passage buys in a film, in a sentence or two. */
-  why: string;
-  /** What each of its beats is ("click": "the cursor presses the button"): the labels a creator moves with --beat. */
-  labels?: Record<string, string>;
-  /** Limits worth knowing before using it ("needs a real number: never invent one"). */
-  notes?: string[];
-}
-
-/** Problems with a moment block (empty when it is usable). */
-export function momentProblems(m: Partial<ItemManifest>): string[] {
-  const out: string[] = [];
-  const mo = m.moment as Partial<MomentInfo> | undefined;
-  if (mo === undefined) return out;
-  if (!mo || typeof mo !== "object" || Array.isArray(mo)) return ["moment must be an object: { role, mechanics, slots, why }"];
-  if (!mo.role || !(MOMENT_ROLES as readonly string[]).includes(mo.role)) out.push(`moment.role must be one of ${MOMENT_ROLES.join(", ")}`);
-  if (mo.position !== undefined && !(MOMENT_POSITIONS as readonly string[]).includes(mo.position)) out.push(`moment.position must be one of ${MOMENT_POSITIONS.join(", ")}`);
-  if (mo.proof !== undefined && !(MOMENT_PROOFS as readonly string[]).includes(mo.proof)) out.push(`moment.proof must be one of ${MOMENT_PROOFS.join(", ")}`);
-  if (mo.proof !== undefined && mo.role !== "proof") out.push("moment.proof is for a moment whose role is proof");
-  if (!Array.isArray(mo.mechanics) || !mo.mechanics.length) out.push("moment.mechanics needs at least one mechanic");
-  else for (const k of mo.mechanics) if (!(MOMENT_MECHANICS as readonly string[]).includes(k)) out.push(`moment mechanic "${k}" is not one of ${MOMENT_MECHANICS.join(", ")}`);
-  if (!mo.slots || typeof mo.slots !== "object" || Array.isArray(mo.slots)) out.push("moment.slots must map prop names to what they stand for (it may be empty)");
-  else
-    for (const [prop, kind] of Object.entries(mo.slots)) {
-      if (!(prop in (m.props ?? {}))) out.push(`moment slot "${prop}" is not one of the item's props`);
-      if (!(SLOT_KINDS as readonly string[]).includes(kind)) out.push(`moment slot "${prop}" must be one of ${SLOT_KINDS.join(", ")}`);
-    }
-  if (!mo.why?.trim()) out.push("moment.why is missing: say what the passage buys in a film");
-  else if (mo.why.length > 400) out.push("moment.why is over 400 characters");
-  for (const name of Object.keys(mo.labels ?? {})) if (!(name in (m.beats ?? {}))) out.push(`moment label "${name}" is not one of the item's beats`);
-  if (mo.notes !== undefined && (!Array.isArray(mo.notes) || mo.notes.some((n) => typeof n !== "string"))) out.push("moment.notes must be a list of sentences");
-  return out;
 }
 
 export interface PackManifest {
@@ -269,17 +185,21 @@ export function manifestProblems(m: Partial<ItemManifest>): string[] {
       out.push((e as Error).message);
     }
   }
-  out.push(...momentProblems(m));
   return out;
 }
+
+/** How long a program may be, in characters: room for a piece of many scenes written as one program. */
+export const PROGRAM_CODE_LIMIT = 400_000;
 
 /** An item from its manifest and code, checked; `shared` is the pack's helper file. */
 export function makeItem(pack: string, manifest: ItemManifest, frameCode: string, shared = ""): MotionItem {
   const problems = manifestProblems(manifest);
   if (problems.length) throw new MotionError(`${pack}/${manifest.id ?? "?"}: ${problems.join("; ")}`);
   const code = `${shared.trim() ? `${shared.trim()}\n\n` : ""}${frameCode.trim()}\n`;
-  // The 60 000-character limit is on what the item's author wrote; the kit and libraries ship with the package.
-  const codeProblems = programProblems(code);
+  // The limit is on what the item's author wrote (the kit and libraries ship with the package). The engine's own is
+  // sized for one graphic; a long piece is one program of many scenes, so Volito's is wider.
+  const codeProblems = programProblems(code).filter((p) => !/^The program is \d+ characters/.test(p));
+  if (code.length > PROGRAM_CODE_LIMIT) codeProblems.unshift(`The program is ${code.length} characters — keep it under ${PROGRAM_CODE_LIMIT}.`);
   if (codeProblems.length) throw new MotionError(`${pack}/${manifest.id}: ${codeProblems.join("; ")}`);
   return { ...manifest, pack, ref: `${pack}/${manifest.id}`, code, libs: manifest.libs ?? librariesUsed(code) };
 }
@@ -548,7 +468,7 @@ export interface BuildOptions {
    * (the same on the machine's graphics card). The host draws the WebGL ones; see src/node/three-gl.ts.
    */
   three?: "svg" | "webgl" | "gpu";
-  /** Leave out the graphic's own ground (programs built on the director's stage, or a pack's stage): a film sets this for a scene it lays over another. */
+  /** Leave out the graphic's own ground (programs built on the director's stage, or a pack's stage), so it can be laid over something else. */
   bare?: boolean;
 }
 
@@ -693,7 +613,9 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
     else warnings.push(`library "${lib}" is not available here`);
   }
   const head = `${prefix.join("\n\n")}\n\n`;
-  program.code = head + program.code;
+  // The item's own code whole: the engine cuts a program at the length of one graphic (PROGRAM_LIMITS.code), and a
+  // piece of many scenes is longer than that (makeItem holds it to PROGRAM_CODE_LIMIT).
+  program.code = head + normalizeProgramCode(item.code);
   return { program, codeOffset: head.split("\n").length - 1, duration, props, style, media, warnings };
 }
 

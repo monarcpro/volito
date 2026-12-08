@@ -1,3 +1,5 @@
+import { CUT_KINDS } from "./cuts.js";
+
 /** How motion works — for creators setting it and for code using the kit. */
 export const MOTION_GUIDE = `Motion: any part, any move
 
@@ -36,9 +38,9 @@ Give every part a box when you can: wipes, iris, shutter and blinds need it, and
 /** The libraries and helpers every program can use besides the $ runtime. */
 export const LIBRARY_GUIDE = `Libraries: direction, layout, patterns, 3D, three.js and maps
 
-Direction — the director's kit, for a scene of a film (or any graphic staged like one). Call it and it comes with your program:
+Direction — the director's kit: what a graphic you write is staged with, and how a long piece is put together from scenes. Call it and it comes with your program:
   const D = direct($, t);   // everything below is on D. Times: scene seconds (negative = back from the end). Sizes: canvas px — multiply by D.k.
-  Time:    D.seq({ title: 1.2, type: 1.8, send: 0.5 }, 0.2) → { title: 0.2, type: 1.4, send: 3.2, end: 3.7 } (named moments end to end; a film's "beats" move one)
+  Time:    D.seq({ title: 1.2, type: 1.8, send: 0.5 }, 0.2) → { title: 0.2, type: 1.4, send: 3.2, end: 3.7 } (named moments end to end; --beat type=2 moves one)
            D.tween([[0, 0], [0.6, 1, "out"], [3, 1], [3.4, 0, "in"]]) → any value over time: a number, a point or list, a box {x,y,w,h}, a "#hex" colour.
              A key is [time, value, ease]; the ease (linear, in, out, inOut, expo, sine, back, elastic, bounce, the springs snappy / punchy / bouncy /
              gentle / calm, spring(f, d), cubic(x1, y1, x2, y2), steps(n)) is how it ARRIVES at the key. Keys are read in time order.
@@ -48,7 +50,7 @@ Direction — the director's kit, for a scene of a film (or any graphic staged l
            D.union(a, b, …) · D.center(b) → [x, y] · D.lerpBox(a, b, p)
   Motion:  D.pose({ x, y, s, sx, sy, r, skx, op, blur — each a number or keys —, box + origin | ox, oy (the pivot), clip (a box or keys of boxes), clipR, sound }, ...markup)
            D.morph(fromBox, toBox, p, markup, { stretch }) markup drawn at one box carried to another · D.along(points, p, { smooth }) → [x, y, angle°] on a route
-           D.curve(points) → path data · D.part(name, {...}, markup) / D.text(name, {...}, str) = the motion kit's parts (every move, mood, seed; a film's "motion")
+           D.curve(points) → path data · D.part(name, {...}, markup) / D.text(name, {...}, str) = the motion kit's parts (every move, mood and seed; --motion reaches them by name)
   Camera:  const cam = D.camera([{ box, pad } | { zoom, center: [x, y] }, { at, box, pad: 0.05, dur: 1.2, ease: "inOut", drift: 0.006, roll }, …]);
            the first shot is where it starts; each later one starts moving at \`at\` and arrives \`dur\` later. cam.wrap(...markup) draws what it sees;
            what you add outside the wrap rides with the lens. cam.layer(depth 0–1, ...markup) from further back · cam.point([x, y]) · cam.box(b) → on screen
@@ -59,14 +61,26 @@ Direction — the director's kit, for a scene of a film (or any graphic staged l
            D.label(str, { box | x, y, anchor, size }) → { m, box } · D.copy(str, { box, size, lines, align }) → { m, box, draw({ at }) }
            D.count(to, at, dur, { from, dec, prefix, suffix }) · D.typed(str, at, cps) · D.typedEnd(str, at, cps) · D.caret(x, y, h)
   Screen:  D.window(box, { title | url, r, fill }) → { m, body, bar, box } · D.card(box, { r, fill, stroke, shadow }) · D.clip(box, r, ...markup)
-           D.image(name, box, { r, fit }) (a film's "images") · D.logo(name, box) · D.tick(at, cx, cy, size) · D.tickBadge(at, cx, cy, r)
+           D.image(name, box, { r, fit }) (a picture given as --image name=path, or in the spec's "images") · D.logo(name, box) · D.tick(at, cx, cy, size) · D.tickBadge(at, cx, cy, r)
            D.cursor([{ at, to: [x, y] }, { at, to: box, press: true, dur }], { scale, hideAt }) → { m, x, y } — it reaches each stop AT its time
            D.ui.field(box, { placeholder, text, typed: at, cps, send, pressAt, focus, wrap }) → { m, button, end }
            D.ui.bubble(str, { x, y, maxW, side: "left" | "right", typed, size }) → { m, box } · D.ui.toast(str, x, y, { detail, tickAt | icon }) → { m, box }
            D.ui.timeline(box, [{ label, clips: [{ from, to, label, kind: "video" | "audio" | "text", image, at }] }], { length, playhead }) → { m, lanes, clip(i, j), x(sec) }
            D.ui.progress(box, p) · D.ui.toggle(box, at) · D.ui.tabs(box, labels, active) · D.ui.key(label, x, y) · D.ui.wave(box, { p, live }) · D.ui.skeleton(box, n)
-  Every piece returns its box, so the next thing (a pointer's target, a camera's framing) is measured. volito scene <id> --kind open | demo | proof | close
-  starts a staged scene to rewrite; skills/volito/references/directing.md is the guide.
+  Every piece returns its box, so the next thing (a pointer's target, a camera's framing) is measured.
+  Scenes:  a long piece (a launch video, an explainer) is ONE program. Each scene is a frame function of its own; D.scenes puts them in order:
+             function frame(t, $) { const D = direct($, t); return D.scenes([{ id: "hook", dur: 5, draw: hook }, { id: "ask", dur: 10, draw: ask, in: "zoom" }]); }
+             function hook(t, $) { const D = direct($, t); … return D.stage() + …; }   // t starts at 0 and $.dur is the scene's length
+           in: how a scene comes in — a name (below), { kind, dur, direction: "left" | "right" | "up" | "down", color: "#hex" | "accent", at: [x, y] }
+             or your own (p, going, coming) => markup. It plays over the scene's first moments while the one before holds its last frame, so
+             the piece is as long as its scenes together: leave --duration out and it is read from them.
+           Inside a scene everything is on its own clock: negative times count back from its end, parts hold to the cut (exit: true plays
+             their exits), --beat ask.type=2 moves one scene's named moment, and its motion is heard at the right second of the piece.
+             $.scene → { id, index, count, start, dur, coming, going }. What you draw outside D.scenes stays through every cut.
+           D.mix(how, p, going, coming) is the same change between any two pieces of markup inside a scene.
+           Transitions: ${CUT_KINDS.join(", ")}
+           volito check audits every scene and says how the piece is staged; volito sheet shows every scene and every transition.
+  skills/volito/references/directing.md is the guide.
 
 Layout (always there)
   safeArea($) → {x, y, w, h, tall, square, wide}: the title-safe box (on 9:16 it clears the platforms' buttons)

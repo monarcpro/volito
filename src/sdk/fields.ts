@@ -1,11 +1,11 @@
 /**
  * Small pieces the edit operations share: patches that set, merge or clear fields of an object at a path, and
- * the sparse overrides of template mode (dot paths such as "scenes.hook.props.title").
+ * the sparse overrides of template mode (dot paths such as "props.title").
  */
 import { type PatchOp, getAt, jsonEqual, pointer } from "./patch.js";
 
 export interface Issue {
-  /** Where, as a dot path ("scenes.2.props.title", "aspect"); "" for the whole document. */
+  /** Where, as a dot path ("props.title", "aspect"); "" for the whole document. */
   path: string;
   message: string;
 }

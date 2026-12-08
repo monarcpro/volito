@@ -15,6 +15,7 @@ import { MG_STD_DEFS, type ProgramEnv, type TitleProgram, parseFontSpec, program
 import { type BuildOptions, type BuiltProgram, type MotionItem, type MotionPack, MotionError, buildProgram, customItem, glyphFaces, libraryCode, registerLibrary, resolveStyle } from "../pack.js";
 import { TrueTypeFace, glyphFaceFile, glyphTable, setGlyphSource } from "../glyphs.js";
 import { type Face, type FontPayload, facesFor, fontWants, wideCodepoints } from "./fonts.js";
+import { type PlacedCut, scenesLength, scenesOf, soloOf } from "../cuts.js";
 
 declare const __MOTION_VERSION__: string;
 declare const __MOTION_NAME__: string;
@@ -25,7 +26,7 @@ export { BUILTIN_STYLES, MG_API_REFERENCE } from "../engine.js";
 export { PATTERN_NAMES } from "../patterns.js";
 export { type MotionConfig, type MotionInput, type MotionOverrides, type MotionSpec, DIRECTIONS, EASES, HITS, IDLES, MOODS, MOTION_KIT_CODE, MOVES, MOVE_NOTES, ORDERS, ORIGINS, SPLITS, parseMotionArgs } from "../kit.js";
 
-export { type FilmDoc, type FilmPlayerOptions, FilmPlayer, createFilmPlayer } from "./film.js";
+export { type CutKind, type PlacedCut, CUT_DIRECTIONS, CUT_KINDS, CUT_NOTES, scenesLength, scenesOf, scenesText, soloOf } from "../cuts.js";
 
 export const VERSION = __MOTION_VERSION__;
 /** Where fonts/ and dist/registry.json are fetched from unless told otherwise. */
@@ -323,7 +324,7 @@ export interface PlayerOptions extends BuildOptions {
   onFrame?: (t: number) => void;
   /**
    * Run the graphic without drawing on the canvas: read its frames with markup(t) and compose them yourself
-   * (the film player does, one offscreen player a scene).
+   * (several graphics layered in one picture, a frame handed to another renderer).
    */
   offscreen?: boolean;
 }
@@ -338,7 +339,7 @@ export interface FrameMarkup {
   css: string;
   width: number;
   height: number;
-  /** The style's accent colour (films flash and burn in it). */
+  /** The style's accent colour. */
   accent: string;
   warnings: string[];
 }
@@ -366,6 +367,7 @@ export class MotionPlayer {
   private item: MotionItem;
   private opts: PlayerOptions;
   private built!: BuiltProgram;
+  private cuts: PlacedCut[] = [];
   private worker: ProgramWorker | null = null;
   private env!: ProgramEnv;
   /** Every face the package has (fonts/faces.json), and the files the worker has loaded. */
@@ -400,6 +402,11 @@ export class MotionPlayer {
     return this.built.duration;
   }
 
+  /** The scenes of a program made of scenes (the director's kit: D.scenes), on its time; empty for any other graphic. */
+  get scenes(): PlacedCut[] {
+    return this.cuts;
+  }
+
   /** The time shown now, seconds. */
   get time(): number {
     if (!this.playing) return this.offset;
@@ -429,11 +436,30 @@ export class MotionPlayer {
     // props need (as a render does)...
     let faces = facesFor(this.all, this.built.program.fonts.map((f) => parseFontSpec(f)), wideCodepoints(JSON.stringify(this.built.props)));
     let worker = await this.startWorker(faces);
-    // ...and any its frames draw with: a few frames across it find those before the first is shown.
+    // A program made of scenes (the director's kit: D.scenes) says how long it is, when nobody gave a length.
+    let cuts: PlacedCut[] = [];
+    if (/\.scenes\s*\(/.test(this.item.code)) {
+      try {
+        cuts = scenesOf((await worker.frame(0)).svg);
+      } catch {
+        cuts = [];
+      }
+      const total = scenesLength(cuts);
+      if (cuts.length && this.opts.duration === undefined && Math.abs(total - this.built.duration) > 0.01) {
+        worker.stop();
+        this.built = buildProgram({ ...this.item, duration: { ...this.item.duration, default: total, max: Math.max(this.item.duration.max ?? 0, total) } }, this.opts);
+        this.env = programEnv(this.built.program, this.built.duration, this.opts.fps ?? 30, this.built.media);
+        worker = await this.startWorker(faces);
+      }
+    }
+    this.cuts = cuts;
+    // ...and any its frames draw with: a few frames across it (one in every scene, when it has scenes) find those
+    // before the first is shown.
     const have = new Set(faces.map((f) => f.file));
     const more: Face[] = [];
+    const looks = cuts.length ? cuts.slice(0, 24).map((_, i) => { const solo = soloOf(cuts, i); return (solo.from + (solo.to - solo.from) * 0.8) / this.built.duration; }) : [0.1, 0.35, 0.6, 0.85];
     try {
-      for (const k of [0.1, 0.35, 0.6, 0.85]) for (const f of this.facesOf(await worker.frame(this.built.duration * k))) if (!have.has(f.file) && have.add(f.file)) more.push(f);
+      for (const k of looks) for (const f of this.facesOf(await worker.frame(this.built.duration * k))) if (!have.has(f.file) && have.add(f.file)) more.push(f);
     } catch {
       // A frame that fails here fails again when drawn, and is reported there.
     }

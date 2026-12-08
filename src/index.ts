@@ -8,18 +8,6 @@
  */
 export {
   type Aspect,
-  type MomentInfo,
-  type MomentMechanic,
-  type MomentPosition,
-  type MomentProof,
-  type MomentRole,
-  type SlotKind,
-  MOMENT_MECHANICS,
-  MOMENT_POSITIONS,
-  MOMENT_PROOFS,
-  MOMENT_ROLES,
-  SLOT_KINDS,
-  momentProblems,
   type BuildOptions,
   type BuiltProgram,
   type CaptionCue,
@@ -80,6 +68,7 @@ export {
   renderSoundFile,
   renderStill,
   renderVideo,
+  sceneSheetTimes,
   sheetTimes,
 } from "./node/render.js";
 export { type AspectReport, type CaptionCost, type CheckReport, captionFrameCost, checkItem, describeReport } from "./node/check.js";
@@ -87,10 +76,7 @@ export { type AuditOptions, type FrameLayout, type FrameSource, type LayoutCode,
 export { FACE_METRICS, TEXT_BASELINE, capHeight } from "./metrics.js";
 export { type InkExtent, fontFilesFor, fontFilesForDocument, inkExtent, measureText } from "./node/fonts.js";
 export { type SearchHit, rankItems, searchWords } from "./search.js";
-export { type ActiveLayer, type FilmScene, type FilmSpec, type FilmTransition, type MixKind, type PlacedScene, type PlacedTransition, type SceneFacts, type Timeline, FILM_FORMATS, FILM_SCHEMA_URL, FilmSceneSchema, FilmSpecSchema, MIX_DIRECTIONS, MIX_KINDS, MIX_NOTES, type FilmKey, type FilmShot, type SceneDirection, FILM_EASES, FilmKeySchema, FilmShotSchema, directMarkup, easeNamed, filmJsonSchema, filmTime, isDirected, isFilmDoc, layersAt, mixMarkup, namespaceIds, parseFilm, resolveTimeline, sceneCanvas, sceneDirection, sceneTime, timelineText } from "./film.js";
-export { type FilmCheck, type FilmEntry, type FilmRenderOptions, type FilmReport, type FilmSession, type LoadedFilm, checkFilm, closeFilm, describeFilmCheck, filmFrame, filmFrom, filmSheetTimes, filmSound, isFilmFile, loadFilm, loadFilmFile, openFilm, renderFilm, renderFilmSheet, renderFilmStill, validateFilm, type SceneKind, SCENE_KINDS, SCENE_KIND_NOTES, canBeBare, sceneKindAt, stockScenes } from "./node/film.js";
-export { type ManifestMoment, type Moment, type MomentMeasure, type MomentQuery, type MomentSpec, type MomentsManifest, MOMENTS_FORMAT, describeMoment, isMoment, momentLine, momentOutline, momentsManifest, momentsOf, queryMoments } from "./moments.js";
-export { type ExportOptions, codeFingerprint, exportMoments, libraryManifest, momentSpec, traceEvents } from "./node/moments.js";
+export { type CutKind, type PlacedCut, CUT_DIRECTIONS, CUT_KINDS, CUT_NOTES, scenesLength, scenesOf, scenesText, soloOf } from "./cuts.js";
 export { ProgramError, ProgramRunner, soundHookAvailable } from "./node/sandbox.js";
 export { loadImage, loadMedia, normalizeWords, readStyleArg, readWords } from "./node/inputs.js";
 export { FfmpegMissing, probeFfmpeg } from "./node/ffmpeg.js";

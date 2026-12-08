@@ -652,10 +652,12 @@ export function cuesFromMarks(marks: TraceMark[], duration: number): SoundCue[] 
   // Soft kinds step aside when something else lands within 150 ms.
   const strong = cues.filter((c) => c.kind !== "swell" && c.kind !== "tick");
   const out = cues.filter((c) => (c.kind !== "swell" ? true : !strong.some((s) => Math.abs(s.at - c.at) < 0.15)));
-  // Not too many: a 60-cue ceiling, ticks thinned first.
-  if (out.length > 60) {
+  // Not too many: 60 cues for a graphic, four a second for a piece longer than a quarter of a minute (its scenes
+  // are each a graphic's worth). Ticks are thinned first.
+  const ceiling = Math.max(60, Math.round(duration * 4));
+  if (out.length > ceiling) {
     const ticks = out.filter((c) => c.kind === "tick");
-    const keepEvery = Math.ceil(ticks.length / Math.max(1, 60 - (out.length - ticks.length)));
+    const keepEvery = Math.ceil(ticks.length / Math.max(1, ceiling - (out.length - ticks.length)));
     let k = 0;
     return out.filter((c) => c.kind !== "tick" || k++ % keepEvery === 0);
   }

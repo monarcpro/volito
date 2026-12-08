@@ -1,18 +1,20 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { Resvg } from "@resvg/resvg-js";
-import { FilmSpecSchema, directMarkup, easeNamed, filmJsonSchema, isDirected, sceneCanvas, sceneDirection } from "../src/film.js";
-import { SCENE_KINDS, canBeBare, checkFilm, closeFilm, filmFrame, loadFilm, openFilm, sceneKindAt, stockScenes, validateFilm } from "../src/node/film.js";
+import { CUT_KINDS, CUT_NOTES, scenesLength, scenesOf, scenesText, soloOf } from "../src/cuts.js";
 import { checkItem } from "../src/node/check.js";
 import { fontFilesForDocument } from "../src/node/fonts.js";
 import { contentBox } from "../src/node/layout.js";
 import { cullOffCanvasLayers } from "../src/node/offcanvas.js";
 import { findItem, library } from "../src/node/packs.js";
 import { packsDir } from "../src/node/paths.js";
-import { closeSession, openSession } from "../src/node/render.js";
+import { closeSession, frameDocument, openSession, sceneSheetTimes } from "../src/node/render.js";
+import { loadSpecFile, specToOptions, validateSpec } from "../src/node/spec.js";
+import { parseSpec } from "../src/spec.js";
+import type { TraceMark } from "../src/sound.js";
 import { customItem, librariesUsed } from "../src/pack.js";
 
 const lib = library();
@@ -266,15 +268,15 @@ describe("type and furniture", () => {
     expect(r.clip.w).toBeGreaterThan(480);
   });
 
-  it("draws the lit ground, and none when the film lays the scene over another", async () => {
+  it("draws the lit ground, and none when the graphic is to be laid over something else", async () => {
     const lit = await draw("return D.stage({ light: [0.7, 0.3], depth: 'grid' });");
     expect(lit.svg).toMatch(/<rect/);
     expect(lit.defs).toMatch(/radialGradient/);
     const bare = await draw("return D.stage({ light: [0.7, 0.3] }) + '<rect width=\"5\" height=\"5\"/>';", 0, { bare: true });
     expect(bare.svg).toBe('<rect width="5" height="5"/>');
     // The packs' own stage() steps aside the same way.
-    const s = await openSession(findItem("moments/stat-punch", lib), { aspect: "16:9", bare: true });
-    const t = await openSession(findItem("moments/stat-punch", lib), { aspect: "16:9" });
+    const s = await openSession(findItem("product/device-stage", lib), { aspect: "16:9", bare: true });
+    const t = await openSession(findItem("product/device-stage", lib), { aspect: "16:9" });
     try {
       const a = s.runner.frame(2).svg, b = t.runner.frame(2).svg;
       expect(a.length).toBeLessThan(b.length);
@@ -284,156 +286,6 @@ describe("type and furniture", () => {
       await closeSession(s);
       await closeSession(t);
     }
-  });
-});
-
-describe("a film directs its scenes", () => {
-  const placed = { start: 10, end: 14 };
-
-  it("eases by name: the kit's plain eases and springs", () => {
-    for (const name of ["linear", "in", "out", "inOut", "expo", "sine", "back", "snappy", "bouncy", undefined]) {
-      expect(easeNamed(name, 0)).toBeCloseTo(0, 6);
-      expect(easeNamed(name, 1)).toBeCloseTo(1, 1);
-    }
-    expect(easeNamed("linear", 0.25)).toBe(0.25);
-    expect(easeNamed("out", 0.5)).toBeGreaterThan(0.8);
-    expect(easeNamed("in", 0.5)).toBeLessThan(0.2);
-  });
-
-  it("leaves a scene alone unless it is asked to place, frame or move it", () => {
-    expect(isDirected({})).toBe(false);
-    expect(sceneDirection({}, placed, 11, 1920, 1080)).toBeNull();
-    expect(directMarkup("<rect/>", null, "u")).toEqual({ svg: "<rect/>", defs: "" });
-  });
-
-  it("puts a camera over a scene: zoom about a point, kept inside the scene, times from when it comes on", () => {
-    const sc = { camera: [{ t: 0, zoom: 1 }, { t: 2, zoom: 4, at: [100, 50] as [number, number], ease: "linear" }, { t: -1, zoom: 4, at: [100, 50] as [number, number] }] };
-    expect(sceneDirection(sc, placed, 10, 1920, 1080)!.camera).toEqual({ zoom: 1, cx: 960, cy: 540, roll: 0 });
-    const end = sceneDirection(sc, placed, 12, 1920, 1080)!.camera!;
-    expect(end.zoom).toBeCloseTo(4, 6);
-    // Looking at the right edge four times closer: the view stops where the scene does.
-    expect(end.cx).toBeCloseTo(1920 - 240, 6);
-    expect(end.cy).toBeCloseTo(540, 6);
-    expect(sceneDirection(sc, placed, 11, 1920, 1080)!.camera!.zoom).toBeCloseTo(2, 6); // half way, in ratio
-    const m = directMarkup("<rect/>", sceneDirection(sc, placed, 12, 1920, 1080), "u");
-    expect(m.svg).toBe('<g transform="translate(960 540) scale(4) translate(-1680 -540)"><rect/></g>');
-  });
-
-  it("draws a scene in a box, laid out for the box, clipped and rounded, then moves it as a whole", () => {
-    const sc = { box: [50, 10, 40, 80] as [number, number, number, number], radius: 30, keys: [{ t: 0, y: 10, op: 0 }, { t: 1, y: 0, op: 1, ease: "linear" }] };
-    expect(sceneCanvas(sc, 1920, 1080)).toEqual({ width: 768, height: 864 });
-    const d = sceneDirection(sc, placed, 10.5, 1920, 1080)!;
-    expect(d.box).toEqual({ x: 960, y: 108, w: 768, h: 864 });
-    expect(d.boxed).toBe(true);
-    expect(d.radius).toBe(30);
-    expect(d.pose).toEqual({ x: 0, y: 54, s: 1, r: 0, op: 0.5 });
-    const m = directMarkup("<rect/>", d, "u7");
-    expect(m.defs).toBe('<clipPath id="u7"><rect x="0" y="0" width="768" height="864" rx="30"/></clipPath>');
-    expect(m.svg).toBe('<g transform="translate(0 54)" opacity="0.5"><g transform="translate(960 108)"><g clip-path="url(#u7)"><rect/></g></g></g>');
-    // Gone while it cannot be seen.
-    expect(directMarkup("<rect/>", sceneDirection(sc, placed, 10, 1920, 1080), "u").svg).toBe("");
-  });
-
-  it("takes the fields in a film file and says so in its schema", () => {
-    const film = { volito: 1, shared: "scenes/shared.js", images: { logo: "logo.svg" }, scenes: [{ item: "moments/stat-punch", box: [4, 50, 40, 44], radius: 24, bare: true, camera: [{ t: 0, zoom: 1.2, at: [50, 40] }], keys: [{ t: 0, x: -5, op: 0 }, { t: 0.6, x: 0, op: 1, ease: "expo" }] }, { program: "scenes/a.js", images: { screen: "shot.png" } }] };
-    expect(FilmSpecSchema.safeParse(film).success).toBe(true);
-    expect(FilmSpecSchema.safeParse({ volito: 1, scenes: [{ item: "x", camera: [] }] }).success).toBe(false);
-    expect(FilmSpecSchema.safeParse({ volito: 1, scenes: [{ item: "x", box: [0, 0, 0, 10] }] }).success).toBe(false);
-    const schema = JSON.stringify(filmJsonSchema());
-    for (const field of ["camera", "box", "keys", "bare", "radius", "shared", "images"]) expect(schema).toContain(`"${field}"`);
-  });
-
-  it("renders a boxed scene over another: laid out for its box, on track 1, starting with the scene before it", async () => {
-    const dir = mkdtempSync(join(tmp, "boxed-"));
-    writeFileSync(join(dir, "ground.js"), "function frame(t, $) { const D = direct($, t); return D.stage({ light: [0.3, 0.3] }); }");
-    const loaded = loadFilm({ volito: 1, aspect: "16:9", scenes: [
-      { id: "ground", program: "ground.js", placement: "full", duration: 4 },
-      { id: "stat", item: "moments/stat-punch", duration: 3, box: [50, 10, 40, 80], radius: 30, bare: true, props: { value: 99, label: "languages" }, keys: [{ t: 0, op: 0 }, { t: 0.4, op: 1 }] },
-    ] }, dir);
-    expect(validateFilm(loaded.film, { dir, lib }).errors).toEqual([]);
-    const fs = await openFilm(loaded, lib, { width: 480 });
-    try {
-      const stat = fs.entries.find((e) => e.placed.id === "stat")!;
-      expect(stat.placed.track).toBe(1);
-      expect(stat.placed.start).toBe(0);
-      expect(stat.options.aspect).toEqual({ width: 768, height: 864 });
-      expect(stat.options.bare).toBe(true);
-      const f = await filmFrame(fs, 2);
-      expect(f.doc).toContain('<g transform="translate(960 108)">');
-      expect(f.doc).toMatch(/<clipPath id="fdir1"><rect x="0" y="0" width="768" height="864" rx="30"\/>/);
-      new Resvg(f.doc, { font: { fontFiles: fontFilesForDocument(f.doc), loadSystemFonts: false }, fitTo: { mode: "width", value: 240 } }).render();
-    } finally {
-      await closeFilm(fs);
-    }
-  });
-
-  it("gives every scene program the film's shared helpers and its pictures", async () => {
-    const dir = mkdtempSync(join(tmp, "shared-"));
-    writeFileSync(join(dir, "shared.js"), "function badge($, x, y) { return $.circle(x, y, 40, { fill: $.c.accent }); }");
-    writeFileSync(join(dir, "a.js"), "function frame(t, $) { const D = direct($, t); return D.stage() + badge($, 300, 300) + D.image('dot', D.box(100, 100, 200, 200)); }");
-    writeFileSync(join(dir, "dot.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f00"/></svg>');
-    const film = { volito: 1, shared: "shared.js", images: { dot: "dot.svg" }, scenes: [{ id: "a", program: "a.js", placement: "full", duration: 2 }, { id: "b", code: "function frame(t, $) { return badge($, 50, 50); }", placement: "full", duration: 1 }] };
-    expect(validateFilm(film, { dir, lib }).errors).toEqual([]);
-    const fs = await openFilm(loadFilm(film, dir), lib, { width: 320 });
-    try {
-      expect(Object.keys(fs.entries[0]!.options.media ?? {})).toEqual(["dot"]);
-      const a = await filmFrame(fs, 1), b = await filmFrame(fs, 2.5);
-      expect(a.doc).toContain("<circle");
-      expect(a.doc).toContain("data:image/svg+xml;base64,");
-      expect(b.doc).toContain("<circle");
-    } finally {
-      await closeFilm(fs);
-    }
-    // A picture that is not there is an error before a frame is drawn; a missing helper file too.
-    expect(validateFilm({ ...film, images: { dot: "nope.png" } }, { dir, lib }).errors.map((e) => e.message).join(" ")).toMatch(/no picture at/);
-    const gone = validateFilm({ ...film, shared: "nope.js" }, { dir, lib });
-    expect(gone.ok).toBe(false);
-    expect(gone.errors).toEqual([{ path: "shared", message: expect.stringMatching(/^nope\.js not found/) }]);
-  });
-});
-
-describe("a film that is only library passages says so", () => {
-  const stock = { volito: 1, aspect: "16:9", scenes: ["question-typed", "product-reveal", "metric-wall", "cta-button"].map((id) => ({ id, item: `moments/${id}` })) };
-
-  it("counts the scenes it has not touched, and warns when they are most of the film", () => {
-    const items = stock.scenes.map((s) => findItem(s.item, lib));
-    expect(stockScenes(stock as never, items, lib)).toEqual({ picture: 4, stock: ["question-typed", "product-reveal", "metric-wall", "cta-button"] });
-    const rep = validateFilm(stock, { lib });
-    expect(rep.ok).toBe(true);
-    expect(rep.warnings.map((w) => w.message).join("\n")).toMatch(/4 of 4 scenes are library graphics exactly as they ship/);
-    // Directed — a camera here, motion there, a scene of its own — it does not.
-    const directed = { ...stock, scenes: [{ ...stock.scenes[0]!, camera: [{ t: 0, zoom: 1.3 }] }, { ...stock.scenes[1]!, motion: { name: { in: "slam" } } }, stock.scenes[2]!, { id: "own", code: "function frame(t, $) { return direct($, t).stage(); }", placement: "full" as const, duration: 3 }] };
-    expect(validateFilm(directed, { lib }).warnings.map((w) => w.message).join("\n")).not.toMatch(/exactly as they ship/);
-    // Two graphics are not a film to complain about.
-    expect(validateFilm({ ...stock, scenes: stock.scenes.slice(0, 2) }, { lib }).warnings.map((w) => w.message).join("\n")).not.toMatch(/exactly as they ship/);
-  });
-
-  it("measures how the film is staged: scenes small in an empty frame, a run of scenes staged the same", async () => {
-    const rep = await checkFilm(loadFilm({ ...stock, scenes: [...stock.scenes, { id: "close", item: "moments/logo-lockup" }] }), lib);
-    expect(rep.ok).toBe(true);
-    const codes = rep.direction.map((d) => d.code);
-    expect(codes).toContain("same_staging");
-    expect(rep.direction.find((d) => d.code === "same_staging")!.scenes.length).toBeGreaterThanOrEqual(4);
-    expect(rep.warnings.some((w) => w.path === "direction")).toBe(true);
-    // A camera that comes closer is a different staging: the run is broken and the small scene is no longer small.
-    const small = rep.direction.filter((d) => d.code === "small_in_frame").flatMap((d) => d.scenes);
-    if (small.length) {
-      const id = small[0]!;
-      const closer = await checkFilm(loadFilm({ ...stock, scenes: [...stock.scenes, { id: "close", item: "moments/logo-lockup" }].map((s) => (s.id === id ? { ...s, camera: [{ t: 0, zoom: 1.8 }] } : s)) }), lib);
-      expect(closer.direction.filter((d) => d.code === "small_in_frame").flatMap((d) => d.scenes)).not.toContain(id);
-    }
-  });
-
-  it("says when bare cannot work, when a radius has no box, and when a scene is still its template", () => {
-    const dir = mkdtempSync(join(tmp, "warn-"));
-    writeFileSync(join(dir, "open.js"), readFileSync(join(packsDir(), "..", "templates", "scene", "open.js"), "utf8"));
-    const rep = validateFilm({ volito: 1, scenes: [{ id: "a", item: "essentials/title-card", bare: true, radius: 20 }, { id: "b", program: "open.js", placement: "full", duration: 4 }] }, { dir, lib });
-    const said = rep.warnings.map((w) => w.message).join("\n");
-    expect(said).toMatch(/draws its ground itself/);
-    expect(said).toMatch(/radius rounds a scene's box/);
-    expect(said).toMatch(/still the starting template/);
-    expect(canBeBare(findItem("moments/stat-punch", lib))).toBe(true);
-    expect(canBeBare(findItem("essentials/title-card", lib))).toBe(false);
   });
 });
 
@@ -475,8 +327,235 @@ describe("off-canvas, inside a layer", () => {
   });
 });
 
-describe("an agent over MCP is told to write the film", () => {
-  it("has a tool that hands back a scene to start from, and says so in its instructions and its guide", async () => {
+
+// A piece of three scenes: each reports its own clock, and draws a ground of its own colour.
+const SCENES = `
+function report(name, t, $) { return "<desc>" + $.esc(JSON.stringify({ name: name, t: Math.round(t * 1000) / 1000, dur: $.dur, scene: $.scene })) + "</desc>"; }
+function one(t, $) { const D = direct($, t); return $.rect(0, 0, $.W, $.H, { fill: "#101820" }) + D.headline("One *big* line", { box: D.safe, align: "left", size: 200 * D.k }).draw({ at: 0.2 }) + report("one", t, $); }
+function two(t, $) { const D = direct($, t); return $.rect(0, 0, $.W, $.H, { fill: "#201018" }) + D.pose({ x: [[0.5, -300], [1.1, 0, "expo"]], op: [[0.5, 0], [0.8, 1]] }, $.rect(200, 200, 900, 500, { fill: "#F4F5F8", r: 24 })) + '<g opacity="' + $.pop(t, 1.5) + '"><circle cx="1500" cy="500" r="120" fill="#4270FF"/></g>' + report("two", t, $); }
+function three(t, $) { const D = direct($, t); return $.rect(0, 0, $.W, $.H, { fill: "#102018" }) + D.headline("The *end*", { box: D.safe, size: 220 * D.k }).draw({ at: -2 }) + '<title>' + D.tween([[-2, 0], [-1, 10, "linear"]]) + '</title>' + report("three", t, $); }
+`;
+const PIECE = `${SCENES}
+function frame(t, $) {
+  const D = direct($, t);
+  return D.scenes([{ id: "one", dur: 3, draw: one }, { id: "two", dur: 4, draw: two, in: "push" }, { id: "three", dur: 3, draw: three, in: { kind: "through", dur: 1 } }]);
+}`;
+const reports = (svg: string): Array<{ name: string; t: number; dur: number; scene: { id: string; index: number; count: number; start: number; dur: number; coming: number; going: boolean } }> =>
+  [...svg.matchAll(/<desc>([\s\S]*?)<\/desc>/g)].map((m) => JSON.parse(m[1]!.replace(/&quot;/g, '"').replace(/&amp;/g, "&")));
+const pieceOf = (code: string, opts: Parameters<typeof openSession>[1] = {}) => openSession(customItem(code, { id: "piece", placement: "full" }), { aspect: "16:9", ...opts });
+
+describe("a long piece is one program of scenes", () => {
+  it("lays its scenes end to end and is as long as they are together, when nobody gives a length", async () => {
+    const s = await pieceOf(PIECE);
+    try {
+      expect(s.built.duration).toBe(10);
+      expect(s.scenes.map((c) => [c.id, c.start, c.end, c.kind, c.mix])).toEqual([["one", 0, 3, "cut", 0], ["two", 3, 7, "push", 0.5], ["three", 7, 10, "through", 1]]);
+      expect(scenesLength(s.scenes)).toBe(10);
+      expect(soloOf(s.scenes, 1)).toEqual({ from: 3.5, to: 7 });
+      expect(scenesText(s.scenes)).toMatch(/3 scenes · 10\.0 s/);
+      // Every frame says what the piece is made of, and none of it warns.
+      const f = s.runner.frame(5);
+      expect(scenesOf(f.svg)).toEqual(s.scenes);
+      expect(f.warnings).toEqual([]);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("says so when a length is given that is not its scenes'", async () => {
+    const s = await pieceOf(PIECE, { duration: 6 });
+    try {
+      expect(s.built.duration).toBe(6);
+      expect(s.runner.frame(1).warnings.join(" ")).toMatch(/its scenes run 10 s and the graphic is 6 s long/);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("runs each scene on its own clock: time from 0, its own length, where it is in the piece", async () => {
+    const s = await pieceOf(PIECE);
+    try {
+      const [r] = reports(s.runner.frame(5).svg);
+      expect(r).toMatchObject({ name: "two", t: 2, dur: 4, scene: { id: "two", index: 1, count: 3, start: 3, dur: 4, coming: 1, going: false } });
+      // The last frame of the piece belongs to its last scene.
+      expect(reports(s.runner.frame(10).svg).map((x) => [x.name, x.t])).toEqual([["three", 3]]);
+      // A negative time in a scene counts back from that scene's end: keys at -2 and -1 of a 3 s scene are at 1 and 2 s of it.
+      const keyed = (t: number) => Number(/<title>([^<]*)<\/title>/.exec(s.runner.frame(7 + t).svg)![1]);
+      expect([keyed(1), keyed(1.5), keyed(2.4)]).toEqual([0, 5, 10]);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("mixes a scene in over the last frame of the one before it", async () => {
+    const s = await pieceOf(PIECE);
+    try {
+      // 0.25 s into a 0.5 s push: both scenes, the outgoing one held at its end, each moved half the frame.
+      const mid = reports(s.runner.frame(3.25).svg);
+      expect(mid.map((x) => [x.name, x.t, x.scene.going])).toEqual([["one", 3, true], ["two", 0.25, false]]);
+      expect(mid[1]!.scene.coming).toBeCloseTo(0.5, 5);
+      const svg = s.runner.frame(3.25).svg;
+      expect(svg).toMatch(/<g transform="translate\(-960 0\)">/);
+      expect(svg).toMatch(/<g transform="translate\(960 0\)">/);
+      // Once it is in, the scene is alone.
+      expect(reports(s.runner.frame(3.6).svg).map((x) => x.name)).toEqual(["two"]);
+      // Through black: at its middle neither scene shows.
+      expect(s.runner.frame(7.5).svg).toMatch(/fill="#000000"/);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("takes a transition of your own, a default for scenes that name none, and keeps what is drawn outside the scenes", async () => {
+    const code = `${SCENES}
+function frame(t, $) {
+  const D = direct($, t);
+  const mine = (p, going, coming, info) => '<g data-mine="' + info.from + ">" + info.to + ":" + p.toFixed(2) + '">' + going + coming + "</g>";
+  return '<rect id="under"/>' + D.scenes([{ id: "one", dur: 2, draw: one }, { id: "two", dur: 2, draw: two }, { id: "three", dur: 2, draw: three, in: mine }], { in: "wipe" }) + '<rect id="over"/>';
+}`;
+    const s = await pieceOf(code);
+    try {
+      expect(s.scenes.map((c) => [c.kind, c.mix])).toEqual([["cut", 0], ["wipe", 0.5], ["custom", 0.6]]);
+      expect(s.runner.frame(2.25).svg).toMatch(/clip-path="url\(#mgcut\d+\)"/);
+      const f = s.runner.frame(4.3).svg;
+      expect(f).toMatch(/data-mine="two>three:0\.50"/);
+      expect(f.startsWith('<rect id="under"/>')).toBe(true);
+      expect(f.endsWith('<rect id="over"/>')).toBe(true);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("knows every transition by name, and each one draws", async () => {
+    expect(Object.keys(CUT_NOTES).sort()).toEqual([...CUT_KINDS].sort());
+    expect(await probe<string[]>("return D.cuts;")).toEqual([...CUT_KINDS]);
+    const code = `function frame(t, $) {
+  const D = direct($, t), kinds = D.cuts.filter((k) => k !== "cut"), i = Math.min(kinds.length - 1, Math.floor(t)), p = t - Math.floor(t);
+  const a = $.rect(0, 0, $.W, $.H, { fill: "#16324F" }) + $.text("GOING", { x: 200, y: 400, size: 200, fill: "#fff" });
+  const b = $.rect(0, 0, $.W, $.H, { fill: "#F4B942" }) + $.text("COMING", { x: 200, y: 400, size: 200, fill: "#111" });
+  return D.mix({ kind: kinds[i], color: "accent", at: [600, 300], direction: i % 2 ? "up" : "right" }, p, a, b);
+}`;
+    const s = await openSession(customItem(code, { placement: "full", duration: CUT_KINDS.length }), { aspect: "16:9" });
+    try {
+      for (let i = 0; i < CUT_KINDS.length - 1; i++) for (const p of [0.08, 0.5, 0.93]) {
+        const f = s.runner.frame(i + p);
+        expect(f.warnings, `${CUT_KINDS[i + 1]} at ${p}`).toEqual([]);
+        const doc = frameDocument(s.built.program, f, 320, 180);
+        const png = new Resvg(doc, { font: { fontFiles: fontFilesForDocument(doc), loadSystemFonts: false }, fitTo: { mode: "width", value: 320 } }).render();
+        expect(png.width, `${CUT_KINDS[i + 1]} at ${p}`).toBe(320);
+      }
+    } finally {
+      await closeSession(s);
+    }
+    // A name it does not know is reported, and fades.
+    const odd = await draw('return D.mix("nope", 0.5, "<rect/>", "<circle/>");');
+    expect(odd.warnings.join(" ")).toMatch(/"nope" is not a transition/);
+    expect(odd.svg).toBe('<rect/><g opacity="0.5"><circle/></g>');
+  }, 120_000);
+
+  it("is heard on the piece's clock: a scene's moves at their second of the piece, and every transition as it starts", async () => {
+    const s = await pieceOf(PIECE);
+    try {
+      const marks = s.runner.trace(30).marks as TraceMark[];
+      const at = (kind: string) => marks.filter((m) => m[0] === kind).map((m) => Math.round(m[1] * 100) / 100);
+      // "two" starts at 3 s: its pop at 1.5 s of its own time is at 4.5 s, its pose that starts moving at 0.5 s at 3.5 s.
+      expect(at("pop")).toContain(4.5);
+      expect(at("enter")).toEqual(expect.arrayContaining([3, 3.5]));
+      // The fade through black into "three" is a breath at 7 s.
+      expect(at("fade")).toContain(7);
+      // Nothing is left on the scene's own clock.
+      expect(at("pop")).not.toContain(1.5);
+    } finally {
+      await closeSession(s);
+    }
+  });
+
+  it("holds a scene's parts to the cut unless the scene plays its exits, and moves one scene's named moment", async () => {
+    const part = (extra: string) => `
+function a(t, $) { const D = direct($, t); const T = D.seq({ wait: 1, show: 1 }, 0); return D.part("card", { at: T.show, in: "fade" }, $.rect(100, 100, 400, 300, { fill: "#fff" })) + "<desc>" + T.show + "</desc>"; }
+function frame(t, $) { const D = direct($, t); return D.scenes([{ id: "a", dur: 3, draw: a${extra} }, { id: "b", dur: 2, draw: (t, $) => $.rect(0, 0, 10, 10, { fill: "#000" }) }]); }`;
+    const held = await pieceOf(part(""));
+    const leaving = await pieceOf(part(", exit: true"));
+    const moved = await pieceOf(part(""), { beats: { "a.show": 2.2 } });
+    try {
+      // Just before the cut: held, the card is there and whole; with exits, it has gone.
+      expect(held.runner.frame(2.97).svg).toContain('width="400"');
+      expect(held.runner.frame(2.97).svg).not.toMatch(/opacity="0\.\d/);
+      expect(leaving.runner.frame(2.97).svg).not.toContain('width="400"');
+      expect(held.runner.frame(1.5).svg).toContain("<desc>1</desc>");
+      expect(moved.runner.frame(1.5).svg).toContain("<desc>2.2</desc>");
+    } finally {
+      await closeSession(held);
+      await closeSession(leaving);
+      await closeSession(moved);
+    }
+  });
+
+  it("is checked scene by scene, and as a whole for how it is staged", async () => {
+    // Four scenes that are each a small card in the middle of an empty frame, then one whose line runs past the frame's edge.
+    const small = (name: string) => `function ${name}(t, $) { const D = direct($, t); return D.stage() + $.rect($.W / 2 - 200, $.H / 2 - 120, 400, 240, { fill: "#F4F5F8", r: 20 }); }`;
+    const code = `${small("a")}\n${small("b")}\n${small("c")}\n${small("d")}
+function e(t, $) { const D = direct($, t); return D.stage() + $.text("This line runs past the edge", { x: $.W - 1000, y: 400, size: 90, fill: "#fff" }); }
+function frame(t, $) { const D = direct($, t); return D.scenes([{ id: "a", dur: 2, draw: a }, { id: "b", dur: 2, draw: b, in: "fade" }, { id: "c", dur: 2, draw: c, in: "fade" }, { id: "d", dur: 2, draw: d, in: "fade" }, { id: "e", dur: 2, draw: e, in: "fade" }]); }`;
+    const rep = await checkItem(customItem(code, { id: "piece", placement: "full" }), { aspects: ["16:9"] });
+    const a = rep.aspects[0]!;
+    expect(a.errors).toEqual([]);
+    expect(a.scenes?.map((c) => c.id)).toEqual(["a", "b", "c", "d", "e"]);
+    // A finding is named for its scene and timed on the piece's clock.
+    const off = a.layout.filter((f) => f.code === "text_off_frame" || f.code === "text_past_edge");
+    expect(off.length).toBeGreaterThan(0);
+    for (const f of off) {
+      expect(f.message.startsWith("e: ")).toBe(true);
+      expect(f.at).toBeGreaterThan(8);
+    }
+    expect(a.staging?.filter((d) => d.code === "small_in_frame").map((d) => d.scenes[0])).toEqual(expect.arrayContaining(["a", "b", "c"]));
+    expect(a.staging?.find((d) => d.code === "same_staging")?.scenes).toEqual(["a", "b", "c", "d"]);
+    // Staged scenes say nothing.
+    const fine = await checkItem(customItem(PIECE, { id: "piece", placement: "full" }), { aspects: ["16:9"] });
+    expect(fine.aspects[0]!.staging?.filter((d) => d.code === "same_staging")).toEqual([]);
+  }, 120_000);
+
+  it("shows every scene and every transition on a sheet", async () => {
+    const s = await pieceOf(PIECE);
+    try {
+      const times = sceneSheetTimes(s.scenes);
+      expect(times.map((x) => x.label)).toEqual(["one", "one", "into two", "two", "two", "into three", "three", "three"]);
+      for (const [i, x] of times.entries()) if (i) expect(x.t).toBeGreaterThan(times[i - 1]!.t);
+      // With no room for all of it, every scene settled comes first.
+      expect(sceneSheetTimes(s.scenes, 3).map((x) => x.label)).toEqual(["one", "two", "three"]);
+    } finally {
+      await closeSession(s);
+    }
+  });
+});
+
+describe("a program's pictures in its spec", () => {
+  it("names them, finds them beside the spec, and says when one is missing or an item is given them", () => {
+    const dir = mkdtempSync(join(tmp, "spec-"));
+    writeFileSync(join(dir, "piece.js"), 'function frame(t, $) { return $.image("shot", 0, 0, $.W, $.H); }');
+    writeFileSync(join(dir, "shot.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#f00"/></svg>');
+    writeFileSync(join(dir, "piece.volito.json"), JSON.stringify({ volito: 1, program: "piece.js", placement: "full", images: { shot: "shot.svg", far: "https://example.com/a.png" } }));
+    const loaded = loadSpecFile(join(dir, "piece.volito.json"));
+    const item = customItem('function frame(t, $) { return ""; }', { placement: "full" });
+    expect(specToOptions(loaded, item).images).toEqual({ shot: join(dir, "shot.svg"), far: "https://example.com/a.png" });
+    expect(validateSpec(loaded.spec, { dir: loaded.dir }).errors).toEqual([]);
+    writeFileSync(join(dir, "gone.volito.json"), JSON.stringify({ volito: 1, program: "piece.js", images: { shot: "nope.png" } }));
+    expect(validateSpec(loadSpecFile(join(dir, "gone.volito.json")).spec, { dir }).errors.map((e) => e.path)).toEqual(["images.shot"]);
+    expect(parseSpec({ volito: 1, item: "essentials/lower-third", images: { a: "a.png" } }).errors.map((e) => e.path)).toEqual(["images"]);
+  });
+});
+
+describe("films and Moments are archived", () => {
+  const cli = join(import.meta.dirname, "../dist/cli.js");
+  const run = (args: string[], cwd: string) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", cwd });
+
+  it("ships no Moments pack, and no item that calls itself a moment", () => {
+    expect(lib.packs.map((p) => p.id)).not.toContain("moments");
+    expect(lib.items.filter((i) => "moment" in i)).toEqual([]);
+    expect(() => findItem("moments/stat-punch", lib)).toThrow();
+  });
+
+  it("tells an agent over MCP to write the piece, and offers nothing ready-made to build one from", async () => {
     const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
     const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
     const { createMcpServer } = await import("../src/mcp.js");
@@ -485,72 +564,74 @@ describe("an agent over MCP is told to write the film", () => {
     const client = new Client({ name: "test", version: "1" });
     await Promise.all([server.connect(a), client.connect(b)]);
     try {
-      expect((await client.listTools()).tools.map((t) => t.name)).toEqual(expect.arrayContaining(["motion_film", "motion_scene"]));
-      expect(client.getInstructions()).toMatch(/WRITE its scenes/);
+      const tools = (await client.listTools()).tools.map((t) => t.name);
+      for (const gone of ["motion_film", "motion_scene", "motion_moments", "motion_moment"]) expect(tools).not.toContain(gone);
+      const says = client.getInstructions() ?? "";
+      expect(says).toMatch(/is written, never assembled/);
+      expect(says).toMatch(/D\.scenes\(/);
+      expect(says).not.toMatch(/Moments|motion_film|film file/);
       const textOf = (r: unknown) => ((r as { content: Array<{ type: string; text?: string }> }).content.find((c) => c.type === "text")?.text ?? "");
-      const demo = textOf(await client.callTool({ name: "motion_scene", arguments: { kind: "demo" } }));
-      expect(demo).toMatch(/const D = direct\(\$, t\)/);
-      expect(demo).toMatch(/D\.camera\(/);
-      const from = textOf(await client.callTool({ name: "motion_scene", arguments: { from: "moments/stat-punch" } }));
-      expect(from).toMatch(/moments\/stat-punch — its source/);
-      expect(from).toMatch(/function frame\(t, \$\)/);
       const api = textOf(await client.callTool({ name: "motion_api", arguments: {} }));
-      for (const call of ["direct($, t)", "D.camera(", "D.tween(", "D.pose(", "D.headline(", "D.ui.timeline("]) expect(api).toContain(call);
+      for (const call of ["direct($, t)", "D.camera(", "D.tween(", "D.pose(", "D.headline(", "D.ui.timeline(", "D.scenes(", "D.mix("]) expect(api).toContain(call);
+      for (const kind of CUT_KINDS) expect(api).toContain(kind);
     } finally {
       await client.close();
       await server.close();
     }
   });
+
+  it.skipIf(!existsSync(cli))("says where they went: the old commands, a film file", () => {
+    const dir = mkdtempSync(join(tmp, "gone-"));
+    for (const cmd of ["film", "moments", "moment", "timeline", "scene"]) {
+      const r = run([cmd, "x"], dir);
+      expect(r.status, cmd).not.toBe(0);
+      expect(r.stderr, cmd).toMatch(/archived in Volito 0\.9/);
+    }
+    writeFileSync(join(dir, "film.json"), JSON.stringify({ volito: 1, scenes: [{ item: "essentials/title-card" }] }));
+    const film = run(["render", "film.json"], dir);
+    expect(film.status).not.toBe(0);
+    expect(film.stderr).toMatch(/is a film file/);
+    expect(run(["--help"], dir).stdout).not.toMatch(/Moments|film\.json|volito film|volito moment|timeline </);
+  }, 60_000);
+
+  it.skipIf(!existsSync(cli))("checks a piece from the command line, scene by scene, at the length of its scenes", () => {
+    const dir = mkdtempSync(join(tmp, "piece-"));
+    writeFileSync(join(dir, "piece.js"), PIECE);
+    const r = run(["check", "piece.js", "--aspect", "16:9"], dir);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/3 scenes · 10\.0 s/);
+    expect(r.stdout).toMatch(/two .* push 0\.5 s/);
+  }, 60_000);
 });
 
-describe("scenes of your own, started from the command line", () => {
-  const cli = join(import.meta.dirname, "../dist/cli.js");
-  const run = (args: string[], cwd: string) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", cwd });
-
-  it("starts every kind of scene clean at every shape: no error, no layout warning", async () => {
-    expect([...SCENE_KINDS].sort()).toEqual(readdirSync(join(packsDir(), "..", "templates", "scene")).map((f) => f.replace(/\.js$/, "")).sort());
-    for (const kind of SCENE_KINDS) {
-      const code = readFileSync(join(packsDir(), "..", "templates", "scene", `${kind}.js`), "utf8");
-      expect(code).toMatch(/VOLITO SCENE TEMPLATE/);
-      const rep = await checkItem(customItem(code, { id: kind, placement: "full", duration: 6 }), { aspects: ["16:9", "9:16", "1:1", "4:5"] });
-      for (const a of rep.aspects) {
-        expect(a.errors, `${kind} at ${a.aspect}`).toEqual([]);
-        expect(a.warnings, `${kind} at ${a.aspect}`).toEqual([]);
-        expect(a.layout.filter((f) => f.level === "warning").map((f) => `${f.code}: ${f.message}`), `${kind} at ${a.aspect}`).toEqual([]);
-      }
+describe("a long program", () => {
+  it("is allowed: a piece of many scenes is far past one graphic's size", async () => {
+    // Forty scene functions of real code, about 80 000 characters together.
+    let code = "";
+    for (let i = 0; i < 40; i++) code += `function s${i}(t, $) { const D = direct($, t), k = D.k; const boxes = D.grid(D.safe, 4, 3, 20 * k); let m = D.stage({ light: [${(i % 10) / 10}, 0.4] }); for (let j = 0; j < boxes.length; j++) { const b = boxes[j]; m += D.pose({ y: [[0.1 + j * 0.05, 60 * k], [0.6 + j * 0.05, 0, "expo"]], op: [[0.1 + j * 0.05, 0], [0.4 + j * 0.05, 1]], box: b, sound: false }, $.rect(b.x, b.y, b.w, b.h, { fill: j % 2 ? $.c.surface : $.c.accent, r: 18 * k })); } /* ${"scene ".repeat(240)} */ return m + D.headline("Scene ${i} of *forty*", { box: D.inset(D.safe, 80 * k), size: 150 * k }).draw({ at: 0.3 }); }\n`;
+    code += `function frame(t, $) { const D = direct($, t); return D.scenes([${Array.from({ length: 40 }, (_, i) => `{ id: "s${i}", dur: 2, draw: s${i}${i ? ', in: "fade"' : ""} }`).join(", ")}]); }`;
+    expect(code.length).toBeGreaterThan(80_000);
+    const s = await pieceOf(code);
+    try {
+      expect(s.built.duration).toBe(80);
+      expect(s.scenes).toHaveLength(40);
+      expect(s.runner.frame(61).svg).toContain("forty");
+    } finally {
+      await closeSession(s);
     }
-  }, 240_000);
-
-  it("the first scene opens, the last closes, the middle shows and proves", () => {
-    expect([0, 1, 2, 3, 4].map((i) => sceneKindAt(i, 5))).toEqual(["open", "demo", "proof", "demo", "close"]);
-    expect(sceneKindAt(0, 1)).toBe("open");
+    expect(() => customItem(`function frame(t, $) { return "${"x".repeat(400_001)}"; }`)).toThrow(/keep it under 400000/);
   });
+});
 
-  it.skipIf(!existsSync(cli))("film --own writes a film and a program for each scene; scene adds one, or opens a library graphic's source", () => {
-    const dir = mkdtempSync(join(tmp, "own-"));
-    const made = run(["film", "--own", "hook", "demo", "numbers=proof", "close", "--out", "film.json"], dir);
-    expect(made.status, made.stderr).toBe(0);
-    expect(made.stdout).toMatch(/scenes\/hook\.js \(open/);
-    expect(made.stdout).toMatch(/scenes\/numbers\.js \(proof/);
-    const film = JSON.parse(readFileSync(join(dir, "film.json"), "utf8")) as { scenes: Array<Record<string, unknown>> };
-    expect(film.scenes.map((s) => s.program)).toEqual(["scenes/hook.js", "scenes/demo.js", "scenes/numbers.js", "scenes/close.js"]);
-    expect(run(["film", "--own", "hook", "--out", "film.json"], dir).status).not.toBe(0); // it does not write over a film
-    // The new film is valid, and says its scenes are still templates.
-    const checked = run(["validate", "film.json"], dir);
-    expect(checked.status, checked.stdout + checked.stderr).toBe(0);
-    expect(checked.stdout).toMatch(/still the starting template/);
-    // One more scene of its own, then a library graphic's source.
-    const one = run(["scene", "ask", "--kind", "demo"], dir);
-    expect(one.status, one.stderr).toBe(0);
-    expect(existsSync(join(dir, "scenes/ask.js"))).toBe(true);
-    const from = run(["scene", "stat", "--from", "moments/stat-punch"], dir);
-    expect(from.status, from.stderr).toBe(0);
-    expect(existsSync(join(dir, "scenes/stat/frame.js"))).toBe(true);
-    expect(JSON.parse(readFileSync(join(dir, "scenes/stat/item.json"), "utf8")).id).toBe("stat");
-    const after = JSON.parse(readFileSync(join(dir, "film.json"), "utf8")) as { scenes: Array<Record<string, unknown>> };
-    expect(after.scenes.slice(-2)).toEqual([{ id: "ask", program: "scenes/ask.js", placement: "full", duration: 7 }, { id: "stat", item: "scenes/stat" }]);
-    expect(run(["scene", "ask"], dir).status).not.toBe(0); // nor over a scene
-    expect(run(["scene", "x", "--kind", "nope"], dir).stderr).toMatch(/--kind is one of/);
-    expect(run(["validate", "film.json"], dir).status).toBe(0);
-  }, 120_000);
+describe("the sound of a long piece", () => {
+  it("keeps its cues: the ceiling is a graphic's for a graphic, and grows with the length of a piece", async () => {
+    const { cuesFromMarks } = await import("../src/sound.js");
+    // A pop every 0.4 s: 150 of them over a minute, none close enough to be a run of ticks.
+    const marks = Array.from({ length: 150 }, (_, i) => ["pop", i * 0.4, null, null, 1] as unknown as TraceMark);
+    expect(cuesFromMarks(marks, 60)).toHaveLength(150);
+    // Ticks are what is thinned when there are too many: 300 letters over 12 s come down to the ceiling of 60.
+    const letters = Array.from({ length: 300 }, (_, i) => ["letter", i * 0.04, null, null, 1] as unknown as TraceMark);
+    expect(cuesFromMarks(letters, 12).length).toBeLessThanOrEqual(61);
+    expect(cuesFromMarks(letters, 60).length).toBeGreaterThan(100);
+  });
 });

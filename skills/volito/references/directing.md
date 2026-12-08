@@ -1,14 +1,14 @@
-# Directing: a film's scenes, written
+# Directing: a piece you write, scene by scene
 
-A library graphic is a finished shot. A film made only of them, with new words dropped in, looks like every
-other film made of them: the same block in the middle of the same ground, twelve times. A film that looks made
-for its subject is written scene by scene. This is how.
+A pack item is a finished graphic for a standard job. A video about a subject made of them, with new words
+dropped in, looks like every other video made that way: the same block in the middle of the same ground,
+twelve times. A piece that looks made for its subject is written scene by scene, as one program. This is how.
 
 ## Before any code
 
 1. **What is specific to this subject?** Its real screen (ask for screenshots, or draw it from the product's
-   own layout and words), its real numbers, its own example. Read the site: its headline is usually the film's
-   last line, its hero example is usually the film's demo. Nothing invented: no numbers, customers, quotes or
+   own layout and words), its real numbers, its own example. Read the site: its headline is usually the piece's
+   last line, its hero example is usually the demo. Nothing invented: no numbers, customers, quotes or
    logos that are not theirs.
 2. **A storyboard, one line a scene.** What is on screen, where it sits, what moves, how it hands over.
 
@@ -22,23 +22,50 @@ for its subject is written scene by scene. This is how.
 
 3. **Check it against these before writing:** no two scenes in a row staged the same way; something big in
    every frame; a camera move where a cut would have been; one idea a scene; the product visible for at least
-   a third of the film; the last scene one thing to do.
+   a third of the piece; the last scene one thing to do.
 
-## Start
+## The program
 
-```bash
-volito film --own hook ask modes numbers close --out film.json    # film.json + scenes/<name>.js each
-volito scene captions --kind proof                                # add one: open | demo | proof | close
-volito scene stat --from moments/stat-punch                       # a library graphic's source, yours to change
+One file. The piece's scenes are functions; `frame` puts them in order. Nobody passes a length: the piece is as
+long as its scenes together.
+
+```js
+// launch.js
+function frame(t, $) {
+  const D = direct($, t);
+  return D.scenes([
+    { id: "hook", dur: 5.4, draw: hook },
+    { id: "ask", dur: 10.2, draw: ask, in: "zoom" },
+    { id: "modes", dur: 7.6, draw: modes, in: { kind: "push", direction: "up" } },
+    { id: "numbers", dur: 7.2, draw: numbers, in: "whip" },
+    { id: "close", dur: 7, draw: close, in: { kind: "through", dur: 0.8 } },
+  ]);
+}
+
+// What several scenes share is a function too: the product's window, drawn once.
+function appWindow(D, $, box, o) { … return { m, body, … }; }
+
+function hook(t, $) {            // a frame function like any other: t starts at 0, $.dur is 5.4
+  const D = direct($, t), k = D.k;
+  …
+  return D.stage({ light: [0.2, 0.3] }) + …;
+}
 ```
 
-Each starting scene is a staged, working scene of its kind — an opener, a product demo, figures, a close — to
-rewrite, not to keep: `volito validate` reminds you while a scene is still its template.
+```bash
+volito check launch.js                      # every scene audited, and how the piece is staged
+volito sheet launch.js --out sheet.png      # LOOK: every scene settled, every transition mid-way
+volito still launch.js --t 9.4 --out f.png  # one frame at full size: is anything small?
+volito render launch.js --from 8 --to 12 --out part.mp4   # one stretch, to see a move
+volito render launch.js --sound --bed Dm --out launch.mp4
+```
+
+Write and look at one scene at a time: comment the others out of the list, or `--from` / `--to` its stretch.
 
 ## The director's kit
 
-A scene program asks for it and everything is on what comes back. Times are scene seconds (negative counts back
-from the end); sizes are canvas px — multiply by `D.k` so 9:16 and 16:9 read the same.
+A scene asks for it and everything is on what comes back. Times are scene seconds (negative counts back from the
+scene's end); sizes are canvas px — multiply by `D.k` so 9:16 and 16:9 read the same.
 
 ```js
 function frame(t, $) {
@@ -52,7 +79,7 @@ function frame(t, $) {
 
 | | |
 |---|---|
-| `D.seq({ title: 1.2, type: 1.8, send: 0.5 }, 0.2)` | named moments laid end to end → `{ title: 0.2, type: 1.4, send: 3.2, end: 3.7 }`. A film retimes one with the scene's `"beats"` |
+| `D.seq({ title: 1.2, type: 1.8, send: 0.5 }, 0.2)` | named moments laid end to end → `{ title: 0.2, type: 1.4, send: 3.2, end: 3.7 }`. `--beat ask.type=2` moves one of the scene "ask" without touching the code |
 | `D.tween([[0, 0], [0.6, 1, "out"], [3, 1], [3.4, 0, "in"]])` | any value over time. A key is `[time, value, ease]`; the ease is how it arrives. Values: a number, a point or any list of numbers, a box, a `"#hex"` colour |
 | `D.p(a, b, ease)` | eased progress 0–1 through `[a, b]` |
 | `D.stagger(i, n, { each: 0.06, from: "start" \| "end" \| "center" \| "edges" \| "random" })` | the delay of item i of n |
@@ -93,7 +120,9 @@ boxes, it is seen through: any wipe you can describe. Its first move is heard (`
   into the window, a mark that travels to its corner.
 - `D.along(points, p)` → `[x, y, angle]` — a place on a route, by distance. Anything can ride it.
 - `D.part(name, { at, in: "pop", … }, markup)` and `D.text(name, { … }, str)` are the motion kit's parts: every
-  move, mood and seed works on them, and a film's `"motion"` for the scene reaches them by name.
+  move, mood and seed works on them, and `--motion name.in=…` reaches them by name.
+- `D.mix(how, p, going, coming)` changes one piece of markup into another the way a transition does (below):
+  a card that burns into the next, a screen that flips to its other state.
 
 ### The camera
 
@@ -120,8 +149,8 @@ every held shot so no frame is ever quite still. One move at a time, and let it 
 
 `D.stage({ light: [0.7, 0.3], depth: "grid" })` — the brand's ground, lit from a point (fractions of the frame;
 key it and the light moves: `light: [[0, [0.2, 0.3]], [6, [0.4, 0.5]]]`), `depth` `"rings" | "grid" | "beams" |
-"arcs" | "none"`, `tone`, `strength`, `vignette`. Keep one ground across the film and move the light between
-scenes: the film stays one place. Under a window that fills the frame, `depth: "none"`.
+"arcs" | "none"`, `tone`, `strength`, `vignette`. Keep one ground across the piece and move the light between
+scenes: it stays one place. Under a window that fills the frame, `depth: "none"`.
 
 ### Type
 
@@ -153,53 +182,75 @@ Draw the subject's own screen — its layout, its words — not a generic dashbo
 | `D.ui.progress` · `toggle` · `tabs` · `toast` · `key` · `wave` · `skeleton` | bars, switches, tabs, a note that slides in, key caps, sound, stand-in text |
 | `D.cursor([{ at: 1, to: [x, y] }, { at: 2.2, to: button, press: true }], { hideAt })` | a pointer that travels and presses; it reaches each stop AT its time |
 | `D.tick(at, cx, cy, size)` · `D.tickBadge(at, cx, cy, r)` | a tick that draws; a ring that fills with one |
-| `D.logo(name, box)` · `D.image("screen", box)` | the film's pictures: `"images": { "logo": "logo.svg", "screen": "shot.png" }` |
+| `D.logo(name, box)` · `D.image("screen", box)` | the piece's pictures: `--image screen=shot.png`, or `"images": { "logo": "logo.svg", "screen": "shot.png" }` in its spec |
 
 Everything a kit piece returns has its box, so the next thing — a pointer's target, the camera's framing — is
 measured, never guessed.
 
-## Shared code and pictures
+## Scenes and the cuts between them
 
-The product's screen is usually drawn once and used in several scenes. Put it in one file and name it in the
-film; every scene program gets it:
-
-```json
-{ "volito": 1, "style": "DESIGN.md", "shared": "scenes/shared.js",
-  "images": { "logo": "assets/logo.svg", "shot": "assets/editor.png" },
-  "scenes": [ { "id": "ask", "program": "scenes/ask.js", "placement": "full", "duration": 10 } ] }
+```js
+D.scenes([
+  { id: "hook", dur: 5.4, draw: hook },
+  { id: "ask", dur: 10.2, draw: ask, in: "zoom" },
+  { id: "close", dur: 7, draw: close, in: { kind: "iris", dur: 0.7, at: D.center(button) } },
+], { in: "fade" });                       // the transition for scenes that name none (a cut, when you say nothing)
 ```
 
-`shared.js` holds function declarations only (`function appWindow(D, $, box, o) { … return { m, body, … }; }`).
+- A scene's `in` is how it comes in: a name, `{ kind, dur, direction: "left" | "right" | "up" | "down", color:
+  "#hex" | "accent", at: [x, y] }`, or your own `(p, going, coming) => markup`. It plays over the scene's first
+  moments while the one before holds its last frame, so every scene keeps its whole length.
+- The names: `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` · reveals `diagonal`, `clock`,
+  `diamond`, `blinds`, `doors`, `grid`, `halftone` · moves `uncover`, `zoom-out`, `swap`, `spin`, `flip`, `cube`,
+  `fall`, `elastic`, `whip`, `split`, `shatter` · light and focus `through`, `blur`, `zoom-blur`, `light-leak` ·
+  noise `dissolve`, `burn`, `glitch`, `chromatic`, `warp`, `ripple`, `swirl`, `thermal`, `lens`.
+- **Pick the cut for what the two scenes are doing**: a `zoom` when one ends by pushing in and the next opens
+  close, a `push` between two halves of an argument, `through` before the close. Scenes that share a ground and
+  hand over by their own motion want a plain `fade` or a `cut`. One showy transition a piece, not one a cut.
+- **Inside a scene everything is on its own clock.** `t` starts at 0, `$.dur` is the scene's length, negative
+  times count back from its end. Parts hold to the cut; `exit: true` on a scene lets them play their exits.
+  `$.scene` is `{ id, index, count, start, dur, coming, going }` (`coming` runs 0–1 while it comes in).
+- **What you draw outside `D.scenes` stays through every cut**: one ground under all of it
+  (`D.stage() + D.scenes([...])`, with scenes that draw none), a mark in a corner, a progress line.
+- **Something that carries across a cut** is drawn by both scenes in the same place, or outside the scenes:
+  the window the first scene ends on is the window the second opens on, and a `cut` between them is invisible.
+
+## Pictures and the recipe
+
+Screenshots and logos come by name: `--image screen=shot.png` on the command line, `D.image("screen", box)` in
+the scene (8 a piece). When the piece is right, keep it as a spec beside its program:
+
+```json
+{ "volito": 1, "program": "launch.js", "placement": "full", "aspect": "16:9", "style": "DESIGN.md",
+  "images": { "logo": "assets/logo.svg", "screen": "assets/editor.png" }, "sound": { "bed": "Dm" } }
+```
+
+`volito render launch.volito.json --out launch.mp4` then renders the same piece anywhere, and `--aspect 9:16`
+re-lays every scene for vertical (check the sheet again: wide and tall want different layouts).
 
 ## Sound
 
-Poses, camera moves, typing, presses and ticks are heard without asking: `--sound` reads the motion. For a
-scene's own design, define `function sound($) { return { cues: [...] }; }` beside `frame` (see `volito api`).
-One bed for the film (`"sound": { "bed": "Dm" }`).
+Poses, camera moves, typing, presses, ticks and every transition are heard without asking: `--sound` reads the
+motion, each scene's at its own second of the piece. For your own design, define `function sound($) { return
+{ cues: [...] }; }` beside `frame` (see `volito api`). One bed for the piece (`--bed Dm`).
 
-## Check, look, fix
-
-```bash
-volito check film.json     # every scene's own check and layout audit, and the film's staging
-volito sheet film.json     # LOOK at it: every scene and every transition
-volito still film.json --t 9.4 --out frame.png      # one frame at full size: is anything small?
-volito render film.json --from 8 --to 12 --out part.mp4   # one stretch, to see a move
-```
-
-What the film check adds to the layout audit:
+## What the check says about the whole piece
 
 | It says | It means | Do |
 |---|---|---|
-| "N of M scenes are library graphics exactly as they ship" | the film is a cut of stock passages | write the scenes that carry the subject; direct the rest |
-| "takes 40 % of the frame's width … small in an empty frame" | the scene's content is small | bigger, or a `camera` that comes closer |
+| "takes 40 % of the frame's width … small in an empty frame" | the scene's content is small | bigger, or a camera that comes closer |
 | "5 scenes in a row are each a block centred in the frame" | every scene is staged the same | sides, a close-up, a full screen, a travelling camera |
-| "is still the starting template" | a scaffold was never rewritten | write it |
+| "its scenes run 31 s and the graphic is 4 s long" | a length was given that is not the scenes' | leave `--duration` (and the spec's `duration`) out |
+| a layout finding that starts with a scene's name | that scene, at that second of the piece | fix it there; `volito still --t` shows the frame |
 
 ## What goes wrong
 
 | You see | Why | Fix |
 |---|---|---|
 | A part sits at its start pose for good | a key earlier than you meant: keys are read in time order | check the times (`D.seq` names start at its second argument, not at 0) |
+| A scene never shows | the one before it is longer than you think, or its `draw` returns nothing | `volito check` prints every scene's stretch; a `draw` must `return` its markup |
+| The whole piece is 4 s long | `--duration 4` or a `"duration"` in the spec | leave the length out: it is read from the scenes |
+| A scene's first second is hidden | its transition plays over it | start the scene's own motion after `$.scene` has come in, or shorten the transition's `dur` |
 | A camera push cuts a headline in half | the framed box is smaller than what must stay whole | frame the union (`D.union(head.box, win.box)`), or let the headline leave entirely |
 | A neighbour slides off as the camera leans | the lean is too far for the zoom | centre nearer the middle, or zoom less |
 | Text typed in a narrow field shows only its end | a one-line field scrolls | `wrap: true` and a field tall enough for the lines |

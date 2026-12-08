@@ -1,7 +1,7 @@
 /**
- * The editing session both document kinds share: one immutable state, edits planned as JSON patches, batches,
- * undo and redo, change events, autosave, template overrides and a live preview. A film or a Graphic spec
- * says which edits exist and what makes a document valid; everything else lives here.
+ * The editing session: one immutable state, edits planned as JSON patches, batches, undo and redo, change
+ * events, autosave, template overrides and a live preview. A kind of document (the Graphic spec) says which
+ * edits exist and what makes it valid; everything else lives here.
  */
 import { type Issue, EditError, diffOverrides } from "./fields.js";
 import type { Library } from "./library.js";
@@ -17,6 +17,13 @@ export interface ChangeEvent<T> {
   origin: Origin;
   /** The label given to the edit or batch, if any. */
   label?: string;
+}
+
+/** What validate() returns. */
+export interface ValidationReport {
+  ok: boolean;
+  errors: Issue[];
+  warnings: Issue[];
 }
 
 export interface PatchEvent {
@@ -55,16 +62,15 @@ export interface DocumentOptions<T = unknown> {
   history?: boolean | { limit?: number };
   /** Save after every change through this adapter. */
   persist?: PersistAdapter;
-  /** Where to save (film.json or graphic.json). */
+  /** Where to save (graphic.json). */
   persistPath?: string;
   /** How long to wait after a change before saving, ms (250). A burst of edits is one write. */
   persistDelay?: number;
-  /** The library the document's graphics come from: exact timelines and checks against real items. */
+  /** The library the document's graphic comes from: checks against the real item. */
   library?: Library;
   /**
-   * Template mode: sparse changes over the document you open, as dot paths ("scenes.hook.props.title": "…",
+   * Template mode: sparse changes over the document you open, as dot paths ("props.title": "…",
    * "style": "cobalt", null to remove). Later edits add to them; getOverrides() returns the set to store.
-   * Scenes stay as the template has them: adding, removing, moving and renaming scenes is refused.
    */
   overrides?: Record<string, unknown>;
   /** Show every change here (see playerPreview). */
@@ -309,7 +315,7 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
 
   private prepare(op: Op, from: T): { doc: T; patches: PatchOp[]; inverse: PatchOp[] } {
     if (!op || typeof op !== "object" || typeof op.type !== "string") throw new EditError("an edit is an object with a type", op);
-    if (this.overridesMode && this.structural(op)) throw new EditError(`${op.type} changes the template's scenes, which template mode keeps as they are`, op);
+    if (this.overridesMode && this.structural(op)) throw new EditError(`${op.type} changes the template's structure, which template mode keeps as it is`, op);
     const patches = this.plan(op, from);
     if (!patches.length) return { doc: from, patches, inverse: [] };
     let applied: { doc: T; inverse: PatchOp[] };

@@ -178,7 +178,8 @@ function direct($, t) {
   // ———————————————————————————————————————————————————————————— elements in motion
 
   var blurFilter = function (std) {
-    var q = Math.round(Math.min(80, std) * 2) / 2, id = "dfb" + String(q).replace(".", "_");
+    if (!D._fid) D._fid = $.uid("dfb");
+    var q = Math.round(Math.min(80, std) * 2) / 2, id = D._fid + "_" + String(q).replace(".", "_");
     if (!D._defs) D._defs = {};
     if (!D._defs[id]) { D._defs[id] = 1; $.def('<filter id="' + id + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + q + '"/></filter>'); }
     return id;
@@ -782,6 +783,341 @@ function direct($, t) {
     return { m: m, lanes: lanes, clip: function (i, j) { return boxes[i] && boxes[i][j]; }, x: xOf, ruler: ruler };
   };
   D.ui = ui;
+
+  // ———————————————————————————————————————————————————————————— scenes: a long piece in one program
+
+  var n4 = function (v) { return String(Math.round(v * 1e4) / 1e4); };
+  var eIO = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+  var eO = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var grp = function (inner, attrs) { return inner ? (attrs ? "<g " + attrs + ">" + inner + "</g>" : inner) : ""; };
+  var hexOr = function (col, d) { return col === "accent" ? c.accent : col && /^#[0-9a-f]{3,8}$/i.test(col) ? col : d; };
+
+  /** Every transition D.scenes and D.mix know by name. */
+  D.cuts = ["cut", "fade", "flash", "wipe", "push", "slide", "iris", "zoom", "diagonal", "clock", "diamond", "blinds", "doors", "grid", "halftone", "uncover", "zoom-out", "swap", "spin", "flip", "cube", "fall", "elastic", "whip", "split", "shatter", "through", "blur", "zoom-blur", "light-leak", "dissolve", "burn", "glitch", "chromatic", "warp", "ripple", "swirl", "thermal", "lens"];
+
+  /**
+   * Two pictures part-way through a transition: a is the one going, b the one coming, p runs 0–1. how is a name
+   * (D.cuts) or { kind, direction: "left" | "right" | "up" | "down", color: "#hex" | "accent", at: [x, y] }.
+   * D.scenes calls this between scenes; call it yourself to change one thing into another inside a scene.
+   */
+  D.mix = function (how, p, a, b) {
+    var tr = typeof how === "string" ? { kind: how } : how || {};
+    p = clamp(p, 0, 1);
+    a = a || ""; b = b || "";
+    var kind = tr.kind || "fade", e = eIO(p), dir = tr.direction || "left";
+    var sx = dir === "left" ? -1 : dir === "right" ? 1 : 0, sy = dir === "up" ? -1 : dir === "down" ? 1 : 0;
+    var c0 = n4(W / 2) + " " + n4(H / 2);
+    var about = function (z) { return 'transform="translate(' + c0 + ") scale(" + n4(z) + ") translate(" + n4(-W / 2) + " " + n4(-H / 2) + ')"'; };
+    var move = function (x, y) { return 'transform="translate(' + n4(x) + " " + n4(y) + ')"'; };
+    var full = 'x="0" y="0" width="' + W + '" height="' + H + '"';
+    var black = "<rect " + full + ' fill="#000000"/>';
+    var shade = function (op) { return "<rect " + full + ' fill="#000000" opacity="' + n4(op) + '"/>'; };
+    var uid = $.uid("cut");
+    var clipB = function (shape) { $.def('<clipPath id="' + uid + '">' + (shape || '<rect width="0" height="0"/>') + "</clipPath>"); return a + grp(b, 'clip-path="url(#' + uid + ')"'); };
+    var px = tr.at ? tr.at[0] : W / 2, py = tr.at ? tr.at[1] : H / 2;
+    var filt = function (inner) { $.def('<filter id="' + uid + '" filterUnits="userSpaceOnUse" ' + full + ' color-interpolation-filters="sRGB">' + inner + "</filter>"); return 'filter="url(#' + uid + ')"'; };
+    var dx = (sx || (sy ? 0 : -1)) * W, dy = sy * H, i, n, k;
+    switch (kind) {
+      case "cut":
+        return p < 1 ? a : b;
+      case "fade":
+        return a + grp(b, 'opacity="' + n4(p) + '"');
+      case "flash": {
+        // Up to full colour at the middle, the cut under it, then away.
+        k = p < 0.5 ? eO(p * 2) : 1 - eIO((p - 0.5) * 2);
+        return (p < 0.5 ? a : b) + "<rect " + full + ' fill="' + hexOr(tr.color, "#FFFFFF") + '" opacity="' + n4(k) + '"/>';
+      }
+      case "wipe": {
+        var w = W * e, h = H * e, r = sx < 0 ? [W - w, 0, w, H] : sx > 0 ? [0, 0, w, H] : sy < 0 ? [0, H - h, W, h] : [0, 0, W, h];
+        return clipB('<rect x="' + n4(r[0]) + '" y="' + n4(r[1]) + '" width="' + n4(r[2]) + '" height="' + n4(r[3]) + '"/>');
+      }
+      case "push":
+        return grp(a, move(dx * e, dy * e)) + grp(b, move(dx * e - dx, dy * e - dy));
+      case "slide":
+        k = eO(p);
+        return a + shade(0.35 * k) + grp(b, move(dx * k - dx, dy * k - dy));
+      case "iris": {
+        var far = Math.max(Math.hypot(px, py), Math.hypot(W - px, py), Math.hypot(px, H - py), Math.hypot(W - px, H - py));
+        return clipB('<circle cx="' + n4(px) + '" cy="' + n4(py) + '" r="' + n4(far * e) + '"/>');
+      }
+      case "zoom": {
+        // A cross zoom: the old picture rushes at the camera under the new one, which starts close, fades in over it
+        // and settles back. The old one is drawn whole, with no opacity of its own, and goes once the new one covers
+        // it: a faded, scaled-up group that holds layers of its own is what the renderer cannot take.
+        var za = 1 + 0.9 * e * e, zb = 1 + 0.22 * (1 - eO(p)), ob = eO(Math.min(1, p * 1.6));
+        return (ob < 1 ? grp(a, about(za)) : "") + grp(b, ob < 1 ? about(zb) + ' opacity="' + n4(ob) + '"' : about(zb));
+      }
+      // ---------------------------------------------------------------- reveals through a growing shape
+      case "diagonal": {
+        var d = e * (W + H * 0.6), lean = H * 0.6;
+        return clipB('<polygon points="' + (sx > 0 ? "0,0 " + n4(d) + ",0 " + n4(d - lean) + "," + H + " 0," + H : W + ",0 " + n4(W - d) + ",0 " + n4(W - d + lean) + "," + H + " " + W + "," + H) + '"/>');
+      }
+      case "clock": {
+        var R = Math.hypot(W, H), pts = n4(px) + "," + n4(py), sweep = e * Math.PI * 2;
+        for (i = 0; i <= 48; i++) { var an = -Math.PI / 2 + (sweep * i) / 48; pts += " " + n4(px + Math.cos(an) * R) + "," + n4(py + Math.sin(an) * R); }
+        return clipB('<polygon points="' + pts + '"/>');
+      }
+      case "diamond": {
+        var rr = (W + H) * e;
+        return clipB('<polygon points="' + n4(px) + "," + n4(py - rr) + " " + n4(px + rr) + "," + n4(py) + " " + n4(px) + "," + n4(py + rr) + " " + n4(px - rr) + "," + n4(py) + '"/>');
+      }
+      case "blinds": {
+        // Slats across (or down, for an up / down direction), each opening a touch after the one before.
+        var rects = "";
+        n = 9;
+        for (i = 0; i < n; i++) {
+          k = clamp(e * 1.35 - (i / n) * 0.35, 0, 1);
+          rects += sy !== 0 ? '<rect x="' + n4((W / n) * i) + '" y="0" width="' + n4((W / n) * k + 0.5) + '" height="' + H + '"/>' : '<rect x="0" y="' + n4((H / n) * i) + '" width="' + W + '" height="' + n4((H / n) * k + 0.5) + '"/>';
+        }
+        return clipB(rects);
+      }
+      case "doors":
+        return clipB(sy !== 0 ? '<rect x="0" y="' + n4(H / 2 - (H * e) / 2) + '" width="' + W + '" height="' + n4(H * e) + '"/>' : '<rect x="' + n4(W / 2 - (W * e) / 2) + '" y="0" width="' + n4(W * e) + '" height="' + H + '"/>');
+      case "grid":
+      case "halftone": {
+        // Cells in a diagonal wave from the side it travels from: tiles that grow to fill their cell, or dots that
+        // grow past it until they join.
+        var dots = kind === "halftone", cols = dots ? 22 : 10, cell = W / cols, rows = Math.ceil(H / cell), farN = cols + rows, shapes = "";
+        for (var ry = 0; ry < rows; ry++) for (var cx2 = 0; cx2 < cols; cx2++) {
+          var order = (sx > 0 ? cx2 : cols - 1 - cx2) + (sy > 0 ? ry : sy < 0 ? rows - 1 - ry : ry * 0.6);
+          k = clamp(e * 1.5 - (order / farN) * 0.5, 0, 1);
+          if (k <= 0) continue;
+          var x = cx2 * cell, y = ry * cell;
+          shapes += dots ? '<circle cx="' + n4(x + cell / 2) + '" cy="' + n4(y + cell / 2) + '" r="' + n4(cell * 0.75 * k) + '"/>' : '<rect x="' + n4(x + (cell / 2) * (1 - k)) + '" y="' + n4(y + (cell / 2) * (1 - k)) + '" width="' + n4(cell * k + 0.6) + '" height="' + n4(cell * k + 0.6) + '"/>';
+        }
+        return clipB(shapes);
+      }
+      // ---------------------------------------------------------------- moves
+      case "uncover":
+        return b + shade(0.3 * (1 - e)) + grp(a, move(dx * e, dy * e));
+      case "zoom-out": {
+        // The old picture shrinks back on black as the new one, a little large, comes up over it.
+        var oz = eO(clamp((p - 0.25) / 0.6, 0, 1));
+        return black + (oz < 1 ? grp(a, about(1 - 0.5 * e)) : "") + grp(b, about(1.12 - 0.12 * eO(p)) + ' opacity="' + n4(oz) + '"');
+      }
+      case "swap": {
+        // One shrinks to a point in the middle; the other grows out of it. They never overlap.
+        var f1 = p < 0.5;
+        k = f1 ? 1 - eIO(p * 2) : eO((p - 0.5) * 2);
+        return black + grp(f1 ? a : b, about(0.55 + 0.45 * k) + ' opacity="' + n4(k) + '"');
+      }
+      case "spin": {
+        var f2 = p < 0.5;
+        k = f2 ? eIO(p * 2) : 1 - eO((p - 0.5) * 2);
+        return black + grp(f2 ? a : b, 'transform="translate(' + c0 + ") rotate(" + n4((f2 ? 1 : -1) * 70 * k) + ") scale(" + n4(1 - 0.6 * k) + ") translate(" + n4(-W / 2) + " " + n4(-H / 2) + ')" opacity="' + n4(1 - k) + '"');
+      }
+      case "flip": {
+        // A card turning about its upright axis: the width closes to an edge, then opens on the other face.
+        var f3 = p < 0.5, leanF = Math.sin(Math.PI * p) * 6 * (f3 ? 1 : -1);
+        k = Math.max(0.004, Math.abs(Math.cos(Math.PI * p)));
+        return black + grp((f3 ? a : b) + shade(0.5 * (1 - k)), 'transform="translate(' + c0 + ") skewY(" + n4(leanF) + ") scale(" + n4(k) + " 1) translate(" + n4(-W / 2) + " " + n4(-H / 2) + ')"');
+      }
+      case "cube": {
+        // Two faces of a cube: the old one narrows toward the side it leaves by, the new one widens from the other.
+        var left = sx <= 0, wa = Math.max(0.004, 1 - e), wb = Math.max(0.004, e);
+        var fa = left ? 'transform="scale(' + n4(wa) + ' 1)"' : 'transform="translate(' + n4(W * (1 - wa)) + " 0) scale(" + n4(wa) + ' 1)"';
+        var fb = left ? 'transform="translate(' + n4(W * wa) + " 0) scale(" + n4(wb) + ' 1)"' : 'transform="scale(' + n4(wb) + ' 1)"';
+        return black + grp(a + shade(0.55 * e), fa) + grp(b + shade(0.55 * (1 - e)), fb);
+      }
+      case "fall":
+        // It swings on its top-left corner, then gravity has it.
+        return grp(b, about(0.94 + 0.06 * eO(p))) + grp(a, 'transform="translate(0 ' + n4(H * 1.25 * p * p) + ") rotate(" + n4(26 * eO(p)) + ')"');
+      case "elastic": {
+        // A pull against resistance, a held breath, then it lets go.
+        var strain = p < 0.5 ? 0.12 * eO(p / 0.5) : 0.12 + 1.02 * Math.pow((p - 0.5) / 0.5, 3);
+        var settle = p < 0.5 ? 0.93 : 0.93 + 0.07 * eO((p - 0.5) / 0.5) + 0.03 * Math.sin(Math.PI * Math.min(1, (p - 0.5) / 0.5));
+        return grp(b, about(settle)) + shade(p < 0.5 ? 0.35 : 0.35 * (1 - (p - 0.5) / 0.5)) + grp(a, move(dx * strain, dy * strain));
+      }
+      case "whip": {
+        // Both pictures on one strip, thrown past with a streak that is longest at the middle of the move.
+        var streak = Math.sin(Math.PI * p), pair = grp(a, move(dx * e, dy * e)) + grp(b, move(dx * e - dx, dy * e - dy));
+        if (streak <= 0.02) return pair;
+        $.def('<filter id="' + uid + '" filterUnits="userSpaceOnUse" ' + full + '><feGaussianBlur stdDeviation="' + (sy ? "0 " + n4(H * 0.07 * streak) : n4(W * 0.07 * streak) + " 0") + '"/></filter>');
+        return black + '<g filter="url(#' + uid + ')">' + pair + "</g>";
+      }
+      case "split": {
+        // The old picture parts along its middle; the new one grows in the gap.
+        var up = sx === 0, off = (up ? H : W) * 0.5 * e;
+        $.def(up ? '<clipPath id="' + uid + 'a"><rect x="0" y="0" width="' + W + '" height="' + n4(H / 2) + '"/></clipPath><clipPath id="' + uid + 'b"><rect x="0" y="' + n4(H / 2) + '" width="' + W + '" height="' + n4(H / 2) + '"/></clipPath>' : '<clipPath id="' + uid + 'a"><rect x="0" y="0" width="' + n4(W / 2) + '" height="' + H + '"/></clipPath><clipPath id="' + uid + 'b"><rect x="' + n4(W / 2) + '" y="0" width="' + n4(W / 2) + '" height="' + H + '"/></clipPath>');
+        var mv = function (sign) { return up ? move(0, sign * off) : move(sign * off, 0); };
+        return grp(b, about(0.9 + 0.1 * e)) + grp(grp(a, 'clip-path="url(#' + uid + 'a)"'), mv(-1)) + grp(grp(a, 'clip-path="url(#' + uid + 'b)"'), mv(1));
+      }
+      case "shatter": {
+        // Strips of the old picture, each let go a moment after its neighbour and turning as it drops.
+        var strips = "";
+        n = 6;
+        for (i = 0; i < n; i++) {
+          k = clamp(p * 1.5 - (i / n) * 0.5, 0, 1);
+          if (k >= 1) continue;
+          var x0 = (W / n) * i;
+          $.def('<clipPath id="' + uid + "s" + i + '"><rect x="' + n4(x0) + '" y="0" width="' + n4(W / n + 0.6) + '" height="' + H + '"/></clipPath>');
+          strips += grp(grp(a, 'clip-path="url(#' + uid + "s" + i + ')"'), 'transform="translate(0 ' + n4(k * k * H * 1.3) + ") rotate(" + n4((i % 2 ? 1 : -1) * 18 * k) + " " + n4(x0 + W / n / 2) + " " + n4(H / 2) + ')"');
+        }
+        return grp(b, about(0.95 + 0.05 * eO(p))) + strips;
+      }
+      // ---------------------------------------------------------------- light and focus
+      case "through": {
+        var f4 = p < 0.5;
+        k = f4 ? 1 - p * 2 : (p - 0.5) * 2;
+        return black + (f4 ? grp(a, 'opacity="' + n4(k) + '"') : grp(b, about(0.95 + 0.05 * eO(k)) + ' opacity="' + n4(k) + '"'));
+      }
+      case "blur":
+      case "zoom-blur": {
+        // Focus goes and comes back; the pictures change places while nothing is sharp.
+        var std = Math.sin(Math.PI * p) * W * 0.022, obl = eIO(clamp((p - 0.3) / 0.4, 0, 1)), zbl = kind === "zoom-blur";
+        var both = (obl < 1 ? grp(a, zbl ? about(1 + 0.35 * e) : "") : "") + grp(b, (zbl ? about(1.2 - 0.2 * eO(p)) + " " : "") + 'opacity="' + n4(obl) + '"');
+        if (std <= 0.4) return both;
+        $.def('<filter id="' + uid + '" filterUnits="userSpaceOnUse" ' + full + '><feGaussianBlur stdDeviation="' + n4(std) + '"/></filter>');
+        return black + '<g filter="url(#' + uid + ')">' + both + "</g>";
+      }
+      case "light-leak": {
+        // Warm light crosses the frame from one side; the pictures change under its brightest part.
+        var col = hexOr(tr.color, "#FF8A3D"), lx = (sx > 0 ? -0.4 + 1.8 * p : 1.4 - 1.8 * p) * W;
+        k = Math.sin(Math.PI * p);
+        $.def('<radialGradient id="' + uid + '" gradientUnits="userSpaceOnUse" cx="' + n4(lx) + '" cy="' + n4(H * 0.4) + '" r="' + n4(Math.max(W, H) * 0.75) + '"><stop offset="0" stop-color="#FFF3D6" stop-opacity="' + n4(k) + '"/><stop offset="0.35" stop-color="' + col + '" stop-opacity="' + n4(0.85 * k) + '"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></radialGradient>');
+        return a + grp(b, 'opacity="' + n4(eIO(clamp((p - 0.3) / 0.4, 0, 1))) + '"') + "<rect " + full + ' fill="url(#' + uid + ')" style="mix-blend-mode:screen"/>';
+      }
+      // ---------------------------------------------------------------- noise and distortion
+      case "dissolve":
+      case "burn": {
+        // Noise decides where the new picture has arrived: above a threshold that falls with time it shows. A burn
+        // uses larger noise and draws a hot edge just ahead of the new picture.
+        var burn = kind === "burn", fq = (burn ? 0.0035 : 0.02) * (1080 / Math.min(W, H)), bias = -11.5 + 13.5 * p, hot = hexOr(tr.color, "#FF7A1A");
+        var mask = function (v, out) { return '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 ' + n4(v) + '" result="' + out + '"/>'; };
+        var glow = burn ? mask(bias + 1.3, "m2") + '<feFlood flood-color="' + hot + '" result="f"/><feComposite in="f" in2="m2" operator="in" result="g1"/>' + mask(bias + 0.45, "m3") + '<feFlood flood-color="#1A0D05" result="f2"/><feComposite in="f2" in2="m3" operator="in" result="g2"/><feMerge><feMergeNode in="g1"/><feMergeNode in="g2"/><feMergeNode in="c"/></feMerge>' : "";
+        return a + grp(b, filt('<feTurbulence type="fractalNoise" baseFrequency="' + n4(fq) + '" numOctaves="' + (burn ? 4 : 2) + '" seed="7" result="n"/>' + mask(bias, "m") + '<feComposite in="SourceGraphic" in2="m" operator="in" result="c"/>' + glow));
+      }
+      case "glitch": {
+        // The picture is re-cut twelve times a second into bands of the two; more of them are the new one each time.
+        var q = Math.floor(p * 12), rnd = function (j) { var v = Math.sin(j * 127.1 + q * 311.7) * 43758.5453; return v - Math.floor(v); };
+        var bands = "", bars = "", gy = 0, gi = 0;
+        while (gy < H) {
+          var gh = H * (0.03 + 0.12 * rnd(gi + 1));
+          if (rnd(gi + 31) < e * 1.15) bands += '<rect x="0" y="' + n4(gy) + '" width="' + W + '" height="' + n4(gh + 0.6) + '"/>';
+          if (rnd(gi + 57) > 0.72 && p > 0.04 && p < 0.96) bars += '<rect x="' + n4(W * rnd(gi + 7) * 0.7) + '" y="' + n4(gy) + '" width="' + n4(W * (0.1 + 0.3 * rnd(gi + 9))) + '" height="' + n4(Math.max(2, gh * 0.14)) + '" fill="' + (gi % 2 ? "#FF2D6F" : "#22E1FF") + '" opacity="0.8"/>';
+          gy += gh; gi++;
+        }
+        var jolt = p > 0.04 && p < 0.96 ? (rnd(99) - 0.5) * W * 0.03 : 0;
+        $.def('<clipPath id="' + uid + '">' + (bands || '<rect width="0" height="0"/>') + "</clipPath>");
+        return grp(a, move(jolt, 0)) + grp(b, 'clip-path="url(#' + uid + ')"') + bars;
+      }
+      case "chromatic": {
+        // The three colour channels slide apart, widest at the middle, where the pictures change places.
+        var cd = Math.sin(Math.PI * p) * W * 0.035, f5 = p < 0.5;
+        if (cd <= 0.5) return f5 ? a : b;
+        var chan = function (row, out) { return '<feColorMatrix in="SourceGraphic" type="matrix" values="' + (row === 0 ? "1 0 0 0 0" : "0 0 0 0 0") + "  " + (row === 1 ? "0 1 0 0 0" : "0 0 0 0 0") + "  " + (row === 2 ? "0 0 1 0 0" : "0 0 0 0 0") + '  0 0 0 1 0" result="' + out + '"/>'; };
+        return black + grp(f5 ? a : b, filt(chan(0, "r") + '<feOffset in="r" dx="' + n4(cd) + '" dy="0" result="ro"/>' + chan(1, "gn") + chan(2, "bl") + '<feOffset in="bl" dx="' + n4(-cd) + '" dy="0" result="bo"/><feBlend in="ro" in2="gn" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/>'));
+      }
+      case "warp":
+      case "ripple":
+      case "thermal":
+      case "swirl":
+      case "lens": {
+        // The picture is pushed about by noise, hardest at the middle; the pictures change places there, where
+        // nothing holds still enough to see the cut. A swirl also turns it; a lens pulls it into a point and back.
+        var amt = Math.sin(Math.PI * p), f6 = p < 0.5, u = 1080 / Math.min(W, H);
+        var fx = (kind === "ripple" ? 0.0012 : kind === "thermal" ? 0.018 : 0.0022) * u, fy = (kind === "ripple" ? 0.02 : kind === "thermal" ? 0.004 : 0.0022) * u;
+        var sc = (kind === "thermal" ? 0.035 : kind === "ripple" ? 0.09 : kind === "lens" ? 0.12 : 0.2) * Math.min(W, H) * amt;
+        k = f6 ? eIO(p * 2) : 1 - eO((p - 0.5) * 2);
+        var pose = kind === "swirl" ? 'transform="translate(' + n4(px) + " " + n4(py) + ") rotate(" + n4((f6 ? 1 : -1) * 55 * k) + ") scale(" + n4(1 + 0.45 * k) + ") translate(" + n4(-px) + " " + n4(-py) + ')"' : kind === "lens" ? 'transform="translate(' + n4(px) + " " + n4(py) + ") scale(" + n4(Math.max(0.02, 1 - 0.98 * k)) + ") translate(" + n4(-px) + " " + n4(-py) + ')"' : "";
+        var one = pose ? grp(f6 ? a : b, pose) : f6 ? a : b;
+        if (sc <= 0.6) return one;
+        return black + "<g " + filt('<feTurbulence type="' + (kind === "warp" || kind === "swirl" || kind === "lens" ? "fractalNoise" : "turbulence") + '" baseFrequency="' + n4(fx) + " " + n4(fy) + '" numOctaves="2" seed="' + (kind === "thermal" ? 3 + (Math.floor(p * 30) % 5) : 5) + '" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="' + n4(sc) + '" xChannelSelector="R" yChannelSelector="G"/>') + ">" + one + "</g>";
+      }
+      default:
+        if (typeof $.warn === "function") $.warn('"' + kind + '" is not a transition: ' + D.cuts.join(", "));
+        return a + grp(b, 'opacity="' + n4(p) + '"');
+    }
+  };
+
+  /** How long each kind takes when a scene does not say. */
+  var mixLength = function (kind) { return kind === "cut" ? 0 : kind === "flash" ? 0.4 : kind === "through" || kind === "whip" ? 0.6 : 0.5; };
+  var soft = { fade: 1, through: 1, dissolve: 1, blur: 1, "light-leak": 1 };
+
+  /**
+   * A long piece as ONE program: its scenes in order on the program's time, each a frame function of its own.
+   *
+   *   function frame(t, $) {
+   *     const D = direct($, t);
+   *     return D.scenes([
+   *       { id: "hook", dur: 5.4, draw: hook },
+   *       { id: "ask", dur: 10, draw: ask, in: "zoom" },
+   *       { id: "close", dur: 7, draw: close, in: { kind: "through", dur: 0.8 } },
+   *     ]);
+   *   }
+   *   function hook(t, $) { const D = direct($, t); … return D.stage() + …; }   // t and $.dur are the scene's own
+   *
+   * A scene: { id, dur (s), draw(t, $) → markup, in: how it comes in }. `in` is a name (D.cuts: fade, push, zoom,
+   * whip, through … 38 and a plain cut), { kind, dur, direction, color, at: [x, y] }, or your own function
+   * (p, going, coming) → markup. It plays over the scene's first moments while the one before holds its last frame,
+   * so every scene keeps its whole length and the piece is as long as its scenes together. o.in is the transition
+   * for scenes that name none ("cut").
+   *
+   * Inside a scene everything is on the scene's clock: t starts at 0, $.dur is its length, negative times count
+   * back from its end, parts hold to the cut (no exits) unless the scene says exit: true, $.beat("type") reads
+   * the beat "ask.type" first, and what its motion sounds like is heard at the right moment of the piece.
+   * $.scene is { id, index, count, start, dur, coming (0–1 while it comes in), going (true while it is held under
+   * the next one) }. What you draw outside D.scenes stays through every cut: a ground, a mark in a corner.
+   */
+  D.scenes = function (list, o) {
+    o = o || {};
+    var plan = [], at = 0;
+    (list || []).forEach(function (s, i) {
+      if (!s || typeof s.draw !== "function") return;
+      var len = Math.max(0.1, Number(s.dur) > 0 ? Number(s.dur) : 4);
+      var how = i === 0 || plan.length === 0 ? "cut" : s["in"] !== undefined ? s["in"] : s.transition !== undefined ? s.transition : o["in"] !== undefined ? o["in"] : "cut";
+      var fn = typeof how === "function" ? how : null, tr = fn ? { kind: "custom" } : typeof how === "string" ? { kind: how } : how || { kind: "cut" };
+      var kind = tr.kind || "fade";
+      var mix = kind === "cut" ? 0 : Math.min(len, Math.max(0.05, Number(tr.dur) > 0 ? Number(tr.dur) : fn ? 0.6 : mixLength(kind)));
+      plan.push({ id: String(s.id || "s" + (i + 1)).replace(/[^A-Za-z0-9_-]+/g, "-"), start: Math.round(at * 1000) / 1000, dur: len, draw: s.draw, tr: tr, fn: fn, kind: kind, mix: mix, exit: !!s.exit, index: plan.length });
+      at += len;
+    });
+    var total = Math.round(at * 1000) / 1000;
+    if (!plan.length) return "";
+    // The tools read the piece's scenes from the frame: its length, what to audit, what a sheet shows.
+    var mark = '<g data-volito-scenes="' + plan.map(function (s) { return s.id + "@" + n4(s.start) + "+" + n4(s.dur) + "~" + s.kind + ":" + n4(s.mix); }).join(";") + '"></g>';
+    if (typeof $.warn === "function" && isFinite($.dur) && Math.abs($.dur - total) > 0.06)
+      $.warn("its scenes run " + n4(total) + " s and the graphic is " + n4($.dur) + " s long: give it --duration " + n4(total) + ' (or "duration": ' + n4(total) + " in its spec), or leave the length out and it is read from the scenes");
+    var env = function (s, local, coming, going) {
+      var s$ = Object.create($);
+      s$.dur = s.dur;
+      s$.scene = { id: s.id, index: s.index, count: plan.length, start: s.start, dur: s.dur, coming: coming, going: going };
+      s$.beat = function (name, fallback) {
+        var own = $.beat(s.id + "." + name, NaN);
+        if (isFinite(own)) return own;
+        if (name === "out" && !s.exit) return s.dur + 600;
+        return arguments.length > 1 ? $.beat(name, fallback) : $.beat(name);
+      };
+      // Spoken words are on the piece's clock; a scene reads them on its own.
+      s$.at = function () { return $.at.apply($, arguments) - s.start; };
+      s$.atOr = function (word, fallback) { var v = $.atOr(word, NaN); return isFinite(v) ? v - s.start : fallback; };
+      s$.words = ($.words || []).map(function (w) { return { w: w.w, s: w.s - s.start, e: w.e - s.start }; });
+      s$.sync = function (rows, from) { return $.sync(rows, (from || 0) + s.start).map(function (r) { var q = Object.assign({}, r); if (typeof q.at === "number") q.at -= s.start; return q; }); };
+      return s$;
+    };
+    var shift = typeof $.shift === "function" ? $.shift : function () { return 0; };
+    var drawn = function (s, local, coming, going) {
+      var was = shift(s.start), m;
+      try { m = s.draw(local, env(s, local, coming, going)); } finally { shift(was); }
+      return m == null || m === false ? "" : String(m);
+    };
+    // The scene on screen: the last one that has started (the piece's final frame belongs to its last scene).
+    var cur = 0;
+    for (var i = 1; i < plan.length; i++) if (t >= plan[i].start - 1e-9) cur = i;
+    var sc = plan[cur], local = clamp(t - sc.start, 0, sc.dur);
+    // Every cut is heard as it starts: a move for the ones that travel, a breath for the ones that fade.
+    if (o.sound !== false) for (var j = 1; j < plan.length; j++) {
+      var q = plan[j];
+      if (q.mix <= 0) continue;
+      if (soft[q.kind]) $.fadeIn(t, q.start, q.mix);
+      else if (q.kind === "flash") $.pop(t, q.start);
+      else $.enter(t, q.start, { dx: Math.min(700, W * 0.5), dy: 0 });
+    }
+    if (cur === 0 || sc.mix <= 0 || local >= sc.mix) return mark + drawn(sc, local, 1, false);
+    var p = clamp(local / sc.mix, 0, 1), prev = plan[cur - 1];
+    var going = drawn(prev, prev.dur, 1, true), coming = drawn(sc, local, p, false);
+    return mark + (sc.fn ? String(sc.fn(p, going, coming, { from: prev.id, to: sc.id }) || "") : D.mix(sc.tr, p, going, coming));
+  };
 
   return D;
 }

@@ -20,6 +20,10 @@ export interface LoadedSpec {
   file?: string;
 }
 
+/** What someone holding a 0.6–0.8 film file, or typing one of its commands, is told. */
+export const FILMS_ARCHIVED =
+  "Film files and the Moments library were archived in Volito 0.9: a long piece is now one program you write, its scenes put in order by the director's kit (D.scenes; see volito api). volito@0.8 still renders film files (npx volito@0.8 render film.json).";
+
 /** A path that holds a Volito spec: a .json file whose top level has "volito". */
 export function isSpecFile(path: string): boolean {
   if (!/\.json$/i.test(path)) return false;
@@ -42,6 +46,7 @@ export function loadSpecFile(path: string): LoadedSpec {
   } catch (e) {
     throw new MotionError(`${path} is not valid JSON: ${(e as Error).message}`);
   }
+  if (doc && typeof doc === "object" && Array.isArray((doc as { scenes?: unknown }).scenes)) throw new MotionError(`${path} is a film file (it has "scenes"). ${FILMS_ARCHIVED}`);
   const { spec, errors } = parseSpec(doc);
   if (!spec) throw new MotionError(`${path} is not a valid spec:\n${formatIssues(errors)}`);
   return { spec, dir: dirname(file), file };
@@ -82,8 +87,10 @@ export function specToOptions(loaded: LoadedSpec, item: MotionItem): RenderOptio
   const style = spec.style ? (/\.(md|markdown|txt)$/i.test(spec.style) ? readFileSync(at(dir, spec.style), "utf8") : spec.style) : undefined;
   const words = spec.words === undefined ? undefined : typeof spec.words === "string" ? readWords(at(dir, spec.words), spec.offset ?? 0) : normalizeWords(spec.words, spec.offset ?? 0);
   const sound = spec.sound;
+  const images = Object.fromEntries(Object.entries(spec.images ?? {}).map(([name, src]) => [name, isUrl(src) ? src : at(dir, src.trim())]));
   return {
     props,
+    ...(Object.keys(images).length ? { images } : {}),
     ...(spec.colors ? { colors: spec.colors } : {}),
     ...(style ? { style } : {}),
     ...(spec.aspect ? { aspect: parseAspect(spec.aspect) } : {}),
@@ -147,6 +154,7 @@ export function validateSpec(input: unknown, opts: { dir?: string; lib?: Library
     if ((min !== undefined && spec.duration < min) || (max !== undefined && spec.duration > max)) warnings.push({ path: "duration", message: `${item.ref} is designed for ${min ?? 0}–${max ?? "∞"} s; ${spec.duration} s will be clamped or look rushed` });
   }
 
+  for (const [name, src] of Object.entries(spec.images ?? {})) if (!isUrl(src) && !existsSync(at(dir, src))) errs.push({ path: `images.${name}`, message: `no picture at ${src} (relative to the spec)` });
   const props = { ...(spec.props ?? {}) };
   for (const [name, p] of Object.entries(item.props)) {
     const v = props[name];

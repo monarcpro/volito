@@ -31,7 +31,7 @@ Ask (or infer from the request) three things before `volito list`:
 | Tutorial, explainer, product demo | studio, swiss, blueprint, mint | minimal, kinetic | heavy textures behind text |
 | Creator, social, Reels/Shorts | cobalt, tomato, candy, pop, lime | energetic, playful | small type, long holds |
 | News, sport, live | sport, mono, premiere | punchy defaults, kinetic | soft pastel styles |
-| Product launch, SaaS, a film of several scenes | premiere (dark), matinee (light) | cinematic, minimal | a different style per scene |
+| Product launch, SaaS, a piece of several scenes | premiere (dark), matinee (light) | cinematic, minimal | a different style per scene |
 | Luxury, fashion, film | luxe, editorial, forest | cinematic, elegant | bouncy springs |
 | Gaming, tech, retro | terminal, scifi, vapor, pixel, retro | glitchy, retro | serif editorial faces |
 

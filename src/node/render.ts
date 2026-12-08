@@ -15,6 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { Resvg, renderAsync } from "@resvg/resvg-js";
 import { MG_STD_DEFS, type ProgramEnv, type TitleProgram, programEnv } from "../engine.js";
 import { type BuildOptions, type BuiltProgram, type MotionItem, MotionError, buildProgram } from "../pack.js";
+import { type PlacedCut, scenesLength, scenesOf, soloOf } from "../cuts.js";
 import { FfmpegMissing, probeFfmpeg } from "./ffmpeg.js";
 import { fontFaceCss, fontFilesFor, fontFilesForDocument } from "./fonts.js";
 import { outlineText } from "./outline.js";
@@ -37,6 +38,11 @@ export const FORMAT_NOTES: Record<VideoFormat, string> = {
 };
 
 export interface RenderOptions extends BuildOptions {
+  /**
+   * A program's pictures by name, each a file or a URL, as a spec gives them ("images"). They are not read here:
+   * load each with loadImage and pass the results as `media` (the CLI and the MCP server do).
+   */
+  images?: Record<string, string>;
   /** Frames per second (30). */
   fps?: number;
   /** Output width in px; the height follows the canvas. The canvas width when omitted. */
@@ -110,6 +116,8 @@ export interface Session {
   width: number;
   height: number;
   warnings: string[];
+  /** A program made of scenes (the director's kit: D.scenes): each one on the program's time. Empty otherwise. */
+  scenes: PlacedCut[];
 }
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -123,15 +131,30 @@ function backgroundOf(opts: RenderOptions): string | null {
 
 /** Build the program and start its sandbox. */
 export async function openSession(item: MotionItem, opts: RenderOptions = {}): Promise<Session> {
-  const built = buildProgram(item, opts);
+  let built = buildProgram(item, opts);
   const fps = Math.max(1, Math.min(120, Math.round(opts.fps ?? 30)));
-  const env = programEnv(built.program, built.duration, fps, built.media);
-  const runner = await ProgramRunner.create(built.program, env, 5000, built.codeOffset);
+  let env = programEnv(built.program, built.duration, fps, built.media);
+  let runner = await ProgramRunner.create(built.program, env, 5000, built.codeOffset);
+  // A program made of scenes says how long it is: when nobody gave a length, it is the length of its scenes.
+  let scenes: PlacedCut[] = [];
+  if (/\.scenes\s*\(/.test(item.code)) {
+    try {
+      scenes = scenesOf(runner.frame(0).svg);
+    } catch {
+      scenes = [];
+    }
+    const total = scenesLength(scenes);
+    if (scenes.length && opts.duration === undefined && Math.abs(total - built.duration) > 0.01) {
+      built = buildProgram({ ...item, duration: { ...item.duration, default: total, max: Math.max(item.duration.max ?? 0, total) } }, opts);
+      env = programEnv(built.program, built.duration, fps, built.media);
+      runner = await ProgramRunner.create(built.program, env, 5000, built.codeOffset);
+    }
+  }
   const p = built.program;
   const width = Math.max(16, Math.min(8192, Math.round(opts.width ?? p.width)));
   const height = Math.max(16, Math.round((width * p.height) / p.width / 2) * 2);
   const three: ThreeMode = opts.three ?? "svg";
-  return { item, built, env, runner, three, fps, width: width % 2 ? width + 1 : width, height, warnings: [...built.warnings] };
+  return { item, built, env, runner, three, fps, width: width % 2 ? width + 1 : width, height, warnings: [...built.warnings], scenes };
 }
 
 /** Let go of what a session holds outside this process (the WebGL route's Chrome page). */
@@ -261,6 +284,27 @@ export async function renderStill(item: MotionItem, opts: RenderOptions & { t?: 
   return result;
 }
 
+/**
+ * Times for a contact sheet of a program made of scenes: every scene settled, the middle of every transition and,
+ * while there is room on the sheet (24 frames), every scene early as well.
+ */
+export function sceneSheetTimes(scenes: readonly PlacedCut[], max = 24): Array<{ t: number; label: string }> {
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const late = scenes.map((c, i) => {
+    const solo = soloOf(scenes, i);
+    return { t: r2(solo.from + (solo.to - solo.from) * 0.8), label: c.id };
+  });
+  const mixes = scenes.filter((c) => c.mix > 0.15).map((c) => ({ t: r2(c.start + c.mix / 2), label: `into ${c.id}` }));
+  const early = scenes.map((c, i) => {
+    const solo = soloOf(scenes, i);
+    return { t: r2(solo.from + (solo.to - solo.from) * 0.3), label: c.id };
+  });
+  let out = late;
+  if (out.length + mixes.length <= max) out = [...out, ...mixes];
+  if (out.length + early.length <= max) out = [...out, ...early];
+  return out.sort((a, b) => a.t - b.t).slice(0, max);
+}
+
 /** Times spread over a graphic for a contact sheet: early, entering, holding, leaving. */
 export function sheetTimes(duration: number, n = 8): number[] {
   const out: number[] = [];
@@ -274,7 +318,14 @@ export function sheetTimes(duration: number, n = 8): number[] {
  */
 export async function renderSheet(item: MotionItem, opts: RenderOptions & { times?: number[]; cols?: number; tileWidth?: number } = {}): Promise<{ png: Buffer; times: number[]; warnings: string[]; width: number; height: number }> {
   const s = await openSession(item, { ...opts, width: opts.tileWidth ?? 640 });
-  const times = (opts.times?.length ? opts.times : sheetTimes(s.built.duration)).slice(0, 24);
+  // A program made of scenes shows each one (and each transition); anything else, frames across its time.
+  const planned = !opts.times?.length && s.scenes.length ? sceneSheetTimes(s.scenes) : null;
+  const times = (planned ? planned.map((x) => x.t) : opts.times?.length ? opts.times : sheetTimes(s.built.duration)).slice(0, 24);
+  const nameAt = (t: number): string => {
+    if (planned) return planned.find((x) => x.t === t)?.label ?? "";
+    for (let i = s.scenes.length - 1; i >= 0; i--) if (t >= s.scenes[i]!.start - 1e-6) return s.scenes[i]!.id;
+    return "";
+  };
   const bg = backgroundOf(opts);
   const tiles: string[] = [];
   for (const t of times) {
@@ -297,7 +348,7 @@ export async function renderSheet(item: MotionItem, opts: RenderOptions & { time
   times.forEach((t, i) => {
     const x = gap + (i % cols) * (s.width + gap);
     const y = gap + Math.floor(i / cols) * (s.height + label + gap);
-    svg += `<text x="${x + 2}" y="${y + 18}" font-family="Inter" font-weight="600" font-size="16" fill="#9aa3ad">${t.toFixed(2)} s</text>`;
+    svg += `<text x="${x + 2}" y="${y + 18}" font-family="Inter" font-weight="600" font-size="16" fill="#9aa3ad">${t.toFixed(2)} s${nameAt(t) ? ` · ${nameAt(t).replace(/&/g, "&amp;").replace(/</g, "&lt;")}` : ""}</text>`;
     if (!bg && s.item.placement === "overlay") svg += `<rect x="${x}" y="${y + label}" width="${s.width}" height="${s.height}" fill="url(#g)"/>`;
     svg += `<image x="${x}" y="${y + label}" width="${s.width}" height="${s.height}" href="data:image/png;base64,${tiles[i]}"/>`;
   });
@@ -350,7 +401,8 @@ export function designSound(s: Session, opts: Pick<RenderOptions, "sound" | "bed
   }
   if (opts.bed !== undefined) spec.bed = opts.bed;
   if (spec.auto ?? !spec.cues?.length) {
-    const tr = s.runner.trace(s.fps);
+    // A long piece has many frames to read: give the trace time in step with its length.
+    const tr = s.runner.trace(s.fps, Math.max(20000, Math.round(duration * 1500)));
     if (tr.error) warnings.push(tr.error);
     spec.cues = [...(spec.cues ?? []), ...cuesFromMarks(tr.marks as TraceMark[], duration)].sort((a, b) => a.at - b.at);
   }

@@ -1,10 +1,10 @@
 /**
  * Save to a folder on disk (Node). Each write replaces the file in one step (written beside it, then renamed),
- * so a crash never leaves half a film, and a copy of every saved version goes in `.volito-versions/` (the
+ * so a crash never leaves half a document, and a copy of every saved version goes in `.volito-versions/` (the
  * newest 20 by default) to go back to.
  *
  *   import { createFsAdapter } from "@monarcpro/volito-sdk/adapters/fs";
- *   const film = editFilm(json, { persist: createFsAdapter({ root: "./project" }), persistPath: "launch.film.json" });
+ *   const g = editGraphic(json, { persist: createFsAdapter({ root: "./project" }), persistPath: "launch.volito.json" });
  */
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";

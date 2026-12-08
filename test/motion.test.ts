@@ -357,16 +357,12 @@ describe("motion", () => {
     // By default a part leaves in the clip's last moments.
     expect(await fading(2.7)).toBe(true);
     expect((await openSession(item, { width: 320 })).runner.frame(2.95).svg).toBe("");
-    // With "out" at the end or past it (a moment's is 600, and a film puts every held scene's there) nothing leaves:
+    // With "out" at the end or past it (a scene of a longer program has its own there) nothing leaves:
     // the last frame is the whole picture.
     expect(await fading(2.98, { out: 600 })).toBe(false);
     expect(await fading(2.98, { out: 3 })).toBe(false);
     // An exit that begins inside the clip but would be cut off still starts early enough to finish.
     expect(await fading(2.85, { out: 2.9 })).toBe(true);
-    // A moment from the library: just before its end it is the same picture as half a second earlier.
-    const stat = findItem("moments/stat-punch");
-    const s = await openSession(stat, { width: 480 });
-    expect(s.runner.frame(stat.duration.default - 0.04).svg).toBe(s.runner.frame(stat.duration.default - 0.6).svg);
   });
 
   it("follows keyframes and emphasis hits", async () => {

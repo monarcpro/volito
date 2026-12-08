@@ -7,7 +7,8 @@
 import { Resvg } from "@resvg/resvg-js";
 import { type Aspect, ASPECT_NAMES, type BuildOptions, type MotionItem } from "../pack.js";
 import { fontFilesForDocument } from "./fonts.js";
-import { type LayoutFinding, auditProgram, describeFindings } from "./layout.js";
+import { type PlacedCut, scenesText, soloOf } from "../cuts.js";
+import { type LayoutFinding, auditProgram, contentBox, describeFindings } from "./layout.js";
 import { frameDocument, openSession, resvgOptions } from "./render.js";
 
 export interface AspectReport {
@@ -27,6 +28,13 @@ export interface AspectReport {
    * what a viewer would see; notes are worth a look. They never fail the check: `strictLayout` does.
    */
   layout: LayoutFinding[];
+  /** A program made of scenes (the director's kit: D.scenes): each one on the program's time. */
+  scenes?: PlacedCut[];
+  /**
+   * What only the whole piece shows: a scene whose content is small in an empty frame, a run of scenes staged the
+   * same way. Never errors: things to look at before rendering.
+   */
+  staging?: Array<{ code: "small_in_frame" | "same_staging"; scenes: string[]; message: string }>;
 }
 
 export interface CheckReport {
@@ -70,11 +78,19 @@ export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects
       if (opts.layout !== false && !r.errors.length && !r.blank) {
         try {
           const p = s.built.program;
-          r.layout = auditProgram(
-            { program: p, duration: s.built.duration, frame: (t) => s.runner.frame(t), document: (f, w, h) => frameDocument(p, f, w, h, { background: null }) },
-            // Anything not full-frame is drawn over video: its bare text has to read on bright and on dark footage.
-            { allow: item.audit?.allow, video: item.placement !== "full" },
-          ).findings;
+          const document = (f: { svg: string; defs: string }, w: number, h: number) => frameDocument(p, f, w, h, { background: null });
+          // Anything not full-frame is drawn over video: its bare text has to read on bright and on dark footage.
+          const how = { allow: item.audit?.allow, video: item.placement !== "full" };
+          if (s.scenes.length) {
+            // A program made of scenes is audited scene by scene, each over the stretch it has the frame to itself.
+            r.scenes = s.scenes;
+            for (let i = 0; i < s.scenes.length; i++) {
+              const solo = soloOf(s.scenes, i), id = s.scenes[i]!.id;
+              const found = auditProgram({ program: p, duration: solo.to - solo.from, frame: (t) => s.runner.frame(solo.from + t), document }, how).findings;
+              for (const f of found) r.layout.push({ ...f, at: Math.round((f.at + solo.from) * 100) / 100, message: `${id}: ${f.message}` });
+            }
+            r.staging = stagingOf(s.scenes, (t) => s.runner.frame(t), p.width, p.height);
+          } else r.layout = auditProgram({ program: p, duration: s.built.duration, frame: (t) => s.runner.frame(t), document }, how).findings;
           if (opts.strictLayout) for (const f of r.layout) if (f.level === "warning") r.errors.push(`layout [${f.code}] at ${f.at.toFixed(2)} s: ${f.message}`);
         } catch (err) {
           r.warnings.push(`the layout audit could not read this graphic: ${String((err as Error).message ?? err).slice(0, 120)}`);
@@ -89,14 +105,50 @@ export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects
   return { ref: item.ref, ok: reports.every((r) => r.ok), aspects: reports };
 }
 
+/**
+ * How a piece is staged, which no single frame shows: what each scene draws late in the stretch it has the frame to
+ * itself (its text, pictures and solid shapes, not its ground), measured against the frame.
+ */
+function stagingOf(scenes: readonly PlacedCut[], frame: (t: number) => { svg: string; defs: string }, W: number, H: number): NonNullable<AspectReport["staging"]> {
+  const out: NonNullable<AspectReport["staging"]> = [];
+  const staged: Array<{ id: string; share: number; wide: number; tall: number; cx: number }> = [];
+  scenes.forEach((c, i) => {
+    const solo = soloOf(scenes, i);
+    try {
+      const f = frame(solo.from + (solo.to - solo.from) * 0.78);
+      const b = contentBox(f.svg, f.defs, W, H);
+      if (b) staged.push({ id: c.id, share: (b.w * b.h) / (W * H), wide: b.w / W, tall: b.h / H, cx: (b.x + b.w / 2) / W });
+    } catch {
+      // a scene that cannot be drawn is already an error of the check
+    }
+  });
+  const pct = (v: number) => `${Math.round(v * 100)} %`;
+  for (const s of staged.filter((x) => x.share < 0.25 && x.wide < 0.62 && x.tall < 0.62))
+    out.push({ code: "small_in_frame", scenes: [s.id], message: `${s.id}: what it shows takes ${pct(s.wide)} of the frame's width and ${pct(s.tall)} of its height — small in an empty frame. Make it bigger, or bring the camera closer (D.camera).` });
+  // A run of scenes that are each a block in the middle of the frame.
+  let run: string[] = [];
+  const flush = () => {
+    if (run.length >= 4) out.push({ code: "same_staging", scenes: [...run], message: `${run.join(", ")}: ${run.length} scenes in a row are each a block centred in the frame with room all round it. Stage them differently: words to one side and the subject to the other, a close-up, a screen that fills the frame, a camera that travels.` });
+    run = [];
+  };
+  for (const s of staged) {
+    if (Math.abs(s.cx - 0.5) < 0.03 && s.share < 0.6) run.push(s.id);
+    else flush();
+  }
+  flush();
+  return out;
+}
+
 /** A check report in a few lines. */
 export function describeReport(rep: CheckReport): string {
   const lines = [`${rep.ref}: ${rep.ok ? "ok" : "problems"}`];
   for (const a of rep.aspects) {
     lines.push(`  ${a.aspect}: ${a.ok ? "ok" : "FAILED"} · ${a.frames} frames · slowest ${a.slowestMs.toFixed(1)} ms`);
+    if (a.scenes?.length) lines.push(scenesText(a.scenes).replace(/^/gm, "  "));
     for (const e of a.errors) lines.push(`    error: ${e}`);
     for (const w of a.warnings) lines.push(`    warning: ${w}`);
     if (a.layout.length) lines.push(describeFindings(a.layout));
+    for (const d of a.staging ?? []) lines.push(`    staging [${d.code}]: ${d.message}`);
   }
   return lines.join("\n");
 }

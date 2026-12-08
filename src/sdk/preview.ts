@@ -1,14 +1,13 @@
 /**
- * A live preview: hand the document to a <volito-player> after every change. A film goes to the player's
- * `film` property, a Graphic spec to its `spec` property; the player rebuilds only what changed.
+ * A live preview: hand the spec to a <volito-player> after every change (its `spec` property); the player
+ * rebuilds only what changed.
  *
- *   const film = editFilm(json, { preview: playerPreview(document.querySelector("volito-player")) });
+ *   const g = editGraphic(json, { preview: playerPreview(document.querySelector("volito-player")) });
  */
 import type { PreviewAdapter } from "./document.js";
 
-/** What the preview needs from a player: the <volito-player> element has both properties. */
+/** What the preview needs from a player: the <volito-player> element has it. */
 export interface PlayerLike {
-  film?: unknown;
   spec?: unknown;
 }
 
@@ -18,8 +17,7 @@ export function playerPreview(player: PlayerLike, opts: { delay?: number } = {})
   let gone = false;
   const show = (doc: object) => {
     if (gone) return;
-    if (Array.isArray((doc as { scenes?: unknown }).scenes)) player.film = doc;
-    else player.spec = doc;
+    player.spec = doc;
   };
   return {
     update(doc) {

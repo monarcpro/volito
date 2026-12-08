@@ -32,7 +32,6 @@ const COVERS = {
   promo: ["sale-badge", 0.8, [0.56, 0.02, 1, 0.62]],
   ui: ["like", 0.8, [0.3, 0.24, 0.7, 0.76]],
   effects: ["glass", 0.8, [0.12, 0.12, 0.88, 0.88]],
-  moments: ["stat-punch", 0.9, [0.14, 0.08, 0.86, 0.92]],
   orbs: ["holographic", 0.5, [0.2, 0.06, 0.8, 0.94]],
   product: ["device-stage", 0.8, [0.1, 0.06, 0.9, 0.94]],
   camera: ["pan-stations", 0.45, [0.05, 0.05, 0.95, 0.95]],
@@ -105,11 +104,11 @@ for (const [i, pack] of packs.entries()) {
 }
 // One command.
 const cmd = { family: "Space Mono", size: 32, fill: PAPER };
-const line = "npx volito film stat-punch one-click cta-button";
+const line = "npx volito render launch.js --sound --out launch.mp4";
 const cy = 1160;
 const cw = 92 + width(line, cmd) + 46;
 body += `<rect x="112" y="${cy}" width="${cw}" height="104" rx="52" fill="${INK}"/>` + text("$", 160, cy + 64, { ...cmd, weight: 700, fill: LIME }) + text(line, 204, cy + 64, cmd);
-body += `<g transform="rotate(-3 ${112 + cw + 48} ${cy + 60})">${text("a film from moments", 112 + cw + 48, cy + 70, { family: "Caveat", weight: 700, size: 52 })}</g>`;
+body += `<g transform="rotate(-3 ${112 + cw + 48} ${cy + 60})">${text("a piece you wrote", 112 + cw + 48, cy + 70, { family: "Caveat", weight: 700, size: 52 })}</g>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="dots" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="30" cy="30" r="2.2" fill="${INK}" opacity="0.13"/></pattern>${defs}</defs><rect width="${W}" height="${H}" fill="${PAPER}"/><rect width="${W}" height="${H}" fill="url(#dots)"/>${body}</svg>`;
 const png = new Resvg(svg, { font: { fontFiles: fontFilesForDocument(svg), loadSystemFonts: false } }).render().asPng();

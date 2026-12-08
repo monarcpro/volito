@@ -25,9 +25,11 @@
 By [MONARC STUDIOS](https://monarcpro.app), the team behind MONARC PRO. Volito is the motion graphics engine
 inside the [MONARC PRO](https://monarcpro.app) video editor, opened up; the name is Latin for “to flutter”.
 Every graphic is a small program — `function frame(t, $)` returns the SVG of one frame — so it is
-readable, diffable, seekable to any frame, and something an AI agent can write and fix. It ships with
-471 ready-made graphics in twenty-one packs (3D, maps of the world and of the United States, India and Spain, transitions, kinetic type, captions on the voice, interactive UI, product scenes, camera moves, code windows, hand-drawn sketches, filter effects and a library of film Moments among them), 37 brand styles,
-sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG — one graphic, or a whole film of them on one timeline.
+readable, diffable, seekable to any frame, and something an AI agent can write and fix. A graphic is as long
+as it needs to be: a four-second name plate, or a whole launch video written as one program of scenes. It ships with
+a director's kit for writing them (a lit stage, layout boxes, a camera, keyed motion, 38 transitions between scenes),
+447 ready-made overlays in twenty packs (3D, maps of the world and of the United States, India and Spain, transitions, kinetic type, captions on the voice, interactive UI, product screens, camera moves, code windows, hand-drawn sketches and filter effects among them), 37 brand styles,
+sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG.
 
 - **One design, every brand.** Items draw with colour roles and faces, not fixed colours: pass one of 37
   built-in styles, your `DESIGN.md`, or a couple of overrides, and the whole pack re-skins.
@@ -44,8 +46,9 @@ sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server
 - **Lined up, and proven so.** Text is centred by each face's real metrics, and `volito check` measures every
   frame: a label off-centre in its pill, text over text, past its card, hidden under a sticker, hard to read on
   its ground, or lost on bright or dark footage is reported before you render. The whole library passes it.
-- **Films, not only clips.** Moments are timed passages that already work (hooks, turns, proofs, calls to
-  action) with slots for your subject; a film file puts them on one timeline with transitions and one sound track.
+- **Long pieces, written.** A launch video or an explainer is one program: each scene a function of its own
+  time, put in order by the director's kit with a transition into each, checked scene by scene and rendered
+  once with one sound track. Nothing in it is a template.
 - **Many scripts.** Latin, Latin Extended, Vietnamese, Cyrillic, Greek and Devanagari (Hindi), shaped properly.
 
 <p align="center">
@@ -73,16 +76,16 @@ stills, contact sheets and PNG frames do not. WebM needs an ffmpeg built with li
 | Package | For |
 | --- | --- |
 | [`volito`](https://www.npmjs.com/package/volito) | the renderer, the CLI, the Node API, the MCP server and the packs (also `volito/browser` and `volito/player`) |
-| [`@monarcpro/volito-sdk`](packages/sdk) | editing films and Graphic specs from code: typed edits, undo, JSON Patch, saving, templates |
-| [`@monarcpro/volito-player`](packages/player) | `<volito-player>` on its own, for pages that only play graphics and films |
+| [`@monarcpro/volito-sdk`](packages/sdk) | editing Graphic specs from code: typed edits, undo, JSON Patch, saving, templates |
+| [`@monarcpro/volito-player`](packages/player) | `<volito-player>` on its own, for pages that only play graphics |
 
 All three are released together, at one version.
 
 ## The packs
 
-<img src=".github/assets/packs.jpg" alt="A render from each of the twenty-one packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Orbs, Promo, UI, Product, Camera, Code, Sketch, Effects and Moments" width="100%">
+<img src=".github/assets/packs.jpg" alt="A render from each of the twenty packs: Essentials, Broadcast, Social, Data, 3D, Carousels, Transitions, Annotate, Cursors, Type, Captions, Backdrops, Orbs, Promo, UI, Product, Camera, Code, Sketch and Effects" width="100%">
 
-471 graphics in twenty-one packs. Every one takes any brand style and any aspect, and every part of it takes any move.
+447 graphics in twenty packs. Every one takes any brand style and any aspect, and every part of it takes any move.
 
 | Pack | Items |
 | --- | --- |
@@ -102,62 +105,37 @@ All three are released together, at one version.
 | **UI** (25) | Interactive states (see *Interactive states*): `button` (idle, hover, press, loading, done) · `toggle` · `like` (rolling count) · `loader` (success or failure) · `bell` (badge, read) · `avatar-group` · `card-expand` · `icon-swap` · `icon-morph` · `input-feedback` · `menu-morph` · `accordion` · `skeleton` · `success-check` · `line-loader` · `tabs` · `hover-card` · `sheet` · `typing-indicator` · `gloss-card` · `card-exit` · `focus-swap` · `card-stack` · `micro` · `gooey-split` |
 | **Effects** (16) | SVG filters, no GPU: `grain` (film grain, re-rolled every film frame) · `light-leak` · `glass` (frosted card over drifting colour) · `chromatic` (channels split and snap) · `warp` (liquid ripple settling) · `neon` (flickers on) · `ascii-pass` · `beat-hit` · `confetti` · `light-sweep` · `dither-pass` · `particle-reveal` · `vignette` · `screen-look` · `freeze-frame` · `cinemagraph` |
 | **Orbs** (14) | Spheres of light and matter, for a ground or a hero: `chrome` · `plastic` · `obsidian` · `thin-film` · `holographic` · `hologram` · `thermal` · `nebula` · `water` · `liquid-metal` · `goo` · `frost` · `light-edge` · `cosmic` |
-| **Product** (43) | Scenes a product film is cut from: `device-stage` · `multi-device` · `screen-flow` · `sticky-swap` · `focus-zoom` · `zoom-follow` · `hub` · `surround` · `orbit` · `overwhelm` · `avatar-cloud` · `card-grid` · `split-cards` · `stack-shuffle` · `tracing-beam` · `path-traveler` · `throw-snap` · `scroll-feed` · `scan-gate` · `segmentation` · `vector-editor` · `telemetry-hud` · `state-chips` · `stepper` · `settings-flow` · `signup-flow` · `soft-blob` · `notes-typing` · `store-badges` · `app-proof` · `typed-prompt` · `media-grid` · `vertical-fill` · `channel-intro` · `answer-rank` · `ai-chat` · `avatar-match-cut` · `converge-to-mark` · `glass-cards` · `glass-os` · `mark-to-wordmark` · `app-install` · `orbit-card` |
+| **Product** (43) | A product on screen: `device-stage` · `multi-device` · `screen-flow` · `sticky-swap` · `focus-zoom` · `zoom-follow` · `hub` · `surround` · `orbit` · `overwhelm` · `avatar-cloud` · `card-grid` · `split-cards` · `stack-shuffle` · `tracing-beam` · `path-traveler` · `throw-snap` · `scroll-feed` · `scan-gate` · `segmentation` · `vector-editor` · `telemetry-hud` · `state-chips` · `stepper` · `settings-flow` · `signup-flow` · `soft-blob` · `notes-typing` · `store-badges` · `app-proof` · `typed-prompt` · `media-grid` · `vertical-fill` · `channel-intro` · `answer-rank` · `ai-chat` · `avatar-match-cut` · `converge-to-mark` · `glass-cards` · `glass-os` · `mark-to-wordmark` · `app-install` · `orbit-card` |
 | **Camera** (15) | A camera over your interface: `push-in` · `pull-back` · `pan-stations` · `drift-hold` · `focus-rack` · `device-dive` · `scroll-story` · `dolly-zoom` · `rack-focus` · `shake` · `depth-stack` · `zoom-cards` · `move` · `filmed-screen` · `tilt-reveal` |
 | **Code** (10) | Code on screen: `typing` · `diff` · `highlight` · `morph` · `scroll` · `editor` · `terminal` · `slab` · `particles` · `dissolve` |
 | **Sketch** (13) | Drawn by hand, lines that boil and a pen that leads: `title` · `write-title` · `path-text` · `speech-bubble` · `frame` · `flow` · `whiteboard` · `stroke-trace` · `checklist-card` · `decision-tree` · `stitched-text` · `stop-motion` · `walk-and-point` |
 
-| **Moments** (24) | Passages of a film, full-frame, each holding to its cut (see *Moments*). Hooks: `question-typed` · `stat-punch` · `three-word-cut` · `headline-reveal` · `static-caption` · `problem-stack`. Turns: `product-reveal` · `one-click` · `old-new-wipe` · `word-swap` · `whip-to-answer` · `window-pullback`. Proofs: `browser-demo` · `feature-trio` · `checklist-run` · `metric-wall` · `logo-wall` · `testimonial` · `steps-flow` · `speed-race`. Calls to action: `cta-button` · `logo-lockup` · `url-type` · `recap-close` |
-
 `volito info <item>` lists every prop. To see them all live, serve this package's folder and
 open `examples/gallery.html`.
 
-## Moments
+## A piece you write
 
-A launch film is a handful of passages that each do one job: a hook stops the scroll, a turn brings the
-product in, proofs show it is true, a call to action closes. The Moments library is those passages, ready:
-24 composed full-frame scenes with lit grounds and a camera, each saying why it works and which props are
-*slots* — the places your own subject goes (a name, a stat, a logo, a screenshot, a quote, a list).
-
-```bash
-volito moments                               # the library by role
-volito moments "customer quote with stars"   # ranked by what you describe
-volito moments --role proof --slot stat      # by role, mechanic or the kind of thing you have
-volito moment stat-punch                     # one moment's spec: why it works, its slots, its timeline
-volito render moments/stat-punch --prop value=42 --prop suffix=% --prop label="of viewers *stay*"
-volito moments --export moments/             # a clip, a still, a sheet and a spec for each, with manifest.json
-```
-
-`volito new my-claim --moment` starts your own from a template (a lit ground, a block centred by measurement,
-its `moment` block). Its folder goes anywhere an item does — a film scene's `"item"`, `volito render ./my-claim` —
-and in a pack of your own (`--packs`) it joins the library, the manifest and the search.
-
-A moment's spec is measured from its own frames: when it settles, how long it holds, what moves when, and
-the named beats you can move with `--beat`. `*stars*` in a headline set those words in the brand's accent
-face. `--json` (or `--export`) gives the library as a manifest (`volito-moments/1`): for each moment its role
-(`hook`, `turn`, `proof`, `cta`), position, mechanics (`counter`, `typewriter`, `camera-push`, `wipe-reveal` …),
-slots, why, timeline labels, a fingerprint of its code, and with `--export` its clip, still and sheet.
-
-## Films
-
-A film is scenes on one timeline, rendered as one video with one sound track. **You write the scenes.** A
-library graphic is a finished shot; a film made only of them with new words dropped in looks like every other
-film made of them, and `volito check` says so. The scenes that carry your subject are programs of your own,
-staged with the director's kit — a lit ground, boxes to lay the frame out in, a camera that frames any box and
-travels between framings, any value keyed in time, and a product's screen piece by piece:
-
-```bash
-volito film --own hook ask proof close --out launch.json   # a film file and scenes/<name>.js each, staged, to rewrite
-volito scene numbers --kind proof                          # one more scene of your own: open | demo | proof | close
-volito scene stat --from moments/stat-punch                # or a library graphic's own source, to change freely
-volito check launch.json                                   # every scene's audit, and how the film is staged
-volito sheet launch.json                                   # a contact sheet: every scene and every transition
-volito render launch.json --sound --out launch.mp4
-```
+Anything longer than one graphic — a launch video, a product ad, an explainer — is still one graphic: one
+program whose scenes are functions. **You write it.** No ready-made graphic knows your subject, and a video
+assembled from them with new words dropped in looks like every other video assembled that way. The director's
+kit is what a scene is staged with — a lit ground, boxes to lay the frame out in, a camera that frames any box
+and travels between framings, any value keyed in time, a product's screen piece by piece — and what puts the
+scenes in order:
 
 ```js
-// scenes/ask.js — close on the request being typed, then back to the whole frame as it is sent
+// launch.js
 function frame(t, $) {
+  const D = direct($, t);
+  return D.scenes([
+    { id: "hook", dur: 5, draw: hook },
+    { id: "ask", dur: 9, draw: ask, in: "zoom" },
+    { id: "close", dur: 6, draw: close, in: { kind: "through", dur: 0.8 } },
+  ]);
+}
+
+// A scene is a frame function like any other: t starts at 0 and $.dur is the scene's length.
+// This one opens close on the request being typed, then pulls back to the whole frame as it is sent.
+function ask(t, $) {
   const D = direct($, t), k = D.k;
   const T = D.seq({ type: 1.8, press: 0.5, back: 1.4, hold: 2 }, 0.3);          // named moments, end to end
   const [words, screen] = D.wide ? D.cols(D.safe, [4, 8], 70 * k) : D.rows(D.safe, [2, 7], 40 * k);   // the frame, in boxes
@@ -169,24 +147,10 @@ function frame(t, $) {
 }
 ```
 
-```json
-{
-  "$schema": "https://volito.dev/schema/film.v1.json",
-  "volito": 1,
-  "aspect": "16:9",
-  "style": "DESIGN.md",
-  "transition": "fade",
-  "shared": "scenes/shared.js",
-  "images": { "logo": "assets/logo.svg" },
-  "sound": { "bed": "Dm" },
-  "scenes": [
-    { "id": "hook", "program": "scenes/hook.js", "placement": "full", "duration": 5 },
-    { "id": "ask", "program": "scenes/ask.js", "placement": "full", "duration": 8, "transition": "zoom" },
-    { "id": "stat", "item": "moments/stat-punch", "props": { "value": 99, "suffix": "+", "label": "caption *languages*" },
-      "camera": [{ "t": 0, "zoom": 1.5, "at": [50, 42] }, { "t": 3, "zoom": 1.7 }] },
-    { "id": "close", "program": "scenes/close.js", "placement": "full", "duration": 6, "transition": "through" }
-  ]
-}
+```bash
+volito check launch.js                      # every scene audited, and how the piece is staged
+volito sheet launch.js --out sheet.png      # a contact sheet: every scene and every transition
+volito render launch.js --sound --bed Dm --out launch.mp4
 ```
 
 - **The director's kit** (`const D = direct($, t)`; `volito api` lists it all). Time: `D.seq` (named moments end
@@ -197,34 +161,35 @@ function frame(t, $) {
   `point`. The ground: `D.stage`. Type: `D.headline`, `D.label`, `D.copy`, `D.count`, `D.typed`. A product's
   screen: `D.window`, `D.card`, `D.cursor`, `D.ui.field`, `bubble`, `timeline`, `progress`, `toggle`, `tabs`,
   `toast`, `key`, `wave`.
-- **Any scene directed from the file.** `"camera"` puts a camera over a scene (framings in time: `zoom` about a
-  point `at`, in % of the scene); `"box"` draws it in a part of the frame, laid out for that shape, over the
-  scene under it (`"radius"` rounds it, `"bare"` leaves out its own ground); `"keys"` move the whole scene
-  (`x`, `y`, `s`, `r`, `op`). So a library graphic is not stuck in its own staging either.
-- **Shared code and pictures.** `"shared"` names one file of helpers every scene program gets (the product's
-  screen, drawn once); `"images"` are pictures the programs draw with `D.image(name, box)`.
-- **Placing scenes.** Full-frame scenes follow one another; overlays and boxed scenes ride on top, starting
-  with the scene listed before them unless they say when. A `start` is seconds, or a place on another scene:
-  `"hook"` (its end), `"hook - 0.3"`, `"turn.start + 1.2"`, `"prev"`. `track` layers scenes; `from` and `rate`
-  play a scene's own time from a point and at a speed; `duration` cuts it. Options on the command line win over
-  the file: `--aspect 9:16` re-lays the whole film, `--style` re-skins it.
-- **Transitions.** `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` and thirty more (`diagonal`,
-  `clock`, `blinds`, `doors`, `grid`, `halftone`, `spin`, `flip`, `cube`, `elastic`, `whip`, `shatter`, `blur`,
-  `light-leak`, `burn`, `glitch`, `ripple`, `lens` …) play over the first half second of the incoming scene (the
-  outgoing scene holds its last frame under it); `{ "item": "transitions/ink" }` lays any item of the
-  transitions pack over the cut. A film-level `transition` is the default between full-frame scenes.
-- **What the check says about the whole film.** How many scenes are library graphics exactly as they ship; a
-  scene whose content is small in an empty frame; a run of scenes each staged as a centred block; a scene that
-  is still its starting template.
-- **One sound track.** With `--sound` (or `"sound"` in the file) every scene's own cues — a pose's first move, a
-  camera's travel, typing, a press — are placed at film time, over an optional bed in a key.
-- **Motion blur.** `--motion-blur` (or `"motionBlur": { "shutter": 180, "samples": 12 }`) opens a shutter:
-  fast movers and transitions streak, still frames are drawn once and stay sharp. It works on single graphics too.
-- **A stretch of it.** `--from 4 --to 9` renders only those seconds (of a film or a graphic).
-- **In the browser.** `<volito-player film="launch.film.json">` plays a film with the same timeline, mixes and
-  direction a render uses: the film's camera, boxes, keys, shared helpers and pictures included.
-- **A quick cut.** `volito film question-typed product-reveal browser-demo cta-button --out draft.json` cuts a
-  draft from Moments; `volito schema film` prints the JSON Schema.
+- **Scenes.** `D.scenes([{ id, dur, draw, in }])` lays them end to end. Inside a scene everything is on the
+  scene's own clock: `t` from 0, `$.dur` its length, negative times back from its end. The piece is as long as
+  its scenes together — nobody passes `--duration`. What you draw outside `D.scenes` stays through every cut
+  (one ground, a mark in a corner).
+- **Transitions.** A scene's `in` is `cut`, `fade`, `flash`, `wipe`, `push`, `slide`, `iris`, `zoom` or one of
+  thirty-one more (`diagonal`, `clock`, `blinds`, `doors`, `grid`, `halftone`, `spin`, `flip`, `cube`, `elastic`,
+  `whip`, `shatter`, `through`, `blur`, `light-leak`, `burn`, `glitch`, `ripple`, `lens` …), with a `dur`, a
+  `direction`, a `color` and a point `at`; or a function of your own, `(p, going, coming) => markup`. It plays
+  over the scene's first moments while the one before holds its last frame. `D.mix(how, p, a, b)` makes the same
+  change between any two pieces of markup inside a scene.
+- **Checked scene by scene.** `volito check` runs the layout audit over the stretch each scene has the frame to
+  itself and names the scene in what it finds; then it says how the piece is staged: a scene whose content is
+  small in an empty frame, a run of scenes each a block centred in the frame.
+- **One sound track.** With `--sound`, what each scene's motion sounds like — a pose's first move, a camera's
+  travel, typing, a press — is heard at its second of the piece, with every transition, over an optional bed
+  in a key.
+- **Pictures and the recipe.** `--image screen=shot.png` gives a program a picture to draw with
+  `D.image("screen", box)`. A Graphic spec keeps the whole piece: `{ "volito": 1, "program": "launch.js",
+  "placement": "full", "style": "DESIGN.md", "images": { "screen": "assets/shot.png" }, "sound": { "bed": "Dm" } }`.
+  `--aspect 9:16` re-lays every scene, `--style` re-skins it.
+- **Motion blur.** `--motion-blur` opens a shutter: fast movers and transitions streak, still frames are drawn
+  once and stay sharp.
+- **A stretch of it.** `--from 4 --to 9` renders only those seconds.
+- **In the browser.** `<volito-player>` plays the same program at the length of its scenes (set its `program`
+  property, or a spec with `code`).
+
+Film files and the Moments library of 0.6–0.8 are archived: they made it easy to assemble a video from
+ready-made passages, and videos assembled that way looked alike. `volito@0.8` still renders a film file; the
+code is on the `archive/films-moments` branch.
 
 ## Motion without limits
 
@@ -323,8 +288,8 @@ draw them, label them and place cities on them, and `regionFind("india", "Orissa
 
 ## The registry
 
-A graphic is often known by more than one name. The registry holds 460 of them — names of components, blocks and
-example films — and each resolves to what does that job here, so the name itself finds it:
+A graphic is often known by more than one name. The registry holds 454 of them — names of components and
+blocks — and each resolves to what does that job here, so the name itself finds it:
 
 ```sh
 volito registry                 # the whole registry, grouped by kind
@@ -333,8 +298,8 @@ volito render hw-title --out title.mov
 ```
 
 Each entry says how it is answered: a graphic written for it, a graphic Volito already had, one look of a graphic
-(the props are filled in for you), a film transition, an example film in `examples/films/`, or something the motion
-kit does for every graphic. Where a name suggests something Volito does another way — a look drawn in SVG rather
+(the props are filled in for you), a transition between two scenes of a program (a scene's `in`), or something the
+motion kit does for every graphic. Where a name suggests something Volito does another way — a look drawn in SVG rather
 than run as a shader, a device that is drawn and not a 3D model, an effect that needs a matte from your editor —
 the entry's note says so. The registry is `registry/names.json`; `registryMap()`, `registryEntry(name)` and
 `registryTally()` read it from Node.
@@ -435,9 +400,8 @@ volito sheet stat --prop value=72 --prop suffix=% --prop chart=ring   # frames a
 volito still title-card --aspect 9:16 --t 1.5 --out frame.png
 volito render banner --prop headline="Doors open at 9" --format webm --out banner.webm
 volito check ./my-graphic.js                  # run it at every aspect, report problems (errors and layout)
-volito search "a number that counts up"       # the closest graphics and moments, best first
-volito moments --role hook                    # the Moments library (see *Moments*)
-volito film stat-punch one-click cta-button --out film.json   # start a film (see *Films*)
+volito search "a number that counts up"       # the closest graphics, best first
+volito check launch.js && volito sheet launch.js              # a piece you wrote: every scene (see *A piece you write*)
 volito render lower-third --motion-blur --from 0.2 --to 1.4    # a shutter; a stretch of the time
 ```
 
@@ -565,10 +529,7 @@ Cursor, Windsurf and other MCP clients:
 | `motion_moves` | every move, ease, idle, hit and mood the `motion` settings take |
 | `motion_validate` | check a Graphic spec (inline or a file) against its item before rendering |
 | `motion_review` | timing, 9:16 platform safe zones and a contact sheet per aspect, measured before rendering |
-| `motion_search` | the closest graphics and moments to a description, best first |
-| `motion_moments` | the Moments library by role, mechanic, slot or words — each with why it works |
-| `motion_moment` | one moment's spec: its slots, timeline and measured timing (a contact sheet with `sheet: true`) |
-| `motion_film` | a film of several graphics: validate, timeline, preview (a sheet as an image), still, check, render |
+| `motion_search` | the closest graphics to a description, best first |
 | `motion_api` | the program API and the motion kit, for writing new graphics |
 
 The preview, still, check, review, render and sound tools take an `item`, your own `code` or a `spec` file, plus `motion`, `mood`, `seed` and `speed`. A ready-made agent skill is in `skills/volito/SKILL.md` — `npx volito init` installs it for Claude Code, `npx skills add monarcpro/volito` for other agents, or copy it
@@ -592,18 +553,18 @@ console.log(result.file, result.frames, result.warnings);
 
 ## SDK
 
-[`@monarcpro/volito-sdk`](packages/sdk) edits a film or a Graphic spec the way an editor, an agent or a template product
-needs to: scenes named by id, every change undoable and sent as JSON Patch, saved as you go, checked against the
-library, and shown live in a `<volito-player>`. It runs in browsers, Workers and Node, and never renders.
+[`@monarcpro/volito-sdk`](packages/sdk) edits a Graphic spec the way an editor, an agent or a template product
+needs to: every change undoable and sent as JSON Patch, saved as you go, checked against the library, and shown
+live in a `<volito-player>`. It runs in browsers, Workers and Node, and never renders.
 
 ```js
-import { editFilm, loadLibrary, playerPreview } from "@monarcpro/volito-sdk";
+import { editGraphic, loadLibrary, playerPreview } from "@monarcpro/volito-sdk";
 
-const film = editFilm(json, { library: await loadLibrary(), preview: playerPreview(player) });
-film.setProps("hook", { question: "Still keyframing by hand?" });
-film.addScene({ item: "essentials/end-card" }, { after: "title" });
-film.undo();
-film.on("patch", ({ patches }) => sync(patches));
+const g = editGraphic(json, { library: await loadLibrary(), preview: playerPreview(player) });
+g.setProps({ name: "Priya Sharma", role: "Product designer" });
+g.setStyle("cobalt");
+g.undo();
+g.on("patch", ({ patches }) => sync(patches));
 ```
 
 ## Browser
@@ -643,7 +604,6 @@ for readers who prefer reduced motion.
 | Attribute | What it does |
 | --- | --- |
 | `item` | `pack/id` or an id (or set the `program` property to your own `frame(t, $)` code, or `spec` to a Graphic spec) |
-| `film` | a film's URL: its scenes play on one timeline with their transitions (or set the `film` property to the film itself) |
 | `props` | the item's props as JSON |
 | `brand` | a built-in style; the `brand` property also takes DESIGN.md text. `accent`, `accent2`, `ink`, `paper`, `mode` override colours |
 | `aspect` · `aspects` | the aspect shown (`16:9`, `9:16`, `1:1`, `4:5`, `WIDTHxHEIGHT`) · the tabs to offer (`all` or a list) |
@@ -656,33 +616,14 @@ for readers who prefer reduced motion.
 | `base` · `loading` · `resolution` | where `fonts/` and `dist/registry.json` live · `eager` to load at once · the canvas's longest side (1920) |
 
 Properties and methods: `play()`, `pause()`, `seek(t)`, `load()`, `currentTime`, `duration`, `paused`,
-`ended`, `ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `film`, `options` (anything else a build
-takes: `words`, `media`, `beats`), `program`, `warnings` and `player` (the `MotionPlayer` or `FilmPlayer`
-underneath). Events,
+`ended`, `ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `options` (anything else a build
+takes: `words`, `media`, `beats`), `program`, `warnings` and `player` (the `MotionPlayer` underneath; its
+`scenes` lists the scenes of a program made of them). Events,
 none of which bubble: `ready`, `play`, `pause`, `ended`, `timeupdate` (about ten a second),
 `durationchange`, `aspectchange`, `warnings` and `error`. Style it with CSS custom properties
 (`--volito-accent`, `--volito-stage`, `--volito-max-height`, …) or `::part()`; Space, ←/→ (a frame,
 Shift for a second), Home and End work when it has focus. `examples/player.html` shows each of these.
 
-
-#### Films
-
-A film plays in the page with its transitions, each scene in its own worker, composed by the same code the
-renderer uses (a frame matches `volito still` at that time). Set `film` again and only the scenes that changed
-restart, so it doubles as an editor's live preview. Films play silent here; a render carries the sound.
-
-```html
-<volito-player film="launch.film.json" controls></volito-player>
-<script type="module">
-  const player = document.querySelector("volito-player");
-  const film = structuredClone(player.film);
-  film.scenes[1].props.title = "Edited live";
-  player.film = film;
-</script>
-```
-
-`createFilmPlayer(canvas, film, { base })` in `volito/browser` does the same without the element.
-`examples/film.html` plays `examples/launch.film.json` and a Graphic spec.
 
 #### Interactive states
 

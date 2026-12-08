@@ -36,6 +36,7 @@ export function specFiles(spec: GraphicSpec, dir: string, imageProps: string[] =
   if (spec.program) add(spec.program);
   if (typeof spec.words === "string") add(spec.words);
   for (const name of imageProps) add(spec.props?.[name]);
+  for (const src of Object.values(spec.images ?? {})) add(src);
   return [...out];
 }
 

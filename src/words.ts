@@ -1,6 +1,6 @@
 /**
- * Transcripts as Volito reads them, with no file system: the browser player uses this for films, Node for specs,
- * films and the MCP server.
+ * Transcripts as Volito reads them, with no file system: the browser player, Node (specs) and the MCP server
+ * read them the same way.
  */
 import type { GraphicWord } from "./engine.js";
 

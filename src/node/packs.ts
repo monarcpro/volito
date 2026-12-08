@@ -41,7 +41,7 @@ export function builtinPacks(): MotionPack[] {
   if (builtin) return builtin;
   const dir = packsDir();
   // Essentials first, then the rest in the order they are shown, then any others by name.
-  const order = ["essentials", "broadcast", "social", "data", "3d", "carousels", "transitions", "annotate", "cursors", "type", "captions", "backdrops", "orbs", "promo", "ui", "product", "camera", "code", "sketch", "effects", "moments"];
+  const order = ["essentials", "broadcast", "social", "data", "3d", "carousels", "transitions", "annotate", "cursors", "type", "captions", "backdrops", "orbs", "promo", "ui", "product", "camera", "code", "sketch", "effects"];
   const rank = (d: string) => (order.includes(d) ? order.indexOf(d) : order.length);
   builtin = existsSync(dir)
     ? readdirSync(dir)

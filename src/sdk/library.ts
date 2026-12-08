@@ -1,7 +1,6 @@
 /**
  * What the SDK knows about the graphics a document names: each item's length, placement, props, aspects and
- * parts. Edits work without it; with it the SDK places scenes exactly (an overlay rides on the scene before it,
- * a full-frame scene follows) and checks props, aspects and style names against the real library.
+ * parts. Edits work without it; with it the SDK checks props, aspects and style names against the real library.
  *
  *   Browser or Worker: const library = await loadLibrary();          // the catalog of the matching volito release
  *   Node:              const library = libraryFromItems((await import("volito")).library().items);

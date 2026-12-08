@@ -1,6 +1,6 @@
 /**
- * The registry: other names a graphic is known by — components, blocks and example films — and what does that
- * job in Volito: a graphic, one look of a graphic (props), a film transition, an example film, or something the
+ * The registry: other names a graphic is known by — components and blocks — and what does that job in Volito:
+ * a graphic, one look of a graphic (props), a transition between two scenes of a program, or something the
  * motion kit does for every graphic. Someone who knows a registry name can use it wherever an item goes:
  * `volito render lt-clean-bar`.
  *
@@ -12,15 +12,14 @@ import type { MotionItem } from "../pack.js";
 import { packageRoot } from "./paths.js";
 
 /** How Volito does an entry's job. */
-export const REGISTRY_HOWS = ["new", "same", "preset", "transition", "film", "kit"] as const;
+export const REGISTRY_HOWS = ["new", "same", "preset", "transition", "kit"] as const;
 export type RegistryHow = (typeof REGISTRY_HOWS)[number];
 
 export const REGISTRY_HOW_NOTES: Record<RegistryHow, string> = {
   new: "a graphic written for it",
   same: "a graphic Volito already had does this job",
   preset: "one look of a graphic: the props listed select it",
-  transition: "a film transition (a film's \"transition\")",
-  film: "an example film",
+  transition: "a transition between two scenes of a program (the director's kit: a scene's \"in\" in D.scenes), or a transitions item laid over a cut",
   kit: "what the motion kit or the renderer does for every graphic",
 };
 
@@ -36,10 +35,8 @@ export interface RegistryEntry {
   props?: Record<string, unknown>;
   /** The brand style it is shown in. */
   style?: string;
-  /** A film transition kind, or a transitions item ("transitions/whip"). */
+  /** A transition kind of the director's kit ("whip"), or a transitions item ("transitions/whip"). */
   transition?: string;
-  /** An example film, relative to the package. */
-  film?: string;
   /** For "kit": the option, helper or move to use. */
   use?: string;
   note?: string;
@@ -81,7 +78,7 @@ export function withPreset(item: MotionItem, props: Record<string, unknown> | un
   return { ...item, props: next };
 }
 
-/** The Volito graphic an entry names, looked up in a library's items; undefined when it is a transition, a film or a kit feature. */
+/** The Volito graphic an entry names, looked up in a library's items; undefined when it is a transition or a kit feature. */
 export function registryItem(name: string, items: readonly MotionItem[]): MotionItem | undefined {
   const e = registryEntry(name);
   if (!e?.item) return undefined;
@@ -120,12 +117,10 @@ export function describeRegistryEntry(e: RegistryEntry): string {
     : e.how === "transition"
       ? e.transition?.includes("/")
         ? `${e.transition} (a transition laid over the cut)`
-        : `film transition "${e.transition}"`
-      : e.how === "film"
-        ? `${e.film}`
-        : e.how === "kit"
-          ? `${e.use ?? ""}${e.item ? ` · see ${e.item}` : ""}`
-          : `${e.item}${props}`;
+        : `transition "${e.transition}" (in: "${e.transition}" on a scene, in D.scenes)`
+      : e.how === "kit"
+        ? `${e.use ?? ""}${e.item ? ` · see ${e.item}` : ""}`
+        : `${e.item}${props}`;
   return `${e.name.padEnd(34)} ${to}${e.note ? `  — ${e.note}` : ""}`;
 }
 
@@ -141,7 +136,6 @@ export function registryProblems(items: readonly MotionItem[], transitions: read
     if ((e.how === "new" || e.how === "same" || e.how === "preset") && !e.item) out.push(`${e.name}: a ${e.how} entry needs an item`);
     if (e.how === "preset" && !(e.props && Object.keys(e.props).length)) out.push(`${e.name}: a preset needs props`);
     if (e.how === "kit" && !e.use) out.push(`${e.name}: a kit entry says what to use`);
-    if (e.how === "film" && !(e.film && existsSync(join(packageRoot(), e.film)))) out.push(`${e.name}: film ${e.film ?? "(none)"} is not in the package`);
     if (e.how === "transition") {
       const t = e.transition ?? "";
       if (!(t.includes("/") ? refs.has(t) : transitions.includes(t))) out.push(`${e.name}: no transition "${t}"`);

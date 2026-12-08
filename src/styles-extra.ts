@@ -319,8 +319,7 @@ const SOURCES: Source[] = [
     radius: 2,
     rules: ["Black on white; red once per frame", "Didone headlines, sentence case", "Rules and columns, not boxes"],
   },
-  // Film styles: clean grounds a scene lights itself (the Moments pack is shown in them), a heavy grotesk and one
-  // serif italic word for the accent.
+  // Film styles: clean grounds a scene lights itself, a heavy grotesk and one serif italic word for the accent.
   {
     name: "premiere",
     title: "Premiere",

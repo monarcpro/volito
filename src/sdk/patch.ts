@@ -5,7 +5,7 @@
  * redo and change events work.
  */
 
-/** One JSON Patch operation. Paths are JSON Pointers: "/scenes/2/props/name". */
+/** One JSON Patch operation. Paths are JSON Pointers: "/props/name". */
 export type PatchOp = { op: "add"; path: string; value: unknown } | { op: "remove"; path: string } | { op: "replace"; path: string; value: unknown };
 
 export class PatchError extends Error {

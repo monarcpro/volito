@@ -1,19 +1,29 @@
 ---
 name: volito
-description: Make motion graphics for videos — lower thirds, title cards, kinetic headlines, subscribe/follow calls to action, social handles, callouts, stats, bar charts, step lists, quotes, news banners, end screens, logo stings, brand wipes — in the creator's brand and aspect, and render them to ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames with Volito (npx volito), by MONARC STUDIOS. Also whole films — a launch film, a product ad, an explainer — written scene by scene with a camera, a stage and the product's own screen. Use when someone asks for an animated overlay, a graphic for their video, a title or name plate, animated text, a launch or product video, or a render of one; also to write a new motion graphic as code.
+description: Write motion graphics as code with Volito (npx volito), by MONARC STUDIOS, and render them to video — a product or launch video, an ad, an explainer, a title sequence, any animated scene, written scene by scene in the creator's brand with a camera, a lit stage, measured type and the product's own screen; and the standard overlays a video needs (lower thirds, captions, titles, stats, charts, maps, calls to action, transitions) from its packs. Renders ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames, with sound. Use when someone asks for a video or an animation made with code, a product or launch video, an animated overlay or title for their footage, animated text, or a render of one.
 ---
 
 # Volito
 
-Motion graphics as code: each graphic is a small `frame(t, $)` program that draws one SVG frame. Packs of
-ready-made items take props (the words), a brand style (colours, faces, motion feel) and an aspect, and
-render with alpha so the result drops straight onto footage in any editor.
+Motion graphics as code. A graphic is a `frame(t, $)` program that draws one SVG frame for any time `t`;
+Volito runs it, checks it and renders it to video with alpha and sound. **You write the graphic.** The packs
+hold the standard overlays every video needs, ready to fill; everything that is about a subject is written.
 
 Everything below runs through the CLI (`npx -y volito …`, or just `volito …` once installed). If the
-`volito` MCP server is connected, its tools do the same: `motion_list`, `motion_search`, `motion_info`,
-`motion_preview`, `motion_check`, `motion_render`, `motion_sound`, `motion_moves`, `motion_api` — each takes `motion`, `mood`,
-`seed` and `speed` — and for whole films `motion_film`, `motion_scene` (a scene of your own to start from),
-`motion_moments` and `motion_moment`.
+`volito` MCP server is connected, its tools do the same: `motion_api`, `motion_preview`, `motion_check`,
+`motion_review`, `motion_render`, `motion_sound`, `motion_list`, `motion_search`, `motion_info`,
+`motion_moves` — the drawing tools take your own `code`, an `item` or a `spec`.
+
+## Which job is this?
+
+| The request | What you do |
+|---|---|
+| A piece **about a subject**: a product or launch video, an ad, an explainer, a title sequence, a scene that shows their thing | **Write it** (next section). Never assemble it from library graphics |
+| A **standard overlay** for footage they already have: a name plate, captions on a voice, a chart of their numbers, a subscribe button, a wipe between two clips | **The packs** (*Overlays from the packs*, below) |
+
+No library graphic knows the subject. A video made of ready-made graphics with new words dropped into them
+looks like every other video made that way, whatever the product. So for the first kind of job the library is
+not where you start: you read the subject, write a storyboard, and write the scenes.
 
 ## Read these when the task needs them
 
@@ -21,24 +31,95 @@ The references in `references/` are the craft behind the commands. Load only wha
 
 | When | Read |
 |---|---|
-| Choosing an item, style or mood for someone | `references/art-direction.md` |
+| Writing a piece: the storyboard, staging, the director's kit, scenes and transitions | `references/directing.md` |
+| Text that has to fit, every aspect, safe zones, contrast on footage, what the layout audit reports | `references/type-and-layout.md` |
 | Changing how parts move, timing, moods and seeds | `references/motion-craft.md` |
 | Using or writing someone's brand (DESIGN.md, from a website) | `references/brand.md` |
-| Text that has to fit, every aspect, safe zones, contrast on footage, what the layout audit reports | `references/type-and-layout.md` |
-| A film (a launch film, a product ad, an explainer): writing its scenes with the director's kit | `references/directing.md` |
-| The film file: scenes on a timeline, transitions, a camera or a box on any scene, sound | `references/films.md` |
 | Landing on spoken words, beats, placing graphics in an edit | `references/voice-and-timing.md` |
 | Before handing over any render | `references/self-review.md` |
 | "Make it look like this" with a screenshot or clip | `references/matching-a-reference.md` |
-| No item fits and you write one | `references/writing-items.md` |
 | Real 3D with the three.js API (any geometry, materials, lights, a camera move) | `references/three.md` |
+| Choosing a pack item, style or mood for someone | `references/art-direction.md` |
+| A reusable item with props, for a pack of your own | `references/writing-items.md` |
 | Picking formats, alpha, sound, batches from data | `references/delivery.md` |
 
-## The loop
+## Write it
+
+1. **Read the subject first.** Its real screen, its real words, its real numbers: read its site or its repo,
+   ask for screenshots (`--image screen=shot.png`, drawn with `D.image("screen", box)`). The site's headline is
+   usually the piece's last line; its hero example is usually the demo. Never invent a number, a customer, a
+   quote or a logo.
+2. **Write the storyboard before any code**, one line a scene: what is on screen, where it sits, what moves,
+   how it hands over to the next. Show it to the person when the piece is long.
+3. **Write one program.** Each scene is a function of its own time; the director's kit puts them in order.
+   `volito api` prints everything a program can call.
+4. **Check, then look.** `volito check piece.js` audits every scene and says how the piece is staged;
+   `volito sheet piece.js --out sheet.png` shows every scene and every transition — **open it and look**.
+   Fix, and look again.
+5. **Render.** `volito render piece.js --sound --out piece.mp4`.
+
+```js
+// piece.js — one program, three scenes. Its length is its scenes' together: nobody passes --duration.
+function frame(t, $) {
+  const D = direct($, t);
+  return D.scenes([
+    { id: "hook", dur: 4.5, draw: hook },
+    { id: "ask", dur: 9, draw: ask, in: "zoom" },                       // how it comes in: 38 transitions, or your own
+    { id: "close", dur: 5, draw: close, in: { kind: "through", dur: 0.8 } },
+  ]);
+}
+
+// A scene is a frame function like any other: t starts at 0, $.dur is the scene's length.
+function ask(t, $) {
+  const D = direct($, t), k = D.k;
+  const T = D.seq({ type: 1.8, press: 0.5, back: 1.4, hold: 2 }, 0.3);          // named moments, end to end
+  const [words, screen] = D.wide ? D.cols(D.safe, [4, 8], 70 * k) : D.rows(D.safe, [2, 7], 40 * k);   // the frame, in boxes
+  const head = D.headline("Ask for it. *Watch it happen.*", { box: words, align: "left" });
+  const win = D.window(screen, { title: "Their product" });                     // draw THEIR screen in win.body
+  const field = D.ui.field(D.place(D.inset(win.body, 36 * k), win.body.w - 72 * k, 88 * k, 0, 1), { text: "Make the first cut", typed: T.type, send: true, pressAt: T.press });
+  const cam = D.camera([{ box: field.box, pad: 0.25 }, { at: T.press, box: D.frame, pad: 0, dur: 1.3 }]);   // open close, pull back
+  return D.stage({ light: [0.7, 0.3] }) + cam.wrap(win.m, field.m, head.draw({ at: T.back }));
+}
+```
+
+What makes it look made for its subject (`references/directing.md` has the whole kit and worked patterns —
+read it before a piece of more than one scene):
+
+- **Stage every scene differently.** Words left and the subject right, a close-up, a screen that fills the
+  frame, a wall the camera travels along. Something in every frame is big. Scenes that are each a block in the
+  middle of the frame are a slideshow, and the check says so.
+- **One scene, several beats, one camera.** A demo is one shot the camera moves through — the request typed,
+  the press, the result — not three cuts.
+- **Draw their product, not a product.** Its layout, its words, its colours (a `DESIGN.md` from their site:
+  `references/brand.md`). Put what several scenes share — the app's window — in one function and call it.
+- **Motion says something.** A thing moves because it arrives, changes or leaves; nothing loops for decoration.
+- **Any motion at all is yours to write.** `D.tween` keys any value on any ease, `D.pose` moves any markup,
+  `D.camera` frames any box, raw SVG goes anywhere. The named moves (`volito moves`) are a vocabulary, not a
+  limit.
+- The packs can still help a written piece in two ways: as **source to read** (`volito info <item> --code`
+  shows how a chart, a globe or a terminal is drawn), and for the rare thing that is its own craft and not about
+  the subject (captions on a voice-over). A scene that shows the subject is never a pack item.
+
+A single graphic is the same thing, shorter: one `frame(t, $)`, no `D.scenes`, `--duration 4`. Without the
+kit, draw elements through the motion kit (`const M = motion($, t); M.part("card", { at, in: "pop", box },
+markup)`, `M.text(...)`) and they take every move, mood and seed. Place text by measurement, never by eye:
+`midY($, font, cy)` centres a line's capitals on a line, `stackY($, [fontA, fontB], gap, cy)` a name over a
+role, `readable($, color, ground)` keeps an accent legible, and words over video take `videoColors($)` and a
+plate, outline or shadow. `volito api` lists the runtime (timing, springs, text, cards, charts, icons, brand
+colours and faces) and the libraries: the director's kit, layout helpers, `scene3d` for real 3D, three.js
+itself (`THREE` + `renderThree`, see `references/three.md`) and `worldMap` / `worldGlobe` for maps.
+
+Rules that keep a program renderable: a pure function of `t` (no `Date`, `Math.random`, timers, network,
+DOM); size everything by `$.k`; colours from `$.c` (bg, fg, accent, accent2, surface, mute) and faces from
+`$.font(role)` so a DESIGN.md re-skins it; escape text you put in raw markup with `$.esc()`.
+
+## Overlays from the packs
+
+For the standard graphics that sit on someone's footage, an item takes props (the words), a brand style and an
+aspect, and renders with alpha so it drops straight onto the edit.
 
 1. **Find the item.** `volito search "a number that counts up"` ranks everything against what you describe;
-   `volito list` shows it all. 471 items in twenty-one packs — `moments/…` are whole passages of a film (hooks,
-   turns, proofs, calls to action; see *Films: direct them*), the rest are single graphics:
+   `volito list` shows it all. 447 items in twenty packs:
    `essentials/…` (lower third, title card, headline, stat, chart, steps, quote, end card, logo sting, chapter, logo wall, progress bar, before/after, agenda …), `broadcast/…` (lower thirds, ticker, live badge, score bug, location, countdown),
    `social/…` (follow card, notifications, comments, chat, post, now playing, rating, poll, milestone, story frame,
    live chat, joined), `data/…` (line, donut, bar race, goals, versus, timeline, funnel, world map choropleth, flight route,
@@ -63,13 +144,13 @@ The references in `references/` are the craft behind the commands. Load only wha
    countdown, feature list, call to action, launch, tape ribbons), `ui/…` (button, toggle, like, loader, bell —
    each with interactive states for `<volito-player>`), `effects/…` (film grain, light leak, glass card,
    chromatic split, liquid warp, neon sign, vignette, confetti, screen looks, ASCII and dither passes),
-   `product/…` (43 scenes a product film is cut from: app windows, phones, chat answers, feature cards, logo
-   builds, install and pricing moments), `camera/…` (15 moves over an interface: push in, pan between
-   stations, tilt reveal, filmed screen), `code/…` (editor, terminal, diff, typed snippets), `orbs/…` (voice
+   `product/…` (a product on screen: app windows, phones, chat answers, feature cards, logo builds, install
+   and pricing cards), `camera/…` (15 moves over an interface: push in, pan between stations, tilt reveal,
+   filmed screen), `code/…` (editor, terminal, diff, typed snippets), `orbs/…` (voice
    and assistant orbs) and `sketch/…` (hand-drawn: a title that writes itself, speech bubble, whiteboard,
    decision tree, checklist card, stitched lettering). `data/…` also draws one country by region:
    `us-map`, `india-map`, `spain-map`, `us-bubbles`, `india-bubbles`, `us-flows`, `india-flows`, `us-hex-map`.
-   Know a graphic by another name? The registry holds 460 of them: `volito registry <name>` says what it is
+   Know a graphic by another name? The registry holds 454 of them: `volito registry <name>` says what it is
    in Volito, and the name works wherever an item does (`volito render us-map-bubble`).
 2. **Read its props.** `volito info lower-third` — every prop's type, default and length limit.
 3. **Fill it in.** Repeat `--prop name=value`. Lists take `"a; b; c"`; chart rows take `"Label: 42; Other: 17"`.
@@ -98,62 +179,18 @@ The references in `references/` are the craft behind the commands. Load only wha
 npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
 ```
 
-## Films: direct them
-
-Anything longer than one graphic — a launch film, a product ad, an explainer — is a film: scenes on one
-timeline, rendered once, with one sound track. **A film is written, not filled in.** The library's graphics and
-Moments are finished shots from somebody else's film: put this subject's words in them and the result looks
-like every other film cut from them (`volito check film.json` says so: "8 of 8 scenes are library graphics
-exactly as they ship"). The scenes that carry the subject are yours to write:
-
 ```bash
-volito film --own hook demo proof close --out film.json   # a film file and scenes/<name>.js for each, staged, to rewrite
-volito scene captions --kind proof                        # one more scene of your own: open | demo | proof | close
-volito scene stat --from moments/stat-punch               # or a library graphic's own source, to change as you like
+npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
 ```
-
-A scene is a `frame(t, $)` program that asks for the director's kit and gets a lit stage, boxes to lay the
-frame out in, a camera, any value keyed in time, and a product's screen piece by piece:
-
-```js
-function frame(t, $) {
-  const D = direct($, t), k = D.k;
-  const T = D.seq({ type: 1.8, press: 0.5, back: 1.4, hold: 2 }, 0.3);          // named moments, end to end
-  const [words, screen] = D.wide ? D.cols(D.safe, [4, 8], 70 * k) : D.rows(D.safe, [2, 7], 40 * k);   // the frame, in boxes
-  const head = D.headline("Ask for it. *Watch it happen.*", { box: words, align: "left" });
-  const win = D.window(screen, { title: "Their product" });                     // draw THEIR screen in win.body
-  const field = D.ui.field(D.place(D.inset(win.body, 36 * k), win.body.w - 72 * k, 88 * k, 0, 1), { text: "Make the first cut", typed: T.type, send: true, pressAt: T.press });
-  const cam = D.camera([{ box: field.box, pad: 0.25 }, { at: T.press, box: D.frame, pad: 0, dur: 1.3 }]);   // open close, pull back
-  return D.stage({ light: [0.7, 0.3] }) + cam.wrap(win.m, field.m, head.draw({ at: T.back }));
-}
-```
-
-How a film is directed (`references/directing.md` has the whole kit and worked patterns — read it first):
-
-1. **Find what is specific.** The product's real screen, its real words, its real numbers: read its site, ask
-   for screenshots (`"images": { "screen": "shot.png" }` in the film, `D.image("screen", box)` in the scene).
-   Never invent a number, a customer, a quote or a logo.
-2. **Storyboard before code**, one line a scene: what is on screen, where it sits, what moves, how it hands over.
-3. **Stage every scene differently.** Words left and the subject right, a close-up, a screen that fills the
-   frame, a wall the camera travels along. Something in every frame is big. Five centred blocks in a row is a
-   slideshow, and the check reports it.
-4. **One scene, several beats, one camera.** A demo is one shot the camera moves through — the request typed,
-   the press, the result — not three cuts.
-5. **A library graphic where it is the best thing for the job** (a chart, a map, captions, 3D) — and directed:
-   `"camera"`, `"box"` and `"keys"` on the scene in the film file, `"motion"` on its parts.
-6. `volito check film.json` until it reports nothing, **look at** `volito sheet film.json`, then
-   `volito render film.json --sound --out film.mp4`.
-
-For a draft in a minute, `volito film question-typed product-reveal metric-wall cta-button` cuts one from
-Moments (`volito moments` lists them, with what each is for). It is a draft: `references/films.md` has the file
-format, placing scenes against each other, transitions, and how to direct a scene from the file.
 
 ## Keep the recipe
 
 When a graphic is right, save it as a spec so it can be rendered again, reviewed and changed later:
-`volito spec <item> [the same options] --out name.volito.json`, then `volito render name.volito.json`
-(options you add on the command line win). `volito validate name.volito.json` checks it against its item.
-With MCP, pass `spec: "name.volito.json"` to any tool and `motion_validate` checks one.
+`volito spec <item or piece.js> [the same options] --out name.volito.json`, then `volito render
+name.volito.json` (options you add on the command line win). A piece's spec holds its program, its brand, its
+pictures (`"images": { "screen": "assets/shot.png" }`) and its sound (`"sound": { "bed": "Dm" }`).
+`volito validate name.volito.json` checks it. With MCP, pass `spec: "name.volito.json"` to any tool and
+`motion_validate` checks one.
 
 ## Voice sync
 
@@ -173,26 +210,6 @@ define `function sound($)` beside `frame` and return `{ cues: [{ at, kind, dur, 
 bed, auto }` — `volito api` lists the kinds (whoosh, hit, stamp, pop, tick, click, riser, fall, sub, shimmer,
 ding, swell, zap, type, scratch, tone, chord). Time cues off the same beats the picture uses; one riser into
 the biggest moment, a hit when it lands, ticks for small things, silence between.
-
-## When no item fits: write one
-
-(For a scene of a film, start from `volito scene` and the director's kit above; this is for a single graphic.)
-
-`volito api` prints the whole runtime (timing, springs, text, cards, charts, icons, brand colours and faces)
-and the libraries: layout helpers, `scene3d` for real 3D (extruded text, cards, boxes, spheres, a camera
-and light), three.js itself (`THREE` + `renderThree`, see `references/three.md`) and `worldMap` / `worldGlobe` for maps.
-Write `function frame(t, $) { … return svg; }` in a `.js` file and use it anywhere an item goes:
-`volito check my.js`, `volito sheet my.js`, `volito render my.js --duration 4 --out my.mov`. Draw elements through the
-motion kit (`const M = motion($, t); M.part("card", { at, in: "pop", box }, markup)`, `M.text(...)`) and
-they take every move, mood and seed too. Place text by measurement, never by eye: `midY($, font, cy)` centres
-a line's capitals on a line, `stackY($, [fontA, fontB], gap, cy)` a name over a role, `readable($, color,
-ground)` keeps an accent legible, and words over video take `videoColors($)` and a plate, outline or shadow.
-`volito check my.js` then has nothing to report. For a reusable item
-with props, `volito new my-item` scaffolds `item.json` + `frame.js`; `volito guide` explains the format.
-
-Rules that keep a program renderable: a pure function of `t` (no `Date`, `Math.random`, timers, network,
-DOM); size everything by `$.k`; colours from `$.c` (bg, fg, accent, accent2, surface, mute) and faces from
-`$.font(role)` so a DESIGN.md re-skins it; escape text you put in raw markup with `$.esc()`.
 
 ## Good to know
 

@@ -1,6 +1,6 @@
 /**
  * The motion vocabulary's names: moves, idles, hits, eases, moods and the rest. A module of its own, with no
- * code behind it, so the formats that name them (Graphic specs, films) and the SDK can check names without
+ * code behind it, so the formats that name them (Graphic specs) and the SDK can check names without
  * pulling in the motion kit itself. The kit re-exports all of them.
  */
 

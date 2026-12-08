@@ -1,8 +1,8 @@
 /** The registry (other names a graphic is known by, each answered in Volito) and the regions library its maps are drawn from. */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MIX_KINDS, findItem, library, openSession, parseFilm, registryEntry, registryMap, registryProblems, registryTally } from "../src/index.js";
+import { CUT_KINDS, findItem, library, openSession, registryEntry, registryMap, registryProblems, registryTally } from "../src/index.js";
 
 const root = join(import.meta.dirname, "..");
 
@@ -17,7 +17,7 @@ describe("the registry", () => {
     expect(map.entries.length).toBe(map.count);
     expect(tally.unmapped).toEqual([]);
     expect(tally.mapped).toBe(tally.entries);
-    expect(registryProblems(library().items, MIX_KINDS)).toEqual([]);
+    expect(registryProblems(library().items, CUT_KINDS)).toEqual([]);
     // No name twice.
     expect(new Set(map.entries.map((e) => e.name)).size).toBe(map.entries.length);
   });
@@ -42,17 +42,17 @@ describe("the registry", () => {
     for (const name of ["ascii-render-pass", "hw-write-title", "product-turntable", "lottie-character-walk", "caption-parallax-layers"]) expect(registryEntry(name)!.note, name).toBeTruthy();
   });
 
-  it("its example films are real films that place", () => {
-    const films = registryMap().entries.filter((e) => e.how === "film");
-    expect(films.length).toBeGreaterThanOrEqual(6);
-    for (const e of films) {
-      const file = join(root, e.film!);
-      expect(existsSync(file), e.film).toBe(true);
-      const parsed = parseFilm(JSON.parse(readFileSync(file, "utf8")));
-      expect(parsed.errors, e.film).toEqual([]);
-      expect(parsed.film!.scenes.length, e.film).toBeGreaterThanOrEqual(3);
-      for (const s of parsed.film!.scenes) if (s.item) expect(() => findItem(s.item!), `${e.film}: ${s.item}`).not.toThrow();
-    }
+  it("names no film and no Moment: a transition is one the director's kit draws between scenes", () => {
+    const entries = registryMap().entries;
+    expect(entries.filter((e) => (e.how as string) === "film" || "film" in e)).toEqual([]);
+    expect(entries.filter((e) => e.item?.startsWith("moments/"))).toEqual([]);
+    const cuts = entries.filter((e) => e.how === "transition" && !e.transition!.includes("/"));
+    expect(cuts.length).toBeGreaterThan(30);
+    for (const e of cuts) expect(CUT_KINDS as readonly string[], e.name).toContain(e.transition);
+    // The names that pointed at a Moment are answered by a graphic that does the job.
+    expect(findItem("cta-close").ref).toBe("promo/cta");
+    expect(findItem("testimonial-card").ref).toBe("essentials/quote");
+    expect(findItem("logo-outro").ref).toBe("essentials/logo-sting");
   });
 });
 

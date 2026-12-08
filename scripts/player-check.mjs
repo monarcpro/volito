@@ -1,9 +1,9 @@
 /**
- * Play the browser player in a real (headless) Chrome and check it: examples/film.html's film loads, seeks and
- * mixes; an edit through the film property restarts only the scene it changed; a Graphic spec plays and
- * rebuilds in place at a new aspect; a film naming a missing item reports it; the JavaScript API plays a film
- * without the element; and nothing logs an error. Frames go to out/player-check/ to look at beside
- * `volito still examples/launch.film.json --t <seconds>`.
+ * Play the browser player in a real (headless) Chrome and check it: examples/piece.html's piece (one program of
+ * three scenes) loads at the length of its scenes, seeks and mixes; a Graphic spec plays and rebuilds in place at
+ * a new aspect; a missing item is reported; the JavaScript API plays a program of scenes without the element;
+ * and nothing logs an error. Frames go to out/player-check/ to look at beside
+ * `volito still examples/piece.js --t <seconds>`.
  *
  *   pnpm build && node scripts/player-check.mjs
  *
@@ -95,32 +95,26 @@ try {
   const savePng = (file, dataUrl) => writeFileSync(join(out, file), Buffer.from(dataUrl.split(",")[1], "base64"));
   await send("Runtime.enable");
   await send("Page.enable");
-  await new Promise((r) => ((loaded = r), send("Page.navigate", { url: `${origin}/examples/film.html` })));
+  await new Promise((r) => ((loaded = r), send("Page.navigate", { url: `${origin}/examples/piece.html` })));
 
   const ready = await run(`new Promise((res) => {
-    const p = document.getElementById("film");
+    const p = document.getElementById("piece");
     const t = setTimeout(() => res({ error: "timed out: " + p.shadowRoot.querySelector(".status").textContent }), 30000);
-    const done = () => (clearTimeout(t), res({ duration: p.duration, aspect: p.aspect }));
+    const done = () => (clearTimeout(t), res({ duration: p.duration, aspect: p.aspect, scenes: p.player.scenes.map((c) => c.id + "@" + c.start) }));
     p.ready ? done() : (p.addEventListener("ready", done, { once: true }), p.addEventListener("error", (e) => (clearTimeout(t), res({ error: e.detail.message })), { once: true }));
   })`);
-  check(!ready.error && Math.abs(ready.duration - 13) < 1e-6 && ready.aspect === "16:9", `the film loads: ${JSON.stringify(ready)}`);
-  for (const t of [0.5, 2, 4.25, 5.5, 8.25, 11]) {
-    const png = await run(`(async () => { const p = document.getElementById("film"); await p.seek(${t}); await p.seek(${t}); return p.shadowRoot.querySelector("canvas").toDataURL("image/png"); })()`);
-    savePng(`film-${t}.png`, png);
+  check(!ready.error && Math.abs(ready.duration - 10.5) < 1e-6 && ready.aspect === "16:9" && ready.scenes?.join() === "hook@0,ask@3,close@7.5", `a piece of scenes loads at the length of its scenes: ${JSON.stringify(ready)}`);
+  for (const t of [0.9, 3.25, 4.7, 6.7, 7.9, 10]) {
+    const png = await run(`(async () => { const p = document.getElementById("piece"); await p.seek(${t}); await p.seek(${t}); return p.shadowRoot.querySelector("canvas").toDataURL("image/png"); })()`);
+    savePng(`piece-${t}.png`, png);
   }
-  check(true, `film frames written to ${out}`);
-  const edit = await run(`(async () => {
-    const p = document.getElementById("film");
-    const before = new Set(p.player.live.keys());
-    const film = structuredClone(p.film);
-    film.scenes[1].props.title = "Edited live";
-    p.film = film;
-    await new Promise((r) => setTimeout(r, 1500));
-    await p.seek(6);
-    return { kept: [...p.player.live.keys()].filter((k) => before.has(k)).length, total: before.size, png: p.shadowRoot.querySelector("canvas").toDataURL("image/png") };
+  check(true, `piece frames written to ${out}`);
+  const mixed = await run(`(async () => {
+    const p = document.getElementById("piece");
+    const mid = await p.player.markup(3.25), alone = await p.player.markup(5);
+    return { mid: (mid.svg.match(/Your product/g) || []).length > 0 && /all|week/.test(mid.svg), alone: !/week/.test(alone.svg) };
   })()`);
-  savePng("film-edited-6.png", edit.png);
-  check(edit.kept === edit.total - 1, `an edit to one scene restarts only that scene (kept ${edit.kept} of ${edit.total})`);
+  check(mixed.mid && mixed.alone, `a transition draws both scenes, and one scene is alone after it: ${JSON.stringify(mixed)}`);
 
   const spec = await run(`new Promise((res) => {
     const p = document.getElementById("spec");
@@ -145,7 +139,7 @@ try {
     p.setAttribute("base", "../"); p.setAttribute("loading", "eager");
     p.addEventListener("error", (e) => res(e.detail.message), { once: true });
     p.addEventListener("ready", () => res("ready"), { once: true });
-    p.film = { volito: 1, scenes: [{ item: "essentials/nope" }] };
+    p.spec = { volito: 1, item: "essentials/nope" };
     document.body.append(p);
     setTimeout(() => res("timed out"), 15000);
   })`);
@@ -160,64 +154,41 @@ try {
       const before = p.shadowRoot.querySelector(".status").textContent;
       p.addEventListener("ready", () => res({ before, duration: p.duration }), { once: true });
       p.addEventListener("error", (e) => res({ before, error: e.detail.message }), { once: true });
-      p.film = await (await fetch("launch.film.json")).json();
+      p.spec = { volito: 1, code: await (await fetch("piece.js")).text(), placement: "full" };
     }, 400);
     setTimeout(() => res({ timeout: true }), 20000);
   })`);
-  check(empty.before === "" && empty.duration === 13, `an empty player waits quietly, then plays a film set later: ${JSON.stringify(empty)}`);
+  check(empty.before === "" && empty.duration === 10.5, `an empty player waits quietly, then plays a piece set later: ${JSON.stringify(empty)}`);
 
-  // What a framework does once the element is defined: set base, film (a URL) and props (JSON text) as properties.
+  // What a framework does once the element is defined: set base, item and props (JSON text) as properties.
   const props = await run(`new Promise((res) => {
-    const p = document.createElement("volito-player");
-    p.base = "../"; p.setAttribute("loading", "eager");
-    p.film = "launch.film.json";
     const q = document.createElement("volito-player");
     q.base = "../"; q.setAttribute("loading", "eager");
     q.item = "essentials/lower-third"; q.props = '{"name":"Set as text"}';
-    let n = 0; const out = {};
-    const done = () => { if (++n === 2) res(out); };
-    p.addEventListener("ready", () => { out.film = { duration: p.duration, base: p.base, attr: p.getAttribute("film") }; done(); }, { once: true });
-    q.addEventListener("ready", () => { out.item = { name: q.props && q.props.name }; done(); }, { once: true });
-    for (const el of [p, q]) el.addEventListener("error", (e) => res({ error: e.detail.message }), { once: true });
-    document.body.append(p, q);
-    setTimeout(() => res({ timeout: out }), 20000);
+    q.addEventListener("ready", () => res({ base: q.base, name: q.props && q.props.name, film: "film" in q }), { once: true });
+    q.addEventListener("error", (e) => res({ error: e.detail.message }), { once: true });
+    document.body.append(q);
+    setTimeout(() => res({ timeout: true }), 20000);
   })`);
-  check(props.film?.duration === 13 && props.film.base === "../" && props.item?.name === "Set as text", `base, film and props set as properties: ${JSON.stringify(props)}`);
+  check(props.base === "../" && props.name === "Set as text" && props.film === false, `base, item and props set as properties, and no film property: ${JSON.stringify(props)}`);
 
+  // The JavaScript API, without the element: a program on the director's kit with a picture of its own, a camera
+  // over it, and scenes whose length the player reads.
   const api = await run(`(async () => {
-    const { createFilmPlayer } = await import("/dist/browser.js");
-    const film = await (await fetch("/examples/launch.film.json")).json();
-    const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 360;
-    const fp = await createFilmPlayer(canvas, film, { base: "/" });
-    const svg = await fp.frameSvg(4.25, 640, 360);
-    const out = { duration: fp.duration, scenes: fp.timeline.scenes.length, mixed: svg.includes('id="f1-') || svg.includes("translate(") };
-    fp.destroy();
-    return out;
-  })()`);
-  check(api.duration === 13 && api.scenes === 4 && api.mixed, `createFilmPlayer works without the element: ${JSON.stringify(api)}`);
-  // A film that directs its scenes: a scene program on the director's kit with the film's shared helpers and a
-  // picture, a camera over it, and a library graphic drawn bare in a box over it, moved by keys.
-  const directed = await run(`(async () => {
-    const { createFilmPlayer } = await import("/dist/browser.js");
+    const { createPlayer, customItem, scenesOf } = await import("/dist/browser.js");
     const dot = "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f00"/></svg>');
-    const shared = "data:text/javascript," + encodeURIComponent("function badge($, x, y) { return $.circle(x, y, 40, { fill: $.c.accent }); }");
-    const film = { volito: 1, aspect: "16:9", shared, images: { dot }, scenes: [
-      { id: "own", code: "function frame(t, $) { const D = direct($, t); const cam = D.camera([{ zoom: 1 }, { at: 0.5, zoom: 1.2, dur: 1 }]); return D.stage({ light: [0.3, 0.3] }) + cam.wrap(badge($, 300, 300), D.image('dot', D.box(100, 500, 200, 200)), D.headline('Write *the film*', { box: D.inset(D.safe, 200, 200) }).draw({ at: 0.2 })); }", placement: "full", duration: 4, camera: [{ t: 0, zoom: 1 }, { t: 3, zoom: 1.5, at: [30, 40] }] },
-      { id: "stat", item: "moments/stat-punch", duration: 3, box: [50, 10, 40, 80], radius: 30, bare: true, props: { value: 99, label: "languages" }, keys: [{ t: 0, op: 0, y: 6 }, { t: 0.5, op: 1, y: 0 }] }
-    ] };
+    const code = "function one(t, $) { const D = direct($, t); const cam = D.camera([{ zoom: 1 }, { at: 0.5, zoom: 1.2, dur: 1 }]); return D.stage({ light: [0.3, 0.3] }) + cam.wrap(D.image('dot', D.box(100, 500, 200, 200)), D.headline('Write *the piece*', { box: D.inset(D.safe, 200, 200) }).draw({ at: 0.2 })); }"
+      + "function two(t, $) { const D = direct($, t); return D.stage() + D.headline('Scene *two*', { box: D.safe }).draw({ at: 0.2 }); }"
+      + "function frame(t, $) { const D = direct($, t); return D.scenes([{ id: 'one', dur: 3, draw: one }, { id: 'two', dur: 2, draw: two, in: 'push' }]); }";
     const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 360;
-    const fp = await createFilmPlayer(canvas, film, { base: "/" });
-    const svg = await fp.frameSvg(2.5, 640, 360);
-    await fp.draw(2.5);
-    const out = { duration: fp.duration, track: fp.timeline.scenes.find((s) => s.id === "stat").track, start: fp.timeline.scenes.find((s) => s.id === "stat").start,
-      camera: /scale\\(1\\.[0-9]+\\) translate\\(-/.test(svg), boxed: svg.includes('<g transform="translate(960 108)">') && /<clipPath id="fdir1"><rect x="0" y="0" width="768" height="864" rx="30"\\/>/.test(svg),
-      helper: svg.includes("<circle"), picture: svg.includes("data:image/svg+xml;base64,"), png: canvas.toDataURL("image/png") };
-    fp.destroy();
+    const mp = await createPlayer(canvas, customItem(code, { placement: "full" }), { base: "/", aspect: "16:9", media: { dot }, offscreen: true });
+    const a = await mp.markup(2.5), mix = await mp.markup(3.25);
+    const out = { duration: mp.duration, scenes: mp.scenes.length, read: scenesOf(a.svg).length, camera: /scale\\(1\\.[0-9]+\\) translate\\(-/.test(a.svg), picture: a.svg.includes("data:image/svg+xml;base64,"),
+      pushed: mix.svg.includes('translate(-960 0)') && mix.svg.includes('translate(960 0)') };
+    mp.destroy();
     return out;
   })()`);
-  savePng("film-directed-2.5.png", directed.png);
-  delete directed.png;
-  check(directed.duration === 4 && directed.track === 1 && directed.start === 0 && directed.camera && directed.boxed && directed.helper && directed.picture, `a film directs its scenes in the browser as a render does: ${JSON.stringify(directed)}`);
+  check(api.duration === 5 && api.scenes === 2 && api.read === 2 && api.camera && api.picture && api.pushed, `createPlayer plays a program of scenes without the element, as a render does: ${JSON.stringify(api)}`);
   check(logs.length === 0, `no errors logged${logs.length ? `: ${logs.join(" | ")}` : ""}`);
 } catch (err) {
   check(false, String(err?.stack ?? err));

@@ -45,6 +45,7 @@ export const GraphicSpecSchema = z
     code: z.string().optional().describe("Your own frame(t, $) program, inline"),
     placement: z.enum(["overlay", "full"]).optional().describe("For a program: overlay (transparent) or full (draws its own ground)"),
     props: z.record(z.string(), z.unknown()).optional().describe("The item's props; image props are paths relative to this file or URLs"),
+    images: z.record(z.string(), z.string()).optional().describe("For a program: the pictures it draws by name ($.image, D.image, threeImage), each a path relative to this file or a URL"),
     style: z.string().optional().describe("A built-in style name, or a DESIGN.md path relative to this file"),
     colors: SpecColorsSchema.optional().describe("Overrides on the style"),
     aspect: z.string().optional().describe('"16:9", "9:16", "1:1", "4:5" or "WIDTHxHEIGHT"'),
@@ -75,6 +76,7 @@ export const GraphicSpecSchema = z
     if (sources === 0) ctx.addIssue({ code: "custom", path: ["item"], message: "give item, program or code" });
     if (sources > 1) ctx.addIssue({ code: "custom", path: ["item"], message: "give only one of item, program and code" });
     if (s.placement && s.item) ctx.addIssue({ code: "custom", path: ["placement"], message: "placement is for a program or code; an item has its own" });
+    if (s.images && s.item) ctx.addIssue({ code: "custom", path: ["images"], message: "images are for a program or code; an item takes its pictures as props" });
   });
 
 export type GraphicSpec = z.infer<typeof GraphicSpecSchema>;

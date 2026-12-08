@@ -175,7 +175,6 @@ describe("layout audit", () => {
   it("finds no layout warning in any graphic of the library, in its own style", async () => {
     const bad: string[] = [];
     for (const item of library().items) {
-      if (item.pack === "moments") continue;
       const rep = await checkItem(item, { aspects: ["16:9"] });
       for (const f of rep.aspects[0]!.layout) if (f.level === "warning") bad.push(`${item.ref}: [${f.code}] ${f.message}`);
     }

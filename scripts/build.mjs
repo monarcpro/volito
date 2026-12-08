@@ -103,11 +103,11 @@ const libFiles = {};
 mkdirSync(join(dist, "libs"), { recursive: true });
 for (const f of readdirSync(join(root, "libs")).filter((f) => f.endsWith(".js"))) {
   const code = readFileSync(join(root, "libs", f), "utf8"), name = f.replace(/\.js$/, "");
+  // Every library is a file of its own too: a page that plays only its own program (no item from the catalog)
+  // fetches the one it calls, and never the whole registry.
+  writeFileSync(join(dist, "libs", f), code);
   if (code.length <= 100_000) libs[name] = code;
-  else {
-    writeFileSync(join(dist, "libs", f), code);
-    libFiles[name] = `dist/libs/${f}`;
-  }
+  else libFiles[name] = `dist/libs/${f}`;
 }
 const registry = {
   format: 1,
@@ -120,9 +120,9 @@ const registry = {
 writeFileSync(join(dist, "registry.json"), JSON.stringify(registry));
 
 // The catalog: what each item is, how long it runs, where it sits and what it takes, without its code
-// (a tenth of the registry). The SDK's loadLibrary() reads it to place scenes and check props.
+// (a tenth of the registry). The SDK's loadLibrary() reads it to check items and props.
 const { ALL_STYLES } = await import(join(dist, "index.js"));
-const FACTS = ["id", "name", "description", "category", "tags", "placement", "duration", "aspects", "props", "beats", "parts", "style", "pack", "ref", "moment", "captionLook"];
+const FACTS = ["id", "name", "description", "category", "tags", "placement", "duration", "aspects", "props", "beats", "parts", "style", "pack", "ref", "captionLook"];
 const catalog = {
   format: 1,
   package: pkg.name,

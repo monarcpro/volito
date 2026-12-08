@@ -1,7 +1,6 @@
 /**
  * Ranked search over the library: "a number that counts up", "someone typing a question", "logo at the end".
- * Words are matched against what an item says about itself (its id, name, tags, description and, for a
- * moment, its role, mechanics, slots and why), a word's relatives count for less than the word (stat finds
+ * Words are matched against what an item says about itself (its id, name, tags and description), a word's relatives count for less than the word (stat finds
  * number, counter, metric), rare words weigh more than common ones, and the closest items come first.
  * Pure: the CLI, the MCP server and a browser gallery rank the same way, with nothing to download.
  */
@@ -94,15 +93,12 @@ interface Indexed<T> {
 /** What an item says about itself, heaviest first. */
 function fieldsOf(item: MotionItem): Field[] {
   const f = (text: string | undefined, weight: number): Field => ({ words: new Set(searchWords(text ?? "")), weight });
-  const mo = item.moment;
   return [
     f(item.id, 5),
     f(item.name, 4),
     f((item.tags ?? []).join(" "), 3),
-    f(mo ? [mo.role, mo.position ?? "", mo.proof ?? "", ...mo.mechanics, ...Object.keys(mo.slots), ...Object.values(mo.slots)].join(" ") : "", 3),
     f(`${item.category} ${item.pack}`, 2),
     f(item.description, 1.5),
-    f(mo?.why, 1),
     f(Object.keys(item.props).join(" "), 0.6),
   ];
 }

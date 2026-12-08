@@ -9,7 +9,6 @@ craft on top.
 volito new launch-badge --dir ./motion     # item.json + frame.js from the template
 volito sheet ./motion/launch-badge          # look at it
 volito check ./motion/launch-badge          # every aspect: errors, warnings and the layout audit
-volito new launch-claim --moment            # a full-frame passage of a film instead (see films.md)
 ```
 
 ## Rules that keep it renderable everywhere

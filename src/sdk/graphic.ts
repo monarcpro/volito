@@ -1,16 +1,14 @@
 /**
- * Editing one Graphic spec: the item (or your own program), its props, brand, shape, timing and motion. The
- * same session as a film, without scenes.
+ * Editing one Graphic spec: the item (or your own program), its props, brand, shape, timing and motion.
  *
  *   const g = editGraphic({ volito: 1, item: "essentials/lower-third", props: { name: "Priya Sharma" } });
  *   g.setProps({ role: "Product designer" }).setStyle("cobalt").set({ aspect: "9:16" });
  */
 import { type GraphicSpec, GraphicSpecSchema, SPEC_SCHEMA_URL, parseSpec } from "../spec.js";
 import { checkItemUse, checkStyleName } from "./checks.js";
-import { type DocumentOptions, VolitoDocument } from "./document.js";
+import { type DocumentOptions, type ValidationReport, VolitoDocument } from "./document.js";
 import { type Issue, EditError, isPlainObject, mergeField, nextMotion, setDeep, setField } from "./fields.js";
 import type { PatchOp } from "./patch.js";
-import type { ValidationReport } from "./film.js";
 
 export type { GraphicSpec };
 
@@ -116,6 +114,8 @@ export class GraphicDocument extends VolitoDocument<GraphicSpec, GraphicEditOp> 
           ...setField(doc, [], "code", null),
           ...setField(doc, [], "program", null),
           ...setField(doc, [], "placement", null),
+          // A program's pictures go with it: an item takes its own as props.
+          ...setField(doc, [], "images", null),
           ...setField(doc, [], "item", op.item.trim()),
           ...(op.props !== undefined ? setField(doc, [], "props", isPlainObject(op.props) && Object.keys(op.props).length ? op.props : null) : []),
         ];
@@ -157,7 +157,7 @@ function readSpec(input: unknown): GraphicSpec {
     }
   }
   if (!isPlainObject(v)) throw new EditError('a Graphic spec is a JSON object: { "volito": 1, "item": "essentials/lower-third" }');
-  if (Array.isArray(v.scenes)) throw new EditError("this is a film (it has scenes): open it with editFilm");
+  if (Array.isArray(v.scenes)) throw new EditError("this is a film file (it has scenes): films were archived in Volito 0.9 — a long piece is one program now, kept as a Graphic spec");
   return v as unknown as GraphicSpec;
 }
 
