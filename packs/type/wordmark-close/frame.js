@@ -21,7 +21,3 @@ function frame(t, $) {
   if (url) { y += g2; s += M.text("url", Object.assign({ at: tDot + 0.6, "in": "fade", dur: 0.8, out: "none" }, uf, { x: W / 2, y: capTopY($, uf, y), anchor: "middle", fill: c.mute }), url); }
   return s;
 }
-function sound($) {
-  const tin = $.beat("in", 0.3), n = Array.from(String($.data.wordmark || "")).length || 1, tDot = tin + n * Math.min(0.07, 0.6 / n) + 0.35;
-  return { cues: [{ at: tin - 0.1, kind: "riser", dur: tDot - tin + 0.1, level: 0.6 }, { at: tDot + 0.28, kind: "hit", level: 0.9 }, { at: tDot + 0.3, kind: "shimmer", dur: 1.4, level: 0.5 }], bed: true };
-}

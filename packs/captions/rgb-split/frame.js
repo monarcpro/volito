@@ -30,8 +30,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, s));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
-
-function sound($) {
-  const ws = captionWords($, $.data, $.beat("in", 0.05));
-  return $.data.ticks ? ws.map(function (w) { return { at: w.s, kind: "zap", level: 0.45 }; }) : [];
-}

@@ -45,8 +45,30 @@ editor ([`@monarcpro/volito-sdk`](https://www.npmjs.com/package/@monarcpro/volit
 `playerPreview`).
 
 A long piece is a program too: one made of scenes (the director's kit's `D.scenes`) plays at the length of its
-scenes, and `player.player.scenes` lists them. Graphics play silent here; a render carries their sound. Film
-files were archived in 0.9.0: `@monarcpro/volito-player@0.8` still plays them.
+scenes, and `player.player.scenes` lists them. Film files were archived in 0.9.0:
+`@monarcpro/volito-player@0.8` still plays them.
+
+## Media
+
+A spec's media plays here too: footage, pictures, audio and `.cube` LUTs by name, and soundtracks under the
+graphic.
+
+```js
+player.spec = {
+  volito: 1,
+  code: "function frame(t, $) { return $.video('talk', 0, 0, $.W, $.H, { grade: 'film' }); }",
+  media: { talk: "https://cdn.example.com/talk.mp4" },
+  audio: [{ src: "music.mp3", volume: 0.4, fadeOut: 2 }],
+  duration: "talk", // as long as the footage
+};
+player.muted = false;
+```
+
+Pictures and paused footage are the exact frame a render draws, playing footage runs with the player's clock
+and the sound plays live; grades, LUTs, effects, keys and mattes are the render's. Media from another site needs
+CORS. Browsers start sound only after the reader has interacted with the page, so a graphic that autoplays plays
+its sound after their first click. A page cannot find a subject to cut out (`cutout: true` shows what is under
+it): cut the footage out once with `volito cutout --matte` and give the matte.
 
 ## Attributes
 
@@ -57,6 +79,7 @@ files were archived in 0.9.0: `@monarcpro/volito-player@0.8` still plays them.
 | `brand` | a built-in style; the `brand` property also takes DESIGN.md text. `accent`, `accent2`, `ink`, `paper`, `mode` override colours |
 | `aspect` · `aspects` | the aspect shown (`16:9`, `9:16`, `1:1`, `4:5`, `WIDTHxHEIGHT`) · the tabs to offer (`all` or a list) |
 | `duration` `speed` `mood` `seed` `motion` `beats` | as on the volito CLI; `motion` takes `part.setting=value` separated by `;` |
+| `muted` · `volume` | no sound · how loud (0–1) |
 | `controls` `autoplay` `loop` | play/pause, a scrubber and the time; start when shown; play again at the end |
 | `playback-rate` · `range-start` `range-end` | faster or slower · play only `[start, end)` seconds |
 | `states` · `state` · `on` | interactive states: named stretches of the timeline and the page events that switch them |
@@ -65,8 +88,8 @@ files were archived in 0.9.0: `@monarcpro/volito-player@0.8` still plays them.
 | `base` · `loading` · `resolution` | where `fonts/` and `dist/registry.json` live · `eager` to load at once · the canvas's longest side (1920) |
 
 Properties and methods: `play()`, `pause()`, `seek(t)`, `load()`, `currentTime`, `duration`, `paused`, `ended`,
-`ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `program`, `options`, `state`, `warnings`
-and `player` (the `MotionPlayer` underneath). Events, none of which bubble: `ready`, `play`,
+`ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `program`, `options`, `state`, `muted`, `volume`,
+`warnings` and `player` (the `MotionPlayer` underneath; its `mediaInfo` says what each piece of media is). Events, none of which bubble: `ready`, `play`,
 `pause`, `ended`, `timeupdate`, `durationchange`, `aspectchange`, `statechange`, `warnings` and `error`.
 
 It loads when it nears the screen, pauses off screen and in a hidden tab, and does not autoplay for readers who

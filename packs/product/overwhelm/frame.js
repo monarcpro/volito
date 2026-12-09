@@ -24,4 +24,3 @@ function frame(t, $) {
   if (line) { var lay = setHeadline($, line, { x: cx, y: 0, maxW: A.w * 0.86, size: 96 * k, lines: 3 }); lay.lines.forEach(function (ln) { ln.words.forEach(function (w) { w.y += cy - lay.h / 2; }); }); s += drawHeadline($, M, "line", lay, tLine + 0.35, {}); }
   return s;
 }
-function sound($) { var tin = $.beat("in", 0.2), cues = [{ at: tin + 0.3, kind: "riser", dur: 2.8, level: 0.8 }]; for (var i = 0; i < 12; i++) cues.push({ at: tin + 0.35 + 2.6 * (1 - Math.pow(1 - i / 12, 1.9)), kind: i % 3 ? "pop" : "ding", note: ["E5", "G5", "A5"][i % 3], level: 0.5, pan: i % 2 ? 0.5 : -0.5 }); if ($.data.line) cues.push({ at: tin + 3.3, kind: "sub", level: 0.8 }, { at: tin + 3.5, kind: "swell", dur: 0.9 }); return { cues: cues }; }

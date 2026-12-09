@@ -22,8 +22,3 @@ function frame(t, $) {
   const s = back + $.g({ extra: capShadow($) }, front);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
-
-function sound($) {
-  const ws = captionWords($, $.data, $.beat("in", 0.05));
-  return ws.filter(function (w) { return w.accent; }).map(function (w) { return { at: w.s, kind: "pop", level: 0.7 }; });
-}

@@ -3,7 +3,7 @@
   "name": "io.github.monarcpro/volito",
   "title": "Volito",
   "description": "Motion graphics as code: write, check and render overlays, titles, charts and whole videos",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "websiteUrl": "https://volito.dev",
   "repository": {
     "url": "https://github.com/monarcpro/volito",
@@ -31,7 +31,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "volito",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -1,11 +1,12 @@
 /**
  * .volito bundles: a Graphic spec and every file it points at (a DESIGN.md, a program, a transcript, image
- * props) in one JSON file, so a graphic travels whole — to a teammate, a CI job, an agent or a server.
+ * props, media and soundtracks) in one JSON file, so a graphic travels whole — to a teammate, a CI job, an
+ * agent or a server.
  * Every command takes a bundle where it takes a spec; it unpacks to a temporary folder and reads from there.
  *
  *   { "volito": 1, "bundle": 1, "spec": { …the spec, paths as written… }, "files": { "DESIGN.md": { "text": "…" }, "logo.png": { "base64": "…" } } }
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { MotionError } from "../pack.js";
@@ -37,8 +38,16 @@ export function specFiles(spec: GraphicSpec, dir: string, imageProps: string[] =
   if (typeof spec.words === "string") add(spec.words);
   for (const name of imageProps) add(spec.props?.[name]);
   for (const src of Object.values(spec.images ?? {})) add(src);
+  for (const src of Object.values(spec.media ?? {})) add(src);
+  for (const t of spec.audio ?? []) {
+    const src = typeof t === "string" ? t : t.src;
+    if (spec.media?.[src] === undefined && spec.images?.[src] === undefined) add(src);
+  }
   return [...out];
 }
+
+/** The largest file a bundle carries inside it (footage past this is shared beside the spec, or by URL). */
+export const BUNDLE_FILE_LIMIT = 200 * 1024 * 1024;
 
 /** Pack a spec file and the files it uses into one bundle. */
 export function bundleSpec(specPath: string, imageProps: (spec: GraphicSpec, dir: string) => string[] = () => []): VolitoBundle {
@@ -46,6 +55,8 @@ export function bundleSpec(specPath: string, imageProps: (spec: GraphicSpec, dir
   const files: VolitoBundle["files"] = {};
   for (const rel of specFiles(loaded.spec, loaded.dir, imageProps(loaded.spec, loaded.dir))) {
     if (rel.startsWith("..") || isAbsolute(rel)) throw new MotionError(`${rel} is outside the spec's folder — move it next to the spec to bundle it`);
+    const size = statSync(join(loaded.dir, rel)).size;
+    if (size > BUNDLE_FILE_LIMIT) throw new MotionError(`${rel} is ${Math.round(size / 1048576)} MB — too big to carry inside a bundle (${BUNDLE_FILE_LIMIT / 1048576} MB a file): share it beside the spec, or give its URL in the spec`);
     const data = readFileSync(join(loaded.dir, rel));
     files[rel.split(sep).join("/")] = TEXT.test(rel) ? { text: data.toString("utf8") } : { base64: data.toString("base64") };
   }

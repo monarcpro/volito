@@ -25,6 +25,7 @@ import { EXTRA_FONTS, withExtraFamilies } from "./fonts-extra.js";
 import { PATTERN_NAMES, withPatterns } from "./patterns.js";
 import { MOTION_STYLES, styleBody } from "./styles-extra.js";
 import { withLabelCentring, withReadableOn } from "./metrics.js";
+import { MEDIA_RUNTIME } from "./media-runtime.js";
 
 // The package's own faces and patterns join the engine's tables before anything reads them, so
 // styles, DESIGN.md files and programs can name them.
@@ -53,16 +54,14 @@ function withOpenSpace(runtime: string): string {
 
 /**
  * A program made of scenes runs each one on its own clock (the director's kit: D.scenes), so a scene's code says
- * "at 1.2 s" and means 1.2 s into that scene. What the timing helpers leave for the sound designer has to be on
- * the program's clock: $.shift(seconds) says how far the scene being drawn is into the program, and every mark
- * made until it is set back lands that much later. $.warn(message) lets a library report what a check should
- * show (a program whose scenes run longer than the graphic is given).
+ * "at 1.2 s" and means 1.2 s into that scene. $.shift(seconds) says how far the scene being drawn is into the
+ * program, and gives back what it was (footage and audio a scene plays are on that clock unless told another).
+ * $.warn(message) lets a library report what a check should show (a program whose scenes run longer than the
+ * graphic is given).
  */
 function withSceneClock(runtime: string): string {
   const edits: Array<[RegExp, string]> = [
-    [/var TRACE = null;/, "var TRACE = null; var MMSHIFT = 0;"],
-    [/TRACE\.push\(\[k, t0,/, "TRACE.push([k, t0 + MMSHIFT,"],
-    [/var uidN = 0;/, "var uidN = 0; MMSHIFT = 0;"],
+    [/var uidN = 0;/, "var uidN = 0; var MMSHIFT = 0;"],
     [/uid: uid, def: def,/, "uid: uid, def: def, shift: function (s) { var was = MMSHIFT; MMSHIFT = isFinite(s) ? Number(s) : 0; return was; }, warn: function (m) { m = String(m); if (warnings.indexOf(m) < 0) warnings.push(m); },"],
   ];
   let out = runtime;
@@ -73,8 +72,20 @@ function withSceneClock(runtime: string): string {
   return out;
 }
 
-/** The runtime every program runs on: the engine's, knowing the package's extra faces and patterns, its pills and buttons centred by type metrics. */
-export const MG_RUNTIME = withSceneClock(withOpenSpace(withReadableOn(withLabelCentring(withPatterns(withExtraFamilies(ENGINE_RUNTIME, GRAPHIC_FONTS))))));
+/**
+ * Pictures, footage and audio by name (src/media-runtime.ts): $.image draws through the host, which fills in the
+ * pixels, and $.video, $.audio, $.layer and $.mediaInfo join it. Must run after withSceneClock (footage plays on
+ * the scene's clock, MMSHIFT).
+ */
+function withMedia(runtime: string): string {
+  const anchor = /\n    return \{\n      \/\/ canvas and context/;
+  const keys = /phone: phone, image: image,/;
+  if (!anchor.test(runtime) || !keys.test(runtime) || !runtime.includes("var MMSHIFT = 0;")) throw new Error("Volito: the engine runtime changed shape (media) — update src/engine.ts");
+  return runtime.replace(anchor, (m) => `\n${MEDIA_RUNTIME}${m}`).replace(keys, () => "phone: phone, image: mmImage, video: mmVideo, audio: mmAudio, layer: mmLayer, mediaInfo: mediaInfo,");
+}
+
+/** The runtime every program runs on: the engine's, knowing the package's extra faces and patterns, its pills and buttons centred by type metrics, and media. */
+export const MG_RUNTIME = withMedia(withSceneClock(withOpenSpace(withReadableOn(withLabelCentring(withPatterns(withExtraFamilies(ENGINE_RUNTIME, GRAPHIC_FONTS)))))));
 const addedLines = MG_RUNTIME.split("\n").length - ENGINE_RUNTIME.split("\n").length;
 
 /** A program's worker source (see the engine's programWorkerSource), on Volito's runtime. */

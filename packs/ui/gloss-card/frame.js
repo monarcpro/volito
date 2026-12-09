@@ -16,4 +16,3 @@ function frame(t, $) {
   var s = M.part("card", { at: tin, "in": "slam", dur: 0.42, out: "fade", box: { x: x, y: y, w: w, h: h } }, m);
   return s + M.part("gloss", { "in": "none", out: "fade", vary: false }, gloss);
 }
-function sound($) { var tin = $.beat("in", 0.15); return { cues: [{ at: tin + 0.2, kind: "hit", level: 0.9 }, { at: tin + 0.6, kind: "shimmer", dur: 0.9, level: 0.6 }] }; }

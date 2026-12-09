@@ -19,10 +19,7 @@ function frame(t, $) {
   let m = '<g transform="translate(' + $.fx(tx) + " " + $.fx(ty) + ") translate(" + $.fx(cx) + " " + $.fx(cy) + ") rotate(" + $.fx(rot) + ") scale(" + $.fx(Math.abs(sx) < 0.02 ? 0.02 : sx) + " " + $.fx(Math.abs(sy) < 0.02 ? 0.02 : sy) + ") translate(" + $.fx(-cx) + " " + $.fx(-cy) + ')">' + textMid($, word, Object.assign({}, f, { x: cx, cy: cy, anchor: "middle", fill: i % 2 ? accentInk($) : c.fg })) + "</g>";
   if (bx * k > 0.6 || by * k > 0.6) { const id = $.uid("ss"); $.def('<filter id="' + id + '" filterUnits="userSpaceOnUse" x="' + $.fx(-W) + '" y="' + $.fx(-H) + '" width="' + $.fx(W * 3) + '" height="' + $.fx(H * 3) + '"><feGaussianBlur stdDeviation="' + $.fx(bx * k) + " " + $.fx(by * k) + '"/></filter>'); m = '<g filter="url(#' + id + ')">' + m + "</g>"; }
   for (let j = 0; j <= i; j++) $.pop(t, tin + j * B);
-  return s + '<g opacity="' + $.fx(op) + '">' + m + "</g>";
-}
-function sound($) {
-  const tin = $.beat("in", 0.3), B = $.data.beat, cues = [];
-  for (let i = 0; i < 6; i++) cues.push({ at: tin + i * B, kind: i === 2 ? "hit" : "whoosh", dur: 0.3, level: i === 2 ? 1 : 0.8, pan: i === 0 ? -0.5 : i === 4 ? 0.4 : 0 }, { at: tin + i * B + B * 0.5, kind: "tick", level: 0.6 });
-  return { cues: cues };
+  // The word's beats are drawn here, so its part adds no motion of its own until a spec gives it some.
+  const ww = $.measure(word, f);
+  return s + M.part("word", { "in": "none", out: "none", vary: false, box: { x: cx - ww / 2, y: cy - f.size / 2, w: ww, h: f.size } }, '<g opacity="' + $.fx(op) + '">' + m + "</g>");
 }

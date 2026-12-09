@@ -37,7 +37,3 @@ function frame(t, $) {
   if (head) { const lay = setHeadline($, head, beside ? { x: A.x, y: H / 2 - 80 * k, maxW: A.w * 0.42, size: 96 * k, lines: 3, anchor: "start" } : { x: W / 2, y: A.y, maxW: A.w * 0.92, size: 76 * k, lines: 2 }); s += drawHeadline($, M, "headline", lay, tin + 0.4, {}); }
   return s;
 }
-function sound($) {
-  const tin = $.beat("in", 0.2), app = String($.data.app || ""), t0 = tin + 0.7, typed = t0 + app.length / 12, page = typed + 0.5, tap = page + 1.1, got = tap + 1.65, tap2 = got + 0.7;
-  return { cues: [{ at: t0, kind: "type", dur: Math.max(0.2, typed - t0), level: 0.7 }, { at: page, kind: "whoosh", dur: 0.35, level: 0.5 }, { at: tap, kind: "click" }, { at: tap + 0.25, kind: "riser", dur: 1.3, level: 0.4 }, { at: got, kind: "ding", note: "G5", level: 0.7 }, { at: tap2, kind: "click" }, { at: tap2 + 0.25, kind: "pop" }, { at: tap2 + 0.6, kind: "shimmer", dur: 1, level: 0.5 }], auto: false };
-}

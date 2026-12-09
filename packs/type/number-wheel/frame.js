@@ -37,9 +37,3 @@ function frame(t, $) {
   if (note) s += M.text("note", Object.assign({ at: tin + 1.5 + digits * 0.13, "in": "rise", distance: 18, dur: 0.6, out: "fade" }, nf, { x: W / 2, y: capTopY($, nf, y + cap + g2), anchor: "middle", fill: c.mute }), note);
   return s;
 }
-function sound($) {
-  const tin = $.beat("in", 0.3), n = String(Math.round(Math.abs($.data.value))).length, cues = [{ at: tin + 0.15, kind: "type", dur: 1.1 + n * 0.13, level: 0.5 }];
-  for (let i = 0; i < n; i++) cues.push({ at: tin + 0.15 + i * 0.19 + 1.25, kind: "tick", level: 0.9 });
-  cues.push({ at: tin + 1.45 + n * 0.19, kind: "hit", level: 0.7 });
-  return { cues: cues };
-}

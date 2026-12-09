@@ -57,7 +57,7 @@ volito check launch.js                      # every scene audited, and how the p
 volito sheet launch.js --out sheet.png      # LOOK: every scene settled, every transition mid-way
 volito still launch.js --t 9.4 --out f.png  # one frame at full size: is anything small?
 volito render launch.js --from 8 --to 12 --out part.mp4   # one stretch, to see a move
-volito render launch.js --sound --bed Dm --out launch.mp4
+volito render launch.js --media screen=shot.png --audio music.mp3 --out launch.mp4
 ```
 
 Write and look at one scene at a time: comment the others out of the list, or `--from` / `--to` its stretch.
@@ -113,8 +113,7 @@ D.pose({ x: [[0.3, -400 * k], [1.0, 0, "expo"]], op: [[0.3, 0], [0.6, 1]], s: 1,
 
 Any markup, posed: `x`, `y`, `s`, `sx`, `sy`, `r` (degrees), `skx`, `op`, `blur` — each a number or keys. It
 turns and scales about `box` (`origin` picks a corner or an edge) or `ox`, `oy`. `clip` is a box, or keys of
-boxes, it is seen through: any wipe you can describe. Its first move is heard (`sound: false`, or `"pop"` /
-`"whoosh"` / `"fade"`).
+boxes, it is seen through: any wipe you can describe.
 
 - `D.morph(from, to, p, markup)` — markup drawn at one box, carried p of the way to another: a card that grows
   into the window, a mark that travels to its corner.
@@ -182,7 +181,7 @@ Draw the subject's own screen — its layout, its words — not a generic dashbo
 | `D.ui.progress` · `toggle` · `tabs` · `toast` · `key` · `wave` · `skeleton` | bars, switches, tabs, a note that slides in, key caps, sound, stand-in text |
 | `D.cursor([{ at: 1, to: [x, y] }, { at: 2.2, to: button, press: true }], { hideAt })` | a pointer that travels and presses; it reaches each stop AT its time |
 | `D.tick(at, cx, cy, size)` · `D.tickBadge(at, cx, cy, r)` | a tick that draws; a ring that fills with one |
-| `D.logo(name, box)` · `D.image("screen", box)` | the piece's pictures: `--image screen=shot.png`, or `"images": { "logo": "logo.svg", "screen": "shot.png" }` in its spec |
+| `D.logo(name, box)` · `D.image("screen", box)` | the piece's pictures: `--media screen=shot.png`, or `"media": { "logo": "logo.svg", "screen": "shot.png" }` in its spec |
 
 Everything a kit piece returns has its box, so the next thing — a pointer's target, the camera's framing — is
 measured, never guessed.
@@ -215,14 +214,18 @@ D.scenes([
 - **Something that carries across a cut** is drawn by both scenes in the same place, or outside the scenes:
   the window the first scene ends on is the window the second opens on, and a `cut` between them is invisible.
 
-## Pictures and the recipe
+## Media and the recipe
 
-Screenshots and logos come by name: `--image screen=shot.png` on the command line, `D.image("screen", box)` in
-the scene (8 a piece). When the piece is right, keep it as a spec beside its program:
+Screenshots, logos, footage and music come by name: `--media screen=shot.png` on the command line, then
+`D.image("screen", box)`, `D.video("demo", box, o)` or `D.audio("vo", o)` in the scene, on the scene's clock
+(footage keeps moving through a transition). `--audio music.mp3` lays a soundtrack under the whole piece.
+`references/media.md` has the rest: timing, grading, effects, cutting out. When the piece is right, keep it as a
+spec beside its program:
 
 ```json
 { "volito": 1, "program": "launch.js", "placement": "full", "aspect": "16:9", "style": "DESIGN.md",
-  "images": { "logo": "assets/logo.svg", "screen": "assets/editor.png" }, "sound": { "bed": "Dm" } }
+  "media": { "logo": "assets/logo.svg", "screen": "assets/editor.png", "music": "assets/music.mp3" },
+  "audio": [{ "src": "music", "volume": 0.5, "fadeOut": 2 }] }
 ```
 
 `volito render launch.volito.json --out launch.mp4` then renders the same piece anywhere, and `--aspect 9:16`
@@ -230,9 +233,9 @@ re-lays every scene for vertical (check the sheet again: wide and tall want diff
 
 ## Sound
 
-Poses, camera moves, typing, presses, ticks and every transition are heard without asking: `--sound` reads the
-motion, each scene's at its own second of the piece. For your own design, define `function sound($) { return
-{ cues: [...] }; }` beside `frame` (see `volito api`). One bed for the piece (`--bed Dm`).
+A piece's sound is the media it is given: the footage's own, a voice or music played with `D.audio` in the
+scene that needs it, and a soundtrack under the whole piece (`--audio music.mp3`). Volito makes none of its own.
+Time a voice to the scene that shows what it says; keep music at 0.25–0.4 under a voice, with a fade at each end.
 
 ## What the check says about the whole piece
 

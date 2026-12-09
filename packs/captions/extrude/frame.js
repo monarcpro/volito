@@ -25,7 +25,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
-
-function sound($) {
-  return $.data.ticks ? wordCues(captionWords($, $.data, $.beat("in", 0.05))) : [];
-}

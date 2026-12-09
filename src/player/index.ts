@@ -10,8 +10,8 @@
  */
 import { VolitoPlayer, defineVolitoPlayer } from "./element.js";
 
-export { VolitoPlayer, defineVolitoPlayer, type PlayerSpec, type VolitoPlayerEventMap } from "./element.js";
-export { CDN_BASE, VERSION, type FrameMarkup, type MotionPlayer, type PlayerOptions } from "../browser/index.js";
+export { VolitoPlayer, defineVolitoPlayer, type PartHit, type PlayerSpec, type VolitoPlayerEventMap } from "./element.js";
+export { CDN_BASE, VERSION, type FrameMarkup, type MotionPlayer, type PartDraft, type PlayerOptions, type ShownFrame } from "../browser/index.js";
 
 declare global {
   interface HTMLElementTagNameMap {

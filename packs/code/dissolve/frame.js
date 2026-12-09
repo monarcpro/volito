@@ -20,4 +20,3 @@ function frame(t, $) {
   if (t >= t0 + p.resolveFor) $.pop(t, t0 + p.resolveFor);
   return s + M.part("code", { "in": "none", out: "none", vary: false, box: B }, m);
 }
-function sound($) { var tin = $.beat("in", 0.2), d = $.data.resolveFor; return { cues: [{ at: tin + 0.6, kind: "zap", dur: 0.5, level: 0.5 }, { at: tin + 0.6, kind: "riser", dur: d, level: 0.7 }, { at: tin + 0.6 + d, kind: "ding", note: "A5", level: 0.6 }] }; }

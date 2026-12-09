@@ -30,6 +30,7 @@ as it needs to be: a four-second name plate, or a whole launch video written as 
 a director's kit for writing them (a lit stage, layout boxes, a camera, keyed motion, 38 transitions between scenes),
 447 ready-made overlays in twenty packs (3D, maps of the world and of the United States, India and Spain, transitions, kinetic type, captions on the voice, interactive UI, product screens, camera moves, code windows, hand-drawn sketches and filter effects among them), 37 brand styles,
 sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server, and renders to ProRes 4444 or HEVC with alpha, WebM, MP4, GIF, PNG frames or SVG.
+A graphic can hold real media too: footage, pictures and audio, graded, given effects and cut out from their background.
 
 - **One design, every brand.** Items draw with colour roles and faces, not fixed colours: pass one of 37
   built-in styles, your `DESIGN.md`, or a couple of overrides, and the whole pack re-skins.
@@ -38,9 +39,10 @@ sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server
 - **On the voice.** Give a transcript and text lands on the words that say it.
 - **Drops onto footage.** Overlays render with real alpha for Premiere, Resolve, Final Cut, After
   Effects and CapCut.
-- **Sounds like it moves.** `--sound` gives any render a sound track Volito synthesises itself — a pop for
-  every spring, a whoosh for every move across the frame, ticks for letters, a hit for a slam, a bed in a
-  key — and a program can design its own cues beside its frames.
+- **Footage, pictures and sound.** `$.video`, `$.image` and `$.audio` draw media by name, frame-exact: trimmed,
+  looped, sped up or reversed, with its volume and fades. Grade it (15 looks; exposure, white balance, levels,
+  curves; `.cube` LUTs), give it effects (grain, bloom, halftone, glitch …), lift the subject off its background
+  or key a green screen, and the render mixes every sound sample-exact. The browser player plays the same media.
 - **Agent-native.** An MCP server gives Claude Code, Cursor and other agents tools to find, preview (as an
   image they can see), check and render graphics — or to write their own.
 - **Lined up, and proven so.** Text is centred by each face's real metrics, and `volito check` measures every
@@ -48,7 +50,7 @@ sixteen animated patterns, a CLI, a Node API, a browser player and an MCP server
   its ground, or lost on bright or dark footage is reported before you render. The whole library passes it.
 - **Long pieces, written.** A launch video or an explainer is one program: each scene a function of its own
   time, put in order by the director's kit with a transition into each, checked scene by scene and rendered
-  once with one sound track. Nothing in it is a template.
+  once, its footage and sound mixed in. Nothing in it is a template.
 - **Many scripts.** Latin, Latin Extended, Vietnamese, Cyrillic, Greek and Devanagari (Hindi), shaped properly.
 
 <p align="center">
@@ -150,7 +152,7 @@ function ask(t, $) {
 ```bash
 volito check launch.js                      # every scene audited, and how the piece is staged
 volito sheet launch.js --out sheet.png      # a contact sheet: every scene and every transition
-volito render launch.js --sound --bed Dm --out launch.mp4
+volito render launch.js --media screen=shot.png --audio music.mp3 --out launch.mp4
 ```
 
 - **The director's kit** (`const D = direct($, t)`; `volito api` lists it all). Time: `D.seq` (named moments end
@@ -174,13 +176,12 @@ volito render launch.js --sound --bed Dm --out launch.mp4
 - **Checked scene by scene.** `volito check` runs the layout audit over the stretch each scene has the frame to
   itself and names the scene in what it finds; then it says how the piece is staged: a scene whose content is
   small in an empty frame, a run of scenes each a block centred in the frame.
-- **One sound track.** With `--sound`, what each scene's motion sounds like — a pose's first move, a camera's
-  travel, typing, a press — is heard at its second of the piece, with every transition, over an optional bed
-  in a key.
-- **Pictures and the recipe.** `--image screen=shot.png` gives a program a picture to draw with
-  `D.image("screen", box)`. A Graphic spec keeps the whole piece: `{ "volito": 1, "program": "launch.js",
-  "placement": "full", "style": "DESIGN.md", "images": { "screen": "assets/shot.png" }, "sound": { "bed": "Dm" } }`.
-  `--aspect 9:16` re-lays every scene, `--style` re-skins it.
+- **Media in the piece.** `--media screen=shot.png` gives a program a picture to draw with
+  `D.image("screen", box)`; `D.video("demo", box, o)` and `D.audio("vo", o)` play on the scene's clock, and
+  footage keeps moving through a transition. `--audio music.mp3` lays a soundtrack under the whole piece.
+- **The recipe.** A Graphic spec keeps the whole piece: `{ "volito": 1, "program": "launch.js", "placement":
+  "full", "style": "DESIGN.md", "media": { "screen": "assets/shot.png", "music": "assets/music.mp3" }, "audio":
+  ["music"] }`. `--aspect 9:16` re-lays every scene, `--style` re-skins it.
 - **Motion blur.** `--motion-blur` opens a shutter: fast movers and transitions streak, still frames are drawn
   once and stay sharp.
 - **A stretch of it.** `--from 4 --to 9` renders only those seconds.
@@ -344,49 +345,49 @@ const built = buildProgram(findItem("captions/karaoke"), {
 A caption look keeps a speed budget, `CAPTION_FRAME_MS` (25 ms for a 1080 × 1920 frame on one core), because an
 editor draws it on every frame of the track; `captionFrameCost(item, opts)` measures one.
 
-## Sound design
+## Footage, pictures and sound
 
-Every render can carry sound, and Volito makes it the way it makes pictures: from code, from nothing. No
-sample library, no files to find. `--sound` reads the graphic's own motion — every part's move leaves a
-mark — and gives each its sound: a spring pops, a move across the frame whooshes (louder the further it
-travels), letters tick, a typewriter types, a slam hits, a glitch zaps, a burst sparkles. `--bed Dm` lays
-a pad under it in a key, and it steps back under every hit on its own.
+A graphic draws the media it is given by name, and stays a pure function of `t`: footage is decoded frame-exact
+for the frame asked for, so a render, a still, a check and the browser player all show the same picture.
+Pictures (PNG, JPEG, WebP, GIF, SVG), footage (MP4, MOV, WebM; ProRes 4444 and WebM keep their alpha), audio
+(WAV, MP3, AAC, M4A, FLAC, OGG, Opus) and `.cube` LUTs — files, URLs or `data:` URLs.
 
 ```bash
-volito render logo-sting --prop wordmark=VOLITO --sound --bed Dm --format mp4 --out sting.mp4
-volito sound lower-third --prop name="Priya Sharma" --out priya.wav     # the track alone, with its cue list
+volito probe talk.mp4                                        # size, length, frame rate, sound, alpha
+volito render title.js --media talk=talk.mp4 --duration talk --out title.mp4   # title.js draws $.video("talk", …)
+volito render title.js --media talk=talk.mp4 --audio music.mp3 --audio-volume 0.4 --audio-fade 2 --out title.mp4
+volito cutout talk.mp4                                       # talk-cutout.mov: the speaker alone, with alpha (macOS)
+volito cutout green.mp4 --key green --out keyed.mov          # a green screen keyed out (anywhere)
 ```
 
-A program designs its own sound beside its frames — `function sound($)` runs once with the same `$`
-(`$.dur`, `$.beat`, `$.at(word)`, `$.data`), so cues land on the same beats the picture uses:
-
 ```js
-function sound($) {
-  return {
-    cues: [
-      { at: 0.2, kind: "riser", dur: 1.1 },
-      { at: $.beat("in", 1.3), kind: "hit", level: 1.1 },
-      { at: 1.5, kind: "shimmer", dur: 1.2, pan: 0.3 },
-      { at: -0.6, kind: "ding", note: "A5", level: 0.6 },   // negative counts from the end
-    ],
-    bed: { key: "D", mode: "minor", from: 0.8, to: -0.4, level: 0.5 },
-    auto: false,   // true adds the motion's own cues on top
-  };
+// A title behind the speaker: the footage, the word, then the same footage cut out over it.
+function frame(t, $) {
+  const look = { grade: "teal-orange", zoom: 1 + t * 0.01, focus: [0.5, 0.35] };
+  return $.video("talk", 0, 0, $.W, $.H, look)
+    + $.text("BUILD", { x: $.W / 2, y: $.H * 0.3, size: 360, weight: 900, anchor: "middle", fill: $.c.accent })
+    + $.video("talk", 0, 0, $.W, $.H, { ...look, cutout: true, muted: true });
 }
 ```
 
-| Kind | |
+| | |
 | --- | --- |
-| `whoosh` `swell` `riser` `fall` | air past, soft air rising, a climb into a moment, the fall after it |
-| `hit` `stamp` `sub` `pop` | an impact, a heavy slam, a low drop, a bubble pop |
-| `tick` `click` `type` `scratch` | one letter or step, a UI click, keys for a while, pencil on paper |
-| `shimmer` `ding` `zap` | sparkle, a bell (`note: "A5"`), a glitch |
-| `tone` `chord` | a note, the bed's chord — for a sting that resolves |
+| `$.image(name, x, y, w, h, o)` · `$.video(…)` · `$.audio(name, o)` | a picture, footage at this frame (and its sound), sound alone; `D.image`, `D.video`, `D.audio` place them in a box of the director's kit, on a scene's clock |
+| `$.layer(o, …markup)` | any markup graded, with effects or keyed |
+| `$.mediaInfo(name)` | `{ kind, width, height, duration, fps, audio, alpha }`, to lay footage out and time to it |
+| Time | `from` (when it starts), `start` · `end` (in the source), `loop`, `rate` (0.0625–16, pitch kept), `reverse`, `until`, or `time` for a frame outright (a still, a remap) |
+| Sound | `volume` (0–4, or a function of the seconds played), `fadeIn`, `fadeOut`, `pitch` (semitones), `muted` |
+| Placing | `fit` (`cover`, `contain`, `fill`), `focus`, `zoom`, `flip`, `r` (corners), `op`, `blend`, `quality` |
+| Colour | `grade: "film"` or `{ preset, exposure, temperature, tint, contrast, saturation, vibrance, hue, shadows, highlights, blacks, whites, fade, levels, curves, lift, gamma, gain, mixer, keep, duotone, amount }`, `lut: "name"` · presets: `teal-orange` `warm` `cool` `film` `vintage` `noir` `mono` `sepia` `bleach` `vivid` `matte` `night` `sunset` `neon` `brand` |
+| Effects | `fx: ["grain", "blur(6)", { type: "bloom", amount: 0.8 }]` — `blur` `sharpen` `bloom` `glow` `grain` `noise` `rgbSplit` `chroma` `glitch` `halftone` `dither` `posterize` `pixelate` `vignette` `scanlines` `wash` |
+| Cutting out | `cutout: true` (the subject; Apple Vision on macOS) or `"background"`, with `feather` and `choke` · `key: "green"` or `{ color, threshold, softness, spill }` · `matte: "name"` (another picture's or footage's light or alpha) |
 
-Each cue takes `at`, `dur`, `level` (0–2), `pitch` (semitones), `pan` (-1…1) and `seed`. The track is
-stereo 48 kHz, limited, with a room; `--sound-out track.wav` writes it alone for an editor's timeline
-beside a ProRes overlay. MP4 and HEVC carry AAC, ProRes carries PCM, WebM carries Opus; PNG and GIF carry
-none. `volito api` prints the whole sound reference.
+A render mixes every sound the frames ask for — footage's own, `$.audio`, the soundtracks under the graphic —
+sample-exact (a loop joins seamlessly), held under full scale by a limiter only when it would clip, into MOV
+(PCM), MP4 and HEVC (AAC) and WebM (Opus); GIF and PNG frames carry none. `--audio-out mix.wav` writes the mix
+alone for an editor's timeline, `--mute` renders silent, and `--duration talk` makes the graphic as long as a
+piece of media. `volito api` prints the whole media reference; `volito cutout --matte` writes a matte once on a
+Mac so `matte: "name"` cuts the subject out on any machine.
 
 ## CLI
 
@@ -399,10 +400,13 @@ volito sheet title-card --mood playful --seed 7   # a new choreography
 volito sheet stat --prop value=72 --prop suffix=% --prop chart=ring   # frames across time, one PNG
 volito still title-card --aspect 9:16 --t 1.5 --out frame.png
 volito render banner --prop headline="Doors open at 9" --format webm --out banner.webm
+volito lint ./my-graphic.js                   # mistakes before it runs: line, column, rule code and the fix
 volito check ./my-graphic.js                  # run it at every aspect, report problems (errors and layout)
-volito search "a number that counts up"       # the closest graphics, best first
+volito search "a number that counts up"       # the closest graphics, best first (by meaning with --on-device)
 volito check launch.js && volito sheet launch.js              # a piece you wrote: every scene (see *A piece you write*)
 volito render lower-third --motion-blur --from 0.2 --to 1.4    # a shutter; a stretch of the time
+volito probe talk.mp4                         # what a piece of media is (see *Footage, pictures and sound*)
+volito cutout talk.mp4                        # the subject off its background, with alpha
 ```
 
 ### Graphic specs
@@ -428,14 +432,34 @@ volito schema                                # the JSON Schema (also at https://
   "motion": { "name": { "in": "typewriter" } },
   "mood": "elegant",
   "seed": 4,
-  "sound": { "bed": "Dm" },
   "render": { "format": "mov", "out": "renders/priya.mov" }
 }
 ```
 
-Paths inside a spec (a DESIGN.md, a `program`, a transcript, image props) are relative to the spec file.
+Paths inside a spec (a DESIGN.md, a `program`, a transcript, image props, `media` and `audio`) are relative to the
+spec file. A program's media goes in `"media": { "talk": "talk.mp4" }` and soundtracks in `"audio": [{ "src":
+"music.mp3", "volume": 0.5, "fadeOut": 2 }]`; `"duration": "talk"` makes it as long as the footage.
 `program` points at your own `frame(t, $)` file, or `code` holds it inline. `volito bundle priya.volito.json`
 packs the spec and those files into one `priya.volito` that every command takes, anywhere.
+
+### Lint before you look
+
+```bash
+volito lint                                   # every spec, program, item folder and pack in this folder
+volito lint launch.js --strict --json         # warnings fail too; a result scripts and CI can read
+```
+
+42 rules read the code without running it: `Math.random` and `Date`, names the sandbox takes away, state kept
+between frames, `$` helpers and motion names that do not exist, media a spec does not give, a spec's fields,
+item, props, motion and files. Each finding has its file, line, column, a code that never changes, and the fix
+(`volito lint --rules` lists them). From code: `volito/lint` in Node, `volito/lint/browser` in a page.
+
+### Search by meaning
+
+`volito search` matches words out of the box. Once you agree to a one-time 31 MB download
+(`volito search "…" --on-device`: potion-base-8M, MIT, from Hugging Face), it ranks by meaning on your machine,
+and your searches never leave it: "ask viewers to follow" finds the follow card and the subscribe button. It
+asks once in a terminal, and never from an agent, in CI or with `--json`.
 
 ### Review before you render
 
@@ -475,16 +499,17 @@ measurement and the audit has nothing to say: `midY($, font, cy)`, `stackY($, fo
 | --- | --- |
 | `--prop name=value` | a prop (repeat). Lists: `"a; b; c"`. Chart rows: `"Label: 42; Other: 17"` |
 | `--props <json or file>` | every prop at once |
-| `--image name=path` | a picture for an image prop (a file or URL) |
+| `--media name=path` | footage, a picture, audio or a `.cube` LUT by name (a file or URL; repeat it). `--image name=path` is the same, and fills an image prop |
 | `--style <name or DESIGN.md>` | a built-in style or your brand's `DESIGN.md` |
 | `--accent --accent2 --ink --paper #hex` · `--mode dark\|light` · `--display --text Font:900` | overrides on the style |
-| `--aspect 16:9\|9:16\|1:1\|4:5\|WxH` · `--duration s` · `--fps n` · `--width px` | the frame |
+| `--aspect 16:9\|9:16\|1:1\|4:5\|WxH` · `--duration s\|name` · `--fps n` · `--width px` | the frame (a media name as the duration: as long as that footage or audio) |
 | `--bg #hex\|transparent` | a ground under the graphic |
 | `--words transcript.json` · `--offset s` | land text on a voice (`[{w, s, e}]` or Whisper JSON) |
 | `--motion part.setting=value` | how a part moves (repeat; `*` for every part) — see *Motion without limits* |
 | `--mood m` · `--seed n` · `--speed x` | a choreography, a new take per seed, faster or slower |
 | `--beat in=0.4 --beat out=-0.6` | move the entrance and exit (negative counts from the end) |
-| `--sound` · `--bed Dm` · `--sound-level x` · `--sound-out file.wav` | a sound track synthesised by Volito (see *Sound design*), a pad in a key, its level, the track alone |
+| `--audio file\|name` · `--audio-volume x` · `--audio-fade s` · `--audio-start s` · `--audio-loop` | a soundtrack under the graphic (repeat it; or JSON `{"src":"music.mp3","volume":0.6,"loop":true}`) and how the ones given by name play |
+| `--mute` · `--audio-out mix.wav` | no sound at all · also write the mix alone |
 | `--packs <dir>` | more packs (also `VOLITO_PACKS`) |
 | `--motion-blur` · `--shutter deg` · `--blur-samples n` | a camera's shutter: movers streak, still frames stay sharp |
 | `--from s` · `--to s` | render a stretch of the time |
@@ -523,22 +548,28 @@ Cursor, Windsurf and other MCP clients:
 | `motion_styles` | the brand styles |
 | `motion_preview` | a contact sheet as an image — the agent sees how it moves and whether text fits |
 | `motion_still` | one frame as an image |
+| `motion_lint` | mistakes in a program, spec or folder before anything runs, each with its line and the fix |
 | `motion_check` | errors and warnings at every aspect |
-| `motion_render` | render to a file and return its path (`sound: true` muxes a synthesised track, `bed: "Dm"` a pad) |
-| `motion_sound` | the graphic's sound alone as a .wav, with its cue list |
+| `motion_render` | render to a file and return its path (its sound mixed in; `audioOut` also writes the mix alone) |
+| `motion_probe` | what a file or URL is: footage (size, length, frame rate, sound, alpha), audio, a picture or a LUT |
+| `motion_cutout` | footage or a picture with its subject lifted off the background (macOS), or a screen keyed out |
 | `motion_moves` | every move, ease, idle, hit and mood the `motion` settings take |
 | `motion_validate` | check a Graphic spec (inline or a file) against its item before rendering |
 | `motion_review` | timing, 9:16 platform safe zones and a contact sheet per aspect, measured before rendering |
-| `motion_search` | the closest graphics to a description, best first |
+| `motion_search` | the closest graphics to a description, best first (by meaning once it is set up) |
 | `motion_api` | the program API and the motion kit, for writing new graphics |
 
-The preview, still, check, review, render and sound tools take an `item`, your own `code` or a `spec` file, plus `motion`, `mood`, `seed` and `speed`. A ready-made agent skill is in `skills/volito/SKILL.md` — `npx volito init` installs it for Claude Code, `npx skills add monarcpro/volito` for other agents, or copy it
+The preview, still, check, review and render tools take an `item`, your own `code` or a `spec` file, plus `media`, `audio`, `mute`, `motion`, `mood`, `seed` and `speed`. A ready-made agent skill is in `skills/volito/SKILL.md` — `npx volito init` installs it for Claude Code, `npx skills add monarcpro/volito` for other agents, or copy it
 to `~/.claude/skills/volito/` for Claude Code.
+
+A harness that runs the CLI in a shell can set `VOLITO_TOOL_CONTEXT` to get every file a command wrote as an
+event, render progress, and one heavy command at a time in a project: see
+[Agent harnesses](https://volito.dev/docs/tool-context).
 
 ## Node API
 
 ```js
-import { findItem, renderVideo, renderStill, renderSheet, checkItem } from "volito";
+import { customItem, findItem, renderVideo, renderStill, renderSheet, checkItem } from "volito";
 
 const item = findItem("essentials/lower-third");
 const result = await renderVideo(item, {
@@ -549,7 +580,19 @@ const result = await renderVideo(item, {
   out: "priya.mov",
 });
 console.log(result.file, result.frames, result.warnings);
+
+// Your own program, with footage, a picture and a soundtrack.
+await renderVideo(customItem(code), {
+  media: { talk: "talk.mp4", logo: "https://example.com/logo.png", warm: "warm.cube" },
+  audio: [{ src: "music.mp3", volume: 0.5, fadeIn: 1, fadeOut: 2, loop: true }],
+  durationFrom: "talk",           // as long as the footage
+  format: "mp4",
+  out: "talk.mp4",
+});
 ```
+
+`probeMedia(file)` measures a piece of media, `cutout(file, opts)` lifts a subject or keys a screen, and
+`mixAudio`, `audioSegments`, `trackSegments`, `parseCube` and `applyLut` are the pieces a host of its own needs.
 
 ## SDK
 
@@ -567,6 +610,10 @@ g.undo();
 g.on("patch", ({ patches }) => sync(patches));
 ```
 
+Quick edits of one field are one undo step; a document reads the way an inspector needs (`get`, `props()`,
+`parts()`, `media()`); and `canvasPreview(player)` makes the player an editor's canvas: pick a part under the
+pointer, drag it, and the drop is one edit that sets the part's `offset`.
+
 ## Browser
 
 ```js
@@ -582,7 +629,22 @@ player.play();   // also: pause(), seek(t), update({ props }), destroy()
 ```
 
 The player runs each program in a sandboxed Web Worker and draws through the same SVG path as the
-renderer, so what plays on the page is what renders. Fonts load from `base` (the package's own
+renderer, so what plays on the page is what renders. It plays a graphic's media too:
+
+```js
+const player = await createPlayer(canvas, code, {
+  media: { talk: "talk.mp4", photo: fileInput.files[0] },   // URLs (with CORS from another site), Files or Blobs
+  audio: [{ src: "music.mp3", volume: 0.4, loop: true }],
+  durationFrom: "talk",
+});
+player.muted = false; player.volume = 0.8;
+player.mediaInfo;   // what each piece is, as measured in the page
+```
+
+Pictures and paused footage are the exact frame a render draws; playing footage runs along with the player's
+clock, and the sound plays live. Grades, LUTs, effects, keys and mattes are the render's. A page cannot find the
+subject itself: `cutout: true` shows what is under it, so cut the footage out once with `volito cutout --matte`
+and give it as a `matte`. Fonts load from `base` (the package's own
 `fonts/` on jsDelivr by default); serve the package's `fonts/` and `dist/registry.json` to stay offline.
 
 ### `<volito-player>`
@@ -608,6 +670,7 @@ for readers who prefer reduced motion.
 | `brand` | a built-in style; the `brand` property also takes DESIGN.md text. `accent`, `accent2`, `ink`, `paper`, `mode` override colours |
 | `aspect` · `aspects` | the aspect shown (`16:9`, `9:16`, `1:1`, `4:5`, `WIDTHxHEIGHT`) · the tabs to offer (`all` or a list) |
 | `duration` `speed` `mood` `seed` `motion` `beats` | as on the CLI; `motion` takes `part.setting=value` separated by `;` |
+| `muted` · `volume` | no sound · how loud (0–1). The `spec` property takes `media`, `audio`, `mute` and a media name as `duration` |
 | `controls` `autoplay` `loop` | play/pause, a scrubber and the time; start when shown; play again at the end |
 | `playback-rate` · `range-start` `range-end` | play faster or slower · play only `[start, end)` seconds |
 | `poster` · `posters` | an image until the first frame · per-aspect images as JSON |
@@ -617,7 +680,7 @@ for readers who prefer reduced motion.
 
 Properties and methods: `play()`, `pause()`, `seek(t)`, `load()`, `currentTime`, `duration`, `paused`,
 `ended`, `ready`, `playbackRate`, `props`, `brand`, `aspect`, `spec`, `options` (anything else a build
-takes: `words`, `media`, `beats`), `program`, `warnings` and `player` (the `MotionPlayer` underneath; its
+takes: `words`, `media`, `audio`, `beats`), `muted`, `volume`, `program`, `warnings` and `player` (the `MotionPlayer` underneath; its
 `scenes` lists the scenes of a program made of them). Events,
 none of which bubble: `ready`, `play`, `pause`, `ended`, `timeupdate` (about ten a second),
 `durationchange`, `aspectchange`, `warnings` and `error`. Style it with CSS custom properties

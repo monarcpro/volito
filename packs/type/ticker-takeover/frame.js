@@ -20,18 +20,11 @@ function frame(t, $) {
     let tk = $.rect(x0 + lw, cy - rowH / 2, slotW, rowH, { r: 12 * k, fill: $.rgba(c.fg, 0.06), stroke: locked > 0 ? ink : c.line, sw: (1.5 + 2 * locked) * k });
     tk += $.clip(x0 + lw, cy - rowH / 2, slotW, rowH, 0, reel);
     if (lead) tk += textMid($, lead, Object.assign({}, lf, { x: x0, cy: cy, fill: c.mute }));
-    s += '<g opacity="' + $.fx($.fadeIn(t, tin, 0.35) * (1 - grow)) + '" transform="' + $.tf({ s: 1 + 1.6 * grow, ox: x0 + lw + slotW / 2, oy: cy }) + '">' + tk + "</g>";
+    s += M.part("ticker", { "in": "none", out: "none", vary: false, box: { x: x0, y: cy - rowH / 2, w: lw + slotW, h: rowH } }, '<g opacity="' + $.fx($.fadeIn(t, tin, 0.35) * (1 - grow)) + '" transform="' + $.tf({ s: 1 + 1.6 * grow, ox: x0 + lw + slotW / 2, oy: cy }) + '">' + tk + "</g>");
     for (let i = 1; i < all.length; i++) if (t >= tin + 0.3 + i * each) $.bump(t, tin + 0.3 + i * each);
   }
   s += $.flash(t, tLock, { color: c.accent, a: 0.3 });
   // The headline grows out of the ticker's word.
   if (grow > 0) s += M.part("headline", { "in": "none", out: "fade", box: { x: W / 2 - $.measure($.case(fin), hf) / 2, y: cy - hf.size / 2, w: $.measure($.case(fin), hf), h: hf.size } }, '<g opacity="' + $.fx(Math.min(1, grow * 1.5)) + '" transform="' + $.tf({ s: 0.3 + 0.7 * grow, ox: W / 2, oy: cy }) + '">' + textMid($, $.case(fin), Object.assign({}, hf, { x: W / 2, cy: cy, anchor: "middle", fill: ink })) + "</g>");
   return s;
-}
-function sound($) {
-  const tin = $.beat("in", 0.3), n = Math.min(8, ($.data.options || []).length) + 1, cues = [];
-  for (let i = 1; i < n; i++) cues.push({ at: tin + 0.3 + i * 0.3, kind: "tick", level: 0.9 });
-  const tLock = tin + 0.3 + (n - 1) * 0.3;
-  cues.push({ at: tLock + 0.05, kind: "ding", note: "E5", level: 0.7 }, { at: tLock + 0.45, kind: "whoosh", dur: 0.5 }, { at: tLock + 1, kind: "hit", level: 0.9 });
-  return { cues: cues };
 }

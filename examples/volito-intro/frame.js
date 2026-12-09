@@ -1,7 +1,7 @@
-// The Volito intro, 1:1, with its own sound design. Four scenes on one paper ground: the sentence lands word by
+// The Volito intro, 1:1. Four scenes on one paper ground: the sentence lands word by
 // word with a lime marker; the mark assembles out of its three shapes and blows up into a cobalt field; the
 // extruded wordmark swings in under a light sweep with the tagline and three chips; the field slides away and
-// the lockup types itself onto the paper. sound($) below designs the track on the same times the picture uses.
+// the lockup types itself onto the paper. Lay music under it with --audio music.mp3.
 
 var VOLITO_ORANGE = "#FF6A3D";
 
@@ -152,36 +152,4 @@ function frame(t, $) {
     }
   }
   return s;
-}
-
-/** The sound: every cue sits on a time the picture uses above. A D minor bed comes in with the field and steps back under the hits. */
-function sound($) {
-  var cues = [];
-  for (var i = 0; i < 5; i++) cues.push({ at: wordAt(i), kind: "tick", pitch: -3 + i * 2.5, level: 0.9, pan: i % 2 ? 0.2 : -0.2 });
-  cues.push({ at: 1.3, kind: "whoosh", pitch: 12, dur: 0.32, level: 0.6 });
-  cues.push({ at: 1.82, kind: "fall", pitch: 4, dur: 0.32, level: 0.6 });
-  cues.push({ at: 1.95, kind: "riser", dur: 1.15, level: 0.9 });
-  cues.push({ at: 2.05, kind: "whoosh", dur: 0.4, level: 0.7 });
-  cues.push({ at: 2.17, kind: "whoosh", pitch: 3, dur: 0.4, level: 0.65, pan: -0.4 });
-  cues.push({ at: 2.29, kind: "whoosh", pitch: 6, dur: 0.3, level: 0.6, pan: 0.35 });
-  cues.push({ at: 2.37, kind: "pop", level: 0.8 });
-  cues.push({ at: 2.49, kind: "pop", pitch: 3, level: 0.75, pan: -0.3 });
-  cues.push({ at: 2.63, kind: "pop", pitch: 6, level: 0.7, pan: 0.3 });
-  cues.push({ at: 3.1, kind: "stamp", level: 1 });
-  cues.push({ at: 3.1, kind: "sub", level: 0.9 });
-  cues.push({ at: 3.33, kind: "whoosh", pitch: -3, dur: 0.45, level: 0.9 });
-  cues.push({ at: 3.62, kind: "hit", level: 0.85 });
-  cues.push({ at: 3.85, kind: "shimmer", dur: 1.1, level: 0.9, pan: 0.2 });
-  cues.push({ at: 4.5, kind: "swell", level: 0.8 });
-  for (var j = 0; j < 3; j++) cues.push({ at: 5.1 + j * 0.15, kind: "pop", pitch: j * 2.5, level: 0.7, pan: (j - 1) * 0.3 });
-  cues.push({ at: 6.35, kind: "whoosh", pitch: -4, dur: 0.5, level: 0.9 });
-  cues.push({ at: 6.35, kind: "fall", dur: 0.7, level: 0.55 });
-  cues.push({ at: 6.7, kind: "type", dur: 0.78, level: 0.9 });
-  cues.push({ at: 7.3, kind: "pop", pitch: -2, level: 1 });
-  cues.push({ at: 7.3, kind: "hit", level: 0.55 });
-  cues.push({ at: 7.45, kind: "whoosh", pitch: 4, dur: 0.35, level: 0.5 });
-  cues.push({ at: 7.5, kind: "ding", note: "A5", level: 0.7 });
-  cues.push({ at: 7.9, kind: "swell", level: 0.6 });
-  cues.push({ at: 8.25, kind: "pop", pitch: 5, level: 0.7 });
-  return { cues: cues, bed: { key: "D", mode: "minor", from: 3.0, to: -0.3, level: 0.55, tone: 0.45 }, auto: false, room: 0.3 };
 }

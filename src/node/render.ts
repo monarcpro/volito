@@ -10,18 +10,22 @@ import { type ThreeMode, ThreePage, drawThreeScenes, hasThreeScenes } from "./th
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
-import { deflateSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { Resvg, renderAsync } from "@resvg/resvg-js";
 import { MG_STD_DEFS, type ProgramEnv, type TitleProgram, programEnv } from "../engine.js";
 import { type BuildOptions, type BuiltProgram, type MotionItem, MotionError, buildProgram } from "../pack.js";
 import { type PlacedCut, scenesLength, scenesOf, soloOf } from "../cuts.js";
-import { FfmpegMissing, probeFfmpeg } from "./ffmpeg.js";
+import { BT709_TAGS, FfmpegMissing, bt709Filter, probeFfmpeg } from "./ffmpeg.js";
 import { fontFaceCss, fontFilesFor, fontFilesForDocument } from "./fonts.js";
 import { outlineText } from "./outline.js";
 import { resolvePathLength } from "./pathlength.js";
 import { type ProgramFrame, ProgramRunner } from "./sandbox.js";
-import { type SoundBed, type SoundCue, type SoundSpec, type TraceMark, cuesFromMarks, normalizeSoundSpec, renderSound, wavEncode } from "../sound.js";
+import { pngEncode, unpremultiply } from "./png.js";
+import { type AudioMark, type AudioSegment, type AudioTrack, type MediaInfo, type PictureRef, audioMarks, audioSegments, cutSegment, pictureRefs, trackSegments, withoutAudioMarks } from "../media.js";
+import { type LoadedMedia, MediaHost, loadMediaSources } from "./media.js";
+import { mixAudio, wavEncode } from "./audio.js";
+
+export { pngEncode };
 
 export const VIDEO_FORMATS = ["mov", "webm", "mp4", "hevc", "gif", "png"] as const;
 export type VideoFormat = (typeof VIDEO_FORMATS)[number];
@@ -39,10 +43,25 @@ export const FORMAT_NOTES: Record<VideoFormat, string> = {
 
 export interface RenderOptions extends BuildOptions {
   /**
-   * A program's pictures by name, each a file or a URL, as a spec gives them ("images"). They are not read here:
-   * load each with loadImage and pass the results as `media` (the CLI and the MCP server do).
+   * The graphic's media by name — pictures, footage, audio and .cube LUTs — each a file, an http(s) URL or a data:
+   * URL. Programs draw them with $.image(name), $.video(name), play them with $.audio(name) and grade with
+   * { lut: name }. Read and measured when the render starts (ffprobe for footage and audio).
    */
+  media?: Record<string, string>;
+  /** Pictures by name, as a spec gives them ("images"): the same as `media`, kept for older specs. */
   images?: Record<string, string>;
+  /**
+   * Sound under the whole graphic: a file or URL (or a name in `media`), or a track with its level and timing
+   * ({ src, volume, from, start, end, until, rate, pitch, loop, fadeIn, fadeOut }). Mixed with the sound the
+   * program plays ($.video's own sound, $.audio) into the video's audio track.
+   */
+  audio?: Array<string | AudioTrack>;
+  /** No sound: footage plays silent and `audio` is left out. */
+  mute?: boolean;
+  /** Also write the mixed sound to this .wav (an editor's timeline wants it beside a ProRes overlay). */
+  audioOut?: string;
+  /** Make the graphic as long as this piece of media (its name in `media`), when no duration is given. */
+  durationFrom?: string;
   /** Frames per second (30). */
   fps?: number;
   /** Output width in px; the height follows the canvas. The canvas width when omitted. */
@@ -54,15 +73,6 @@ export interface RenderOptions extends BuildOptions {
   /** Bound on one frame's program run, ms. */
   frameTimeoutMs?: number;
   onProgress?: (done: number, total: number) => void;
-  /**
-   * Sound, synthesised by Volito and muxed into the video: true for the program's own sound($) (or, when it has
-   * none, cues read from its motion); a SoundSpec adds cues and sets the bed, level and room on top.
-   */
-  sound?: boolean | SoundSpec;
-  /** A pad under everything in a key ("Dm", "F major"), a bed object, or false for none — over what the program asks. */
-  bed?: string | SoundBed | false;
-  /** Also write the sound alone to this .wav (an editor's timeline wants it next to a ProRes overlay). */
-  soundOut?: string;
   /**
    * Motion blur, as a camera's shutter makes it: true, or { shutter (degrees, 180), samples (12) }. Every frame is
    * drawn at several moments across the time the shutter is open and the pictures are averaged, so fast movers
@@ -91,20 +101,10 @@ export function blurOf(b: boolean | MotionBlur | undefined): Required<MotionBlur
   return { shutter, samples };
 }
 
-export interface SoundResult {
-  /** The cues rendered, in time order. */
-  cues: SoundCue[];
-  bed: SoundBed | null;
-  /** Peak after the limiter, 0–1. */
-  peak: number;
-  duration: number;
-  /** The .wav written, when one was asked for. */
-  file?: string;
-  warnings: string[];
-}
-
 export interface Session {
   item: MotionItem;
+  /** The graphic's media, read and measured, and the host that fills in the pictures frames name; null without media. */
+  media: MediaHost | null;
   built: BuiltProgram;
   env: ProgramEnv;
   runner: ProgramRunner;
@@ -129,9 +129,44 @@ function backgroundOf(opts: RenderOptions): string | null {
   return b;
 }
 
+/**
+ * The media a session draws from, read and measured: `images` and `media` by name, image props given as a file or a
+ * URL, and soundtracks given as files (each under a name of its own).
+ */
+export async function sessionMedia(item: MotionItem, opts: RenderOptions): Promise<Record<string, LoadedMedia>> {
+  const map: Record<string, string> = { ...(opts.images ?? {}), ...(opts.media ?? {}) };
+  const props = opts.props ?? {};
+  for (const [name, spec] of Object.entries(item.props)) {
+    if (spec.type !== "image" || map[name]) continue;
+    const v = props[name] ?? spec.default;
+    if (typeof v === "string" && v.trim()) map[name] = v.trim();
+  }
+  (opts.audio ?? []).forEach((tr, i) => {
+    const src = typeof tr === "string" ? tr : tr?.src;
+    if (typeof src === "string" && src.trim() && !map[src]) map[`__track${i}`] = src.trim();
+  });
+  return Object.keys(map).length ? loadMediaSources(map) : {};
+}
+
 /** Build the program and start its sandbox. */
 export async function openSession(item: MotionItem, opts: RenderOptions = {}): Promise<Session> {
-  let built = buildProgram(item, opts);
+  const sources = await sessionMedia(item, opts);
+  const mediaInfo: Record<string, MediaInfo> = {};
+  const envMedia: Record<string, string> = {};
+  for (const [id, m] of Object.entries(sources)) {
+    if (id.startsWith("__track")) continue;
+    mediaInfo[id] = m.info;
+    envMedia[id] = m.dataUrl ?? `volito:${m.kind}`;
+  }
+  let duration = opts.duration;
+  if (duration === undefined && opts.durationFrom) {
+    const m = sources[opts.durationFrom];
+    if (!m) throw new MotionError(`durationFrom: no media named "${opts.durationFrom}" (${Object.keys(mediaInfo).join(", ") || "none given"})`);
+    if (!(m.info.duration > 0)) throw new MotionError(`durationFrom: "${opts.durationFrom}" has no length (it is ${m.kind === "image" ? "a picture" : m.kind})`);
+    duration = Math.round(m.info.duration * 1000) / 1000;
+  }
+  const bopts: RenderOptions = { ...opts, ...(duration !== undefined ? { duration } : {}), media: envMedia, ...(Object.keys(mediaInfo).length ? { mediaInfo } : {}) };
+  let built = buildProgram(item, bopts);
   const fps = Math.max(1, Math.min(120, Math.round(opts.fps ?? 30)));
   let env = programEnv(built.program, built.duration, fps, built.media);
   let runner = await ProgramRunner.create(built.program, env, 5000, built.codeOffset);
@@ -144,8 +179,8 @@ export async function openSession(item: MotionItem, opts: RenderOptions = {}): P
       scenes = [];
     }
     const total = scenesLength(scenes);
-    if (scenes.length && opts.duration === undefined && Math.abs(total - built.duration) > 0.01) {
-      built = buildProgram({ ...item, duration: { ...item.duration, default: total, max: Math.max(item.duration.max ?? 0, total) } }, opts);
+    if (scenes.length && duration === undefined && Math.abs(total - built.duration) > 0.01) {
+      built = buildProgram({ ...item, duration: { ...item.duration, default: total, max: Math.max(item.duration.max ?? 0, total) } }, bopts);
       env = programEnv(built.program, built.duration, fps, built.media);
       runner = await ProgramRunner.create(built.program, env, 5000, built.codeOffset);
     }
@@ -154,14 +189,24 @@ export async function openSession(item: MotionItem, opts: RenderOptions = {}): P
   const width = Math.max(16, Math.min(8192, Math.round(opts.width ?? p.width)));
   const height = Math.max(16, Math.round((width * p.height) / p.width / 2) * 2);
   const three: ThreeMode = opts.three ?? "svg";
-  return { item, built, env, runner, three, fps, width: width % 2 ? width + 1 : width, height, warnings: [...built.warnings], scenes };
+  const w = width % 2 ? width + 1 : width;
+  const media = Object.keys(sources).length ? new MediaHost(sources, w / p.width) : null;
+  return { item, built, env, runner, three, fps, width: w, height, warnings: [...built.warnings], scenes, media };
 }
 
-/** Let go of what a session holds outside this process (the WebGL route's Chrome page). */
+/** Let go of what a session holds outside this process (the WebGL route's Chrome page, decoded media). */
 export async function closeSession(s: Session): Promise<void> {
   const page = s.threePage;
   s.threePage = undefined;
+  for (const w of s.media?.warnings ?? []) if (!s.warnings.includes(w)) s.warnings.push(w);
+  s.media?.close();
   await page?.close();
+}
+
+/** The program's frame at t with its pictures filled in, now (no three.js on WebGL): what checks and audits read. */
+export function sessionFrame(s: Session, t: number, timeoutMs?: number): ProgramFrame {
+  const f = s.runner.frame(Math.max(0, Math.min(s.built.duration, t)), timeoutMs);
+  return s.media ? s.media.resolve({ ...f, defs: withoutAudioMarks(f.defs) }) : f;
 }
 
 /**
@@ -192,27 +237,15 @@ export const resvgOptions = (fontFiles: string[], width: number) => ({
   textRendering: 1 as const,
 });
 
-/** resvg's pixels are premultiplied; video encoders and PNG want straight alpha. */
-function unpremultiply(px: Buffer): Buffer {
-  for (let i = 0; i < px.length; i += 4) {
-    const a = px[i + 3]!;
-    if (a === 255 || a === 0) continue;
-    const k = 255 / a;
-    px[i] = Math.min(255, Math.round(px[i]! * k));
-    px[i + 1] = Math.min(255, Math.round(px[i + 1]! * k));
-    px[i + 2] = Math.min(255, Math.round(px[i + 2]! * k));
-  }
-  return px;
-}
-
 /** The program's frame at t: its markup, with three.js scenes drawn on WebGL when the session asks (warnings kept on the session). */
-export async function programFrame(s: Session, t: number, timeoutMs?: number): Promise<ProgramFrame> {
+export async function programFrame(s: Session, t: number, timeoutMs?: number, inline = false): Promise<ProgramFrame> {
   let frame = s.runner.frame(Math.max(0, Math.min(s.built.duration, t)), timeoutMs);
   for (const w of frame.warnings) if (!s.warnings.includes(w)) s.warnings.push(w);
   if (hasThreeScenes(frame.svg)) {
     s.threePage ??= await ThreePage.open(s.three);
     frame = { ...frame, svg: await drawThreeScenes(s.threePage, frame.svg, s.built.media, s.width / s.built.program.width) };
   }
+  if (s.media) frame = s.media.resolve({ ...frame, defs: withoutAudioMarks(frame.defs) }, { inline });
   return frame;
 }
 
@@ -261,8 +294,9 @@ export async function renderStill(item: MotionItem, opts: RenderOptions & { t?: 
   const format = opts.format ?? "png";
   let data: Buffer;
   if (format === "svg") {
-    const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
-    data = Buffer.from(frameDocument(s.built.program, f.frame, s.width, s.height, { background: bg, css: fontFaceCss(f.frame.svg) }));
+    // A standalone SVG: its pictures inside it, as data: URLs.
+    const frame = await programFrame(s, t, opts.frameTimeoutMs, true);
+    data = Buffer.from(frameDocument(s.built.program, frame, s.width, s.height, { background: bg, css: fontFaceCss(frame.svg) }));
   } else {
     const f = await frameAt(s, t, bg, opts.frameTimeoutMs);
     try {
@@ -361,6 +395,18 @@ export async function renderSheet(item: MotionItem, opts: RenderOptions & { time
 // Video
 // ---------------------------------------------------------------------------------------------
 
+/** The sound a render carries. */
+export interface AudioResult {
+  /** Stretches of sound mixed (footage's own sound, $.audio, soundtracks). */
+  segments: number;
+  /** The loudest sample, 0–1 (the mix is held under full scale). */
+  peak: number;
+  /** Whether the video file carries it (PNG frames and GIF cannot). */
+  muxed: boolean;
+  /** The .wav written, when audioOut asked for one. */
+  file?: string;
+}
+
 export interface VideoResult {
   file: string;
   format: VideoFormat;
@@ -374,54 +420,66 @@ export interface VideoResult {
   bytes: number;
   ms: number;
   warnings: string[];
-  /** The sound track, when one was rendered. */
-  sound?: SoundResult;
+  /** The sound, when the graphic has any. */
+  audio?: AudioResult;
+}
+
+/**
+ * What a stretch of a graphic shows of its media, frame by frame: one run of the program over it (nothing drawn)
+ * for the pictures each frame names and the sound each frame asks for. With motion blur the shutter's edges are
+ * read too, so the frames between are decoded with the rest.
+ */
+export function readMedia(s: Session, first: number, total: number, opts: { blur?: Required<MotionBlur> | null; timeoutMs?: number } = {}): { pictures: PictureRef[]; marks: AudioMark[][] } {
+  const seen = new Map<string, PictureRef>();
+  const marks: AudioMark[][] = [];
+  const add = (svg: string) => {
+    for (const r of pictureRefs(svg)) {
+      const key = `${r.id}|${r.t ?? ""}|${r.lut ?? ""}|${r.lutMix ?? ""}|${r.matte ? 1 : 0}`;
+      const was = seen.get(key);
+      if (!was || r.w * r.h > was.w * was.h) seen.set(key, r);
+    }
+  };
+  const open = opts.blur ? opts.blur.shutter / 360 / s.fps : 0;
+  for (let i = 0; i < total; i++) {
+    const t = Math.min(s.built.duration, first + i / s.fps);
+    const f = s.runner.frame(t, opts.timeoutMs);
+    add(f.svg);
+    add(f.defs);
+    marks.push(audioMarks(f.defs));
+    if (open) {
+      for (const dt of [-open / 2, open / 2]) {
+        const g = s.runner.frame(Math.max(0, Math.min(s.built.duration, t + dt)), opts.timeoutMs);
+        add(g.svg);
+        add(g.defs);
+      }
+    }
+  }
+  return { pictures: [...seen.values()], marks };
+}
+
+/**
+ * A graphic's sound over a stretch: the segments its frames asked for and its soundtracks, mixed. Null when it has
+ * none (or the render is muted).
+ */
+export async function soundOf(s: Session, opts: Pick<RenderOptions, "audio" | "mute">, marks: AudioMark[][], first: number, total: number): Promise<{ wav: Buffer; segments: number; peak: number; warnings: string[] } | null> {
+  if (opts.mute || !s.media) return null;
+  const segs: AudioSegment[] = audioSegments(marks, s.fps, first);
+  // Soundtracks: under the whole graphic.
+  (opts.audio ?? []).forEach((tr, i) => {
+    const track: AudioTrack = typeof tr === "string" ? { src: tr } : tr;
+    const id = s.media!.sources[track.src] ? track.src : `__track${i}`;
+    const src = s.media!.sources[id];
+    if (src) segs.push(...trackSegments(track, id, src.info.duration, s.built.duration, s.fps));
+  });
+  // Cut to the stretch rendered, and timed from its start.
+  const span = total / s.fps;
+  const cut = segs.map((x) => cutSegment(x, first, first + span)).filter((x): x is AudioSegment => !!x).map((x) => ({ ...x, start: x.start - first, levelsAt: x.levelsAt - first }));
+  if (!cut.length) return null;
+  const mix = await mixAudio(cut, s.media.sources, span);
+  return { wav: wavEncode(mix.left, mix.right, mix.sampleRate), segments: mix.segments, peak: mix.segments ? mix.peak : 0, warnings: mix.warnings };
 }
 
 const EXT: Record<VideoFormat, string> = { mov: ".mov", webm: ".webm", mp4: ".mp4", hevc: ".mov", gif: ".gif", png: "" };
-
-/**
- * The sound of a graphic: the program's own sound($) when it defines one, cues read from its motion trace
- * (always when it defines none, or when it asks with auto: true), and the bed, level and room the caller sets.
- */
-export function designSound(s: Session, opts: Pick<RenderOptions, "sound" | "bed">, duration = s.built.duration): { spec: SoundSpec; warnings: string[] } {
-  const warnings: string[] = [];
-  const own = s.runner.sound();
-  if (own.error) warnings.push(own.error);
-  const { spec, warnings: w } = normalizeSoundSpec(own.spec, duration);
-  warnings.push(...w);
-  if (typeof opts.sound === "object" && opts.sound) {
-    const o = normalizeSoundSpec(opts.sound, duration);
-    warnings.push(...o.warnings);
-    if (o.spec.cues) spec.cues = [...(spec.cues ?? []), ...o.spec.cues];
-    if (o.spec.bed !== undefined) spec.bed = o.spec.bed;
-    if (o.spec.auto !== undefined) spec.auto = o.spec.auto;
-    if (o.spec.level !== undefined) spec.level = o.spec.level;
-    if (o.spec.room !== undefined) spec.room = o.spec.room;
-  }
-  if (opts.bed !== undefined) spec.bed = opts.bed;
-  if (spec.auto ?? !spec.cues?.length) {
-    // A long piece has many frames to read: give the trace time in step with its length.
-    const tr = s.runner.trace(s.fps, Math.max(20000, Math.round(duration * 1500)));
-    if (tr.error) warnings.push(tr.error);
-    spec.cues = [...(spec.cues ?? []), ...cuesFromMarks(tr.marks as TraceMark[], duration)].sort((a, b) => a.at - b.at);
-  }
-  if (!spec.cues?.length && !spec.bed) warnings.push("sound: nothing in this graphic moves in a way the sound design reads, so its track is silent — add a bed (--bed Dm) or a sound($) to the program");
-  return { spec, warnings };
-}
-
-/** Render a graphic's sound alone, to a .wav (no ffmpeg needed). */
-export async function renderSoundFile(item: MotionItem, opts: RenderOptions & { out?: string; outDir?: string } = {}): Promise<SoundResult> {
-  const s = await openSession(item, opts);
-  const total = Math.max(1, Math.round(s.built.duration * s.fps));
-  const duration = total / s.fps;
-  const { spec, warnings } = designSound(s, { sound: opts.sound ?? true, bed: opts.bed }, duration);
-  const r = renderSound(spec, duration);
-  const file = resolve(opts.out ?? join(opts.outDir ?? ".", `${item.id}.wav`));
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, wavEncode(r.left, r.right, r.sampleRate));
-  return { cues: r.cues, bed: r.bed, peak: r.peak, duration, file, warnings: [...s.warnings, ...warnings, ...r.warnings] };
-}
 
 /** The audio codec for a container; [] when it cannot carry one here. */
 export function audioArgs(format: VideoFormat, encoders: Set<string>): string[] {
@@ -467,18 +525,24 @@ interface FrameSize {
 function videoArgs(format: VideoFormat, s: FrameSize, alpha: boolean, encoders: Set<string>): string[] {
   const input = ["-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${s.width}x${s.height}`, "-r", String(s.fps), "-i", "-"];
   switch (format) {
-    case "mov":
+    case "mov": {
       if (!encoders.has("prores_ks")) throw new MotionError("this ffmpeg has no ProRes encoder (prores_ks)");
-      return [...input, "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", alpha ? "yuva444p10le" : "yuv444p10le", "-vendor", "apl0"];
-    case "webm":
+      const pix = alpha ? "yuva444p10le" : "yuv444p10le";
+      return [...input, "-vf", bt709Filter(pix), "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", pix, "-vendor", "apl0", ...BT709_TAGS];
+    }
+    case "webm": {
       if (!encoders.has("libvpx-vp9")) throw new MotionError("WebM needs an ffmpeg built with libvpx (libvpx-vp9) — this one has none; use --format mov or png, or install an ffmpeg with libvpx");
-      return [...input, "-c:v", "libvpx-vp9", "-pix_fmt", alpha ? "yuva420p" : "yuv420p", "-b:v", "0", "-crf", "30", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", ...(alpha ? ["-auto-alt-ref", "0"] : [])];
+      const pix = alpha ? "yuva420p" : "yuv420p";
+      return [...input, "-vf", bt709Filter(pix), "-c:v", "libvpx-vp9", "-pix_fmt", pix, "-b:v", "0", "-crf", "30", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", ...(alpha ? ["-auto-alt-ref", "0"] : []), ...BT709_TAGS];
+    }
     case "mp4":
       if (!encoders.has("libx264")) throw new MotionError("this ffmpeg has no H.264 encoder (libx264)");
-      return [...input, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "medium", "-movflags", "+faststart"];
+      return [...input, "-vf", bt709Filter("yuv420p"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "medium", "-movflags", "+faststart", ...BT709_TAGS];
     case "hevc":
       if (!encoders.has("hevc_videotoolbox")) throw new MotionError("HEVC with alpha needs macOS VideoToolbox (hevc_videotoolbox) — use --format mov on this machine");
-      return [...input, "-vf", "format=bgra", "-c:v", "hevc_videotoolbox", "-allow_sw", "1", "-alpha_quality", "0.9", "-q:v", "65", "-tag:v", "hvc1"];
+      // VideoToolbox converts the BGRA itself (with BT.709); the frames are only marked so the stream says so. A range
+      // on BGRA frames makes VideoToolbox refuse them ("Could not get pixel format for color format 'bgra' range 'tv'").
+      return [...input, "-vf", "format=bgra,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709", "-c:v", "hevc_videotoolbox", "-allow_sw", "1", "-alpha_quality", "0.9", "-q:v", "65", "-tag:v", "hvc1", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
     case "gif":
       return [...input, "-filter_complex", alpha ? "[0:v]split[a][b];[a]palettegen=reserve_transparent=1:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:alpha_threshold=128" : "[0:v]split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a", "-loop", "0"];
     case "png":
@@ -637,39 +701,6 @@ export async function encodeFrames(plan: EncodePlan): Promise<{ drawn: number }>
   return { drawn };
 }
 
-const CRC = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-/** RGBA pixels (straight alpha) as a PNG file. */
-export function pngEncode(rgba: Uint8Array, width: number, height: number): Buffer {
-  const chunk = (type: string, data: Buffer): Buffer => {
-    const head = Buffer.alloc(8);
-    head.writeUInt32BE(data.length, 0);
-    head.write(type, 4, "latin1");
-    let c = 0xffffffff;
-    for (const b of head.subarray(4)) c = CRC[(c ^ b) & 255]! ^ (c >>> 8);
-    for (const b of data) c = CRC[(c ^ b) & 255]! ^ (c >>> 8);
-    const tail = Buffer.alloc(4);
-    tail.writeUInt32BE((c ^ 0xffffffff) >>> 0, 0);
-    return Buffer.concat([head, data, tail]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-  const stride = width * 4, raw = Buffer.alloc((stride + 1) * height);
-  for (let y = 0; y < height; y++) Buffer.from(rgba.buffer, rgba.byteOffset + y * stride, stride).copy(raw, y * (stride + 1) + 1);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
-}
-
 /**
  * Render the whole graphic to a video file (or a folder of PNG frames). The output's format comes
  * from `format`, else from `out`'s extension, else ProRes 4444 .mov.
@@ -697,37 +728,49 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
   if ((opts.from !== undefined || opts.to !== undefined) && end - first < 1 / s.fps) throw new MotionError(`nothing to render between ${first} s and ${end} s — the graphic is ${s.built.duration} s long`);
   const total = Math.max(1, Math.round((end - first) * s.fps));
   const concurrency = Math.max(1, Math.min(16, opts.concurrency ?? availableParallelism()));
-  const holdAfter = s.built.program.holdAfter === undefined ? undefined : s.built.program.holdAfter - first;
+  // Footage keeps moving after an item's own motion has settled: no holding the last frame then.
+  const holdAfter = s.built.program.holdAfter === undefined || s.media?.timed ? undefined : s.built.program.holdAfter - first;
 
-  // The sound first (it reads the program, not the frames), so ffmpeg muxes it in one pass.
+  // The media first: what the frames show of it, decoded once; the sound mixed, so ffmpeg muxes it in one pass.
   let audio: string | null = null;
+  let audioResult: AudioResult | undefined;
   let soundTmp: string | null = null;
-  let sound: SoundResult | undefined;
-  if ((opts.sound || opts.bed !== undefined || opts.soundOut) && first > 0) s.warnings.push("sound is made for a render that starts at the graphic's start — this stretch has none");
-  else if (opts.sound || opts.bed !== undefined || opts.soundOut) {
-    const duration = total / s.fps;
-    const { spec, warnings } = designSound(s, { sound: opts.sound ?? true, bed: opts.bed }, duration);
-    s.warnings.push(...warnings);
-    const r = renderSound(spec, duration);
-    const wav = wavEncode(r.left, r.right, r.sampleRate);
-    sound = { cues: r.cues, bed: r.bed, peak: r.peak, duration, warnings: r.warnings };
-    if (opts.soundOut) {
-      sound.file = resolve(opts.soundOut);
-      mkdirSync(dirname(sound.file), { recursive: true });
-      writeFileSync(sound.file, wav);
-    }
-    if (!ff || format === "png" || format === "gif") s.warnings.push(`${format} carries no sound${sound.file ? "" : " — pass --sound-out file.wav to keep the track"}`);
-    else if (!audioArgs(format, ff.encoders).length) s.warnings.push(`this ffmpeg has no audio encoder for ${format} (libopus or libvorbis) — the video has no sound${sound.file ? "" : "; pass --sound-out file.wav to keep the track"}`);
-    else {
-      soundTmp = mkdtempSync(join(tmpdir(), "volito-sound-"));
-      audio = join(soundTmp, "sound.wav");
-      writeFileSync(audio, wav);
-    }
-  }
   const cleanSound = () => {
     if (soundTmp) rmSync(soundTmp, { recursive: true, force: true });
     soundTmp = null;
   };
+  try {
+    let marks: AudioMark[][] = [];
+    if (s.media?.timed) {
+      const read = readMedia(s, first, total, { blur: blurOf(opts.motionBlur), timeoutMs: opts.frameTimeoutMs });
+      await s.media.prepare(read.pictures);
+      marks = read.marks;
+    }
+    const sound = s.media && (s.media.timed || opts.audio?.length) ? await soundOf(s, opts, marks, first, total) : null;
+    if (sound) {
+      for (const w of sound.warnings) if (!s.warnings.includes(w)) s.warnings.push(w);
+      audioResult = { segments: sound.segments, peak: Math.round(sound.peak * 1000) / 1000, muxed: false };
+      if (opts.audioOut) {
+        audioResult.file = resolve(opts.audioOut);
+        mkdirSync(dirname(audioResult.file), { recursive: true });
+        writeFileSync(audioResult.file, sound.wav);
+      }
+      if (!sound.segments) {
+        // Nothing was heard (every frame silent): no track.
+      } else if (!ff || format === "png" || format === "gif") s.warnings.push(`${format === "png" ? "PNG frames carry" : "GIF carries"} no sound${audioResult.file ? "" : " — pass audioOut (--audio-out mix.wav) to keep it"}`);
+      else if (!audioArgs(format, ff.encoders).length) s.warnings.push(`this ffmpeg has no audio encoder for ${format} (libopus or libvorbis) — the video has no sound${audioResult.file ? "" : "; pass --audio-out mix.wav to keep it"}`);
+      else {
+        soundTmp = mkdtempSync(join(tmpdir(), "volito-sound-"));
+        audio = join(soundTmp, "mix.wav");
+        writeFileSync(audio, sound.wav);
+        audioResult.muxed = true;
+      }
+    }
+  } catch (err) {
+    await closeSession(s);
+    cleanSound();
+    throw err;
+  }
 
   let drawn = 0;
   try {
@@ -765,5 +808,5 @@ export async function renderVideo(item: MotionItem, opts: RenderOptions & { form
   } catch {
     /* reported as 0 */
   }
-  return { file, format, width: s.width, height: s.height, fps: s.fps, frames: total, duration: total / s.fps, drawn, bytes, ms: Math.round(performance.now() - started), warnings: s.warnings, ...(sound ? { sound } : {}) };
+  return { file, format, width: s.width, height: s.height, fps: s.fps, frames: total, duration: total / s.fps, drawn, bytes, ms: Math.round(performance.now() - started), warnings: s.warnings, ...(audioResult ? { audio: audioResult } : {}) };
 }

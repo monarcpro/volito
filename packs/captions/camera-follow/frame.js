@@ -157,12 +157,3 @@ function cameraAt(keys, t) {
   }
   return cur;
 }
-
-/** A tick on every word when asked, and a soft whoosh as the camera pulls back on a sentence. */
-function sound($) {
-  const p = $.data, ws = captionWords($, p, $.beat("in", 0.15));
-  if (!ws.length) return [];
-  const plan = cameraPlan($, ws, safeArea($), p);
-  const pulls = plan.keys.filter(function (K) { return !K.word; }).map(function (K) { return { at: K.at, kind: "whoosh", level: 0.45, pitch: -4, dur: Math.min(0.8, K.dur) }; });
-  return (p.ticks ? wordCues(ws) : []).concat(pulls);
-}

@@ -25,4 +25,3 @@ function frame(t, $) {
   if (t >= tT) $.pop(t, tT);
   return s;
 }
-function sound($) { var tT = Math.max(0.6, $.beat("touch", $.data.touchAt)); return { cues: [{ at: tT - 0.1, kind: "swell", dur: 0.7, level: 0.7 }, { at: tT + 1.5, kind: "pop", level: 0.6 }], bed: true }; }

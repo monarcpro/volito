@@ -28,7 +28,7 @@ for (const d of [sdkDist, playerDist]) rmSync(d, { recursive: true, force: true 
 const external = Object.keys(pkg.dependencies ?? {});
 const node = await esbuild.build({
   absWorkingDir: root,
-  entryPoints: { index: "src/index.ts", cli: "src/cli.ts", mcp: "src/mcp.ts" },
+  entryPoints: { index: "src/index.ts", cli: "src/cli.ts", mcp: "src/mcp.ts", lint: "src/lint/node.ts" },
   outdir: dist,
   bundle: true,
   splitting: true,
@@ -58,6 +58,25 @@ const browser = await esbuild.build({
   logLevel: "warning",
 });
 
+// volito/lint/browser: the same rules with no Node at all (programs, specs and items from strings), one file
+// for a bundler or an editor (zod, a dependency of volito, stays an import).
+const lintBrowser = await esbuild.build({
+  absWorkingDir: root,
+  entryPoints: { "lint-browser": "src/lint/index.ts" },
+  outdir: dist,
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  target: "es2022",
+  external: ["zod"],
+  minify: true,
+  legalComments: "none",
+  metafile: true,
+  logLevel: "warning",
+});
+const lintBrowserCode = readFileSync(join(dist, "lint-browser.js"), "utf8");
+if (/\bfrom\s*["']node:|\brequire\(\s*["']node:|\bimport\(\s*["']node:/.test(lintBrowserCode)) throw new Error("build: dist/lint-browser.js imports a node: module");
+
 // @monarcpro/volito-sdk: pure (no Node, no DOM) apart from its file adapter; zod stays a dependency.
 const sdk = await esbuild.build({
   absWorkingDir: root,
@@ -84,6 +103,8 @@ for (const [entry, file] of [
   ["src/index.d.ts", join(dist, "index.d.ts")],
   ["src/browser/index.d.ts", join(dist, "browser.d.ts")],
   ["src/player/index.d.ts", join(dist, "player.d.ts")],
+  ["src/lint/node.d.ts", join(dist, "lint.d.ts")],
+  ["src/lint/index.d.ts", join(dist, "lint-browser.d.ts")],
   ["src/sdk/index.d.ts", join(sdkDist, "index.d.ts")],
   ["src/sdk/adapters/fs.d.ts", join(sdkDist, "adapters/fs.d.ts")],
 ]) {
@@ -149,4 +170,4 @@ for (const name of ["sdk", "player"]) {
 
 const size = (m) => Object.values(m.outputs).reduce((a, o) => a + o.bytes, 0);
 const out = (name) => browser.metafile.outputs[`dist/${name}`]?.bytes ?? 0;
-console.log(`build: dist/ — node ${(size(node.metafile) / 1e3).toFixed(0)} KB · browser ${(out("browser.js") / 1e3).toFixed(0)} KB · player ${(out("player.js") / 1e3).toFixed(0)} KB · ${lib.items.length} items in ${lib.packs.length} pack(s) · catalog ${(JSON.stringify(catalog).length / 1e3).toFixed(0)} KB · @monarcpro/volito-sdk ${(size(sdk.metafile) / 1e3).toFixed(0)} KB · @monarcpro/volito-player ${pkg.version}`);
+console.log(`build: dist/ — node ${(size(node.metafile) / 1e3).toFixed(0)} KB · browser ${(out("browser.js") / 1e3).toFixed(0)} KB · player ${(out("player.js") / 1e3).toFixed(0)} KB · lint-browser ${(size(lintBrowser.metafile) / 1e3).toFixed(0)} KB · ${lib.items.length} items in ${lib.packs.length} pack(s) · catalog ${(JSON.stringify(catalog).length / 1e3).toFixed(0)} KB · @monarcpro/volito-sdk ${(size(sdk.metafile) / 1e3).toFixed(0)} KB · @monarcpro/volito-player ${pkg.version}`);

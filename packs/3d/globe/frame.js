@@ -14,7 +14,8 @@ function frame(t, $) {
   const target = worldFind(p.target) || worldFind("India");
   const R = Math.min(A.w, A.y + A.h - top) * 0.4;
   const cy = top + (A.y + A.h - top) / 2;
-  const S = scene3d($, { camera: { fov: 28, y: cy }, light: { dir: [0.45, 0.35, 0.82], spec: 0.15 } });
+  const view = { camera: { fov: 28, y: cy }, light: { dir: [0.45, 0.35, 0.82], spec: 0.15 } };
+  const S = scene3d($, view);
   // Spin from well behind to the country, easing in; tilt toward its latitude.
   const arrive = tin + 2.2;
   const g = $.E.inOut3($.seg(t, tin, arrive));
@@ -23,8 +24,9 @@ function frame(t, $) {
   S.add(S.sphere(R, { color: $.mix(c.bg, c.accent, 0.1) }), { position: [0, 0, 0] });
   const lit = $.seg(t, arrive - 0.3, arrive + 0.3);
   worldGlobe(S, { r: R, spin: spin, tilt: tilt, colorOf: function (cn) { return cn === target ? $.mix($.mix(c.fg, c.bg, 0.55), c.accent, lit) : $.mix(c.fg, c.bg, 0.55); } });
-  // Routes: great circles from each country to the target, lifted off the surface as they travel.
-  const tp = target.c;
+  // Routes: great circles from each country to the target, lifted off the surface as they travel. They are drawn
+  // through the same camera on their own, so they are a part (on the near side they always sit over the globe).
+  const tp = target.c, RT = scene3d($, view);
   (p.from || []).forEach(function (name, i) {
     const src = worldFind(name);
     if (!src || src === target) return;
@@ -44,9 +46,10 @@ function frame(t, $) {
     }
     // Only the stretch on the near side of the globe: a route round the back would cross the picture.
     const near = pts.filter(function (q) { return q[2] < -R * 0.08; });
-    if (near.length > 1) S.line(near, { stroke: $.style.mode === "light" ? c.accent : c.accent2, width: 4 * k, opacity: 0.9 });
+    if (near.length > 1) RT.line(near, { stroke: $.style.mode === "light" ? c.accent : c.accent2, width: 4 * k, opacity: 0.9 });
   });
-  s += M.part("globe", { at: tin, in: "zoom", dur: 0.8, out: "fade", box: { x: W / 2 - R, y: cy - R, w: 2 * R, h: 2 * R } }, S.render());
+  const globeBox = { x: W / 2 - R, y: cy - R, w: 2 * R, h: 2 * R };
+  s += M.part("globe", { at: tin, in: "zoom", dur: 0.8, out: "fade", box: globeBox }, S.render(), M.part("routes", { in: "none", out: "none", vary: false, box: globeBox }, RT.render()));
   // The pin: where the country's label point sits on the turned globe.
   if (t > arrive) {
     const q = S.project(worldOnSphere(tp[0], tp[1], R * 1.01, spin, tilt));

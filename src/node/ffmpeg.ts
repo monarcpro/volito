@@ -31,3 +31,16 @@ export class FfmpegMissing extends Error {
     this.name = "FfmpegMissing";
   }
 }
+
+/** The tags every YUV file Volito writes carries: BT.709 primaries, transfer and matrix, limited range. */
+export const BT709_TAGS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"] as const;
+
+/**
+ * The filter that turns a graphic's RGB frames into `pixFmt` the way players read it back: converted with the BT.709
+ * matrix to limited range, and the frames marked BT.709 so the encoder tags the stream. ffmpeg on its own converts
+ * with BT.601 and tags nothing, and browsers and most players read an untagged HD stream as BT.709: saturated
+ * colours shifted (pure green came out 0,216,0 in Chrome, brand blue #2a6fdb as #226ee1). Greys never moved.
+ */
+export function bt709Filter(pixFmt: string): string {
+  return `scale=out_color_matrix=bt709:out_range=tv,format=${pixFmt},setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv`;
+}

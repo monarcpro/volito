@@ -28,8 +28,3 @@ function frame(t, $) {
   const wBox = $.measure(longest, fw);
   return s + M.part("word", { at: tin + 0.1, "in": "rise", dur: 0.6, distance: 34, out: "fade", box: { x: W / 2 - wBox / 2, y: yw, w: wBox, h: fw.size } }, m);
 }
-function sound($) {
-  const n = Math.min(6, ($.data.words || []).length), tin = $.beat("in", 0.3), cues = [];
-  for (let i = 0; i < n - 1; i++) cues.push({ at: tin + 0.25 + i * ($.data.hold + 0.7) + $.data.hold, kind: "swell", dur: 0.7, level: 0.7 });
-  return { cues: cues, auto: true };
-}

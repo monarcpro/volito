@@ -12,8 +12,10 @@ Pick the format from where the file goes, render once, and tell the person exact
 | Compositing by frame | PNG sequence | `--format png --out frames/` |
 
 - **Alpha** only survives in ProRes 4444, HEVC with alpha, WebM and PNG. MP4 and GIF are flat.
-- **Sound.** `--sound` muxes Volito's own track into MOV (PCM), MP4 (AAC) and WebM (Opus). For an editor,
-  `--sound-out name.wav` writes the track beside the video so it can sit on its own audio lane.
+- **Sound.** A graphic's sound is its media's: footage's own, `$.audio`, and the soundtracks given with
+  `--audio music.mp3`. It is mixed into MOV (PCM), MP4 and HEVC (AAC) and WebM (Opus); GIF and PNG carry none.
+  For an editor, `--audio-out name.wav` writes the mix beside the video so it can sit on its own audio lane;
+  `--mute` renders silent.
 - **Sizes.** Width defaults to the frame (1920 for 16:9, 1080 for 9:16). `--width 3840` for 4K; ProRes
   files are large by design, so prefer HEVC or WebM when size matters and alpha is needed.
 - **FFmpeg.** Video formats need FFmpeg (`volito doctor` says which formats this machine can write).

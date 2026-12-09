@@ -22,4 +22,3 @@ function frame(t, $) {
   if (label) { y += g2; s += M.text("label", Object.assign({ at: tin + 1.15, "in": "fade", dur: 0.9, ease: "calm", out: "fade" }, lf, { x: W / 2, y: capTopY($, lf, y), anchor: "middle", fill: c.mute }), label); }
   return s;
 }
-function sound($) { return { cues: [{ at: $.beat("in", 0.3) + 0.2, kind: "swell", dur: 1.1, level: 0.6 }], bed: true }; }

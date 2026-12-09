@@ -25,4 +25,3 @@ function frame(t, $) {
   if (done) $.pop(t, tLock);
   return s;
 }
-function sound($) { var tin = $.beat("in", 0.2); return { cues: [{ at: tin + 0.5, kind: "tone", note: "C6", dur: 1.4, level: 0.25 }, { at: tin + 2.0, kind: "ding", note: "E6", level: 0.8 }, { at: tin + 2.12, kind: "ding", note: "A6", level: 0.7 }, { at: tin + 2.0, kind: "click" }] }; }

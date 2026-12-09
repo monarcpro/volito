@@ -1,7 +1,7 @@
 {
   "name": "@monarcpro/volito-player",
-  "version": "0.9.0",
-  "description": "<volito-player>: play Volito motion graphics and Graphic specs live in any web page. One self-contained module, no dependencies; the graphics run in a sandboxed worker and draw exactly as they render.",
+  "version": "0.10.0",
+  "description": "<volito-player>: play Volito motion graphics and Graphic specs live in any web page, with their footage, pictures and sound, and pick, select and move their parts on the canvas. One self-contained module, no dependencies; the graphics run in a sandboxed worker and draw exactly as they render.",
   "type": "module",
   "license": "MIT",
   "author": "MONARC STUDIOS <hello@monarcpro.app>",

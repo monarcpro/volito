@@ -23,7 +23,11 @@ function frame(t, $) {
   const S = scene3d($, { camera: { fov: 32, yaw: -26 + 14 * $.E.inOut2($.seg(t, tin, $.dur)), pitch: -20, y: cy }, light: { spec: 0.22 } });
   // The floor: a thin slab under the bars.
   S.add(S.box(span + gap * 0.4, 6 * k, gap * 1.4, { color: $.mix(c.bg, c.fg, 0.1) }), { position: [0, floorY + 3 * k, 0], rotate: [0, 0, 0] });
-  let lab = "";
+  // The names and values: drawn in the scene so they keep their depth, each one the part "labels" (they arrive with the bars).
+  const label = function (str, f, x, y, fill) {
+    const w = $.measure(str, f);
+    return M.part("labels", { in: "none", out: "none", vary: false, box: { x: x - w / 2, y: y, w: w, h: f.size } }, $.text(str, { ...f, x: x, y: y, anchor: "middle", fill: fill }));
+  };
   rows.forEach(function (r, i) {
     const at = tin + 0.4 + i * 0.16;
     const e = $.spring(Math.max(0, t - at), 2.2, 7.5);
@@ -31,9 +35,9 @@ function frame(t, $) {
     const x = -span / 2 + gap * (i + 0.5);
     const lead = r.value === maxV;
     S.add(S.box(bw, h, bw, { color: lead ? c.accent : $.mix(c.fg, c.bg, 0.45) }), { position: [x, floorY - h / 2, 0] });
-    S.at([x, floorY + 18 * k, -bw / 2], function (px, py, sc) { return $.text(String(r.label), { ...$.font("text"), size: 30 * k, x: px, y: py, anchor: "middle", fill: c.mute }); });
-    if (t > at) S.at([x, floorY - h - 14 * k, 0], function (px, py, sc) { return $.text(Math.round(r.value * Math.min(1, e)) + (p.suffix || ""), { ...$.font("display"), size: 36 * k, x: px, y: py - 40 * k, anchor: "middle", fill: lead ? c.accent : c.fg }); }, { onTop: true });
+    S.at([x, floorY + 18 * k, -bw / 2], function (px, py) { return label(String(r.label), { ...$.font("text"), size: 30 * k }, px, py, c.mute); });
+    if (t > at) S.at([x, floorY - h - 14 * k, 0], function (px, py) { return label(Math.round(r.value * Math.min(1, e)) + (p.suffix || ""), { ...$.font("display"), size: 36 * k }, px, py - 40 * k, lead ? c.accent : c.fg); }, { onTop: true });
   });
   s += M.part("bars", { at: tin + 0.2, in: "fade", dur: 0.3, out: "fade", box: { x: A.x, y: top, w: A.w, h: A.y + A.h - top } }, S.render());
-  return s + lab;
+  return s;
 }

@@ -9,10 +9,15 @@ function frame(t, $) {
   let body = plainCard($, cx0, cy0, cw, ch);
   // The question, on the right in the accent.
   const shown = q.slice(0, Math.max(0, Math.floor((t - t0) * 30))), sl = $.wrap(shown, cw * 0.72 - 56 * k, qf);
-  if (t >= t0) { body += $.rect(cx0 + cw - pad - qw, cy0 + pad, qw, qh, { r: 26 * k, fill: c.accent }); sl.forEach(function (ln, i) { body += $.text(ln, Object.assign({}, qf, { x: cx0 + cw - pad - qw + 28 * k, y: cy0 + pad + 20 * k + i * qf.size * 1.3, fill: $.on(c.accent) })); }); }
+  // The parts inside the card (ask, answer) move with it; on their own they add no motion until a spec gives them some.
+  const inner = function (name, box, markup) { return M.part(name, { in: "none", out: "none", vary: false, box: box }, markup); };
+  let ask = "";
+  if (t >= t0) { ask += $.rect(cx0 + cw - pad - qw, cy0 + pad, qw, qh, { r: 26 * k, fill: c.accent }); sl.forEach(function (ln, i) { ask += $.text(ln, Object.assign({}, qf, { x: cx0 + cw - pad - qw + 28 * k, y: cy0 + pad + 20 * k + i * qf.size * 1.3, fill: $.on(c.accent) })); }); }
+  body += inner("ask", { x: cx0 + cw - pad - qw, y: cy0 + pad, w: qw, h: qh }, ask);
   const ay = cy0 + pad + qh + 36 * k;
-  if (t >= think && t < ans) for (let i = 0; i < 3; i++) body += $.circle(cx0 + pad + 14 * k + i * 26 * k, ay + inf.size * 0.6, 8 * k * (0.7 + 0.3 * Math.sin(t * 9 - i * 0.9)), { fill: c.mute });
-  if (t >= ans) body += $.text($.typed(t, ans, String(p.intro || ""), 40), Object.assign({}, inf, { x: cx0 + pad, y: ay, fill: c.fg }));
+  let answer = "";
+  if (t >= think && t < ans) for (let i = 0; i < 3; i++) answer += $.circle(cx0 + pad + 14 * k + i * 26 * k, ay + inf.size * 0.6, 8 * k * (0.7 + 0.3 * Math.sin(t * 9 - i * 0.9)), { fill: c.mute });
+  if (t >= ans) answer += $.text($.typed(t, ans, String(p.intro || ""), 40), Object.assign({}, inf, { x: cx0 + pad, y: ay, fill: c.fg }));
   // The rows: where each one sits before and after the brand is moved up.
   const bi = Math.max(0, picks.findIndex(function (r) { return String(r.name) === String(p.brand); })), ry = ay + inf.size * 1.8;
   const nf = Object.assign({}, $.font("display"), { size: 36 * k }), wf = Object.assign({}, $.font("text"), { size: 28 * k, weight: 500 }), bf = Object.assign({}, $.font("mono"), { size: 26 * k, weight: 700 });
@@ -25,7 +30,8 @@ function frame(t, $) {
     const ys = stackY($, [nf, wf], 8 * k, y + rh / 2);
     row += $.text(String(r.name), Object.assign({}, nf, { x: cx0 + pad + 92 * k, y: ys[0], fill: c.fg })) + $.text(String(r.why || ""), Object.assign({}, wf, { x: cx0 + pad + 92 * k, y: ys[1], fill: c.mute }));
     if (mine && g > 0.7 && p.badge) { const sz = $.chip.size(String(p.badge), { size: 24 * k }); row += $.g({ transform: $.tf({ s: $.pop(t, swap + 0.6), ox: cx0 + cw - pad - 24 * k - sz.w / 2, oy: y + rh / 2 }) }, $.chip(String(p.badge), cx0 + cw - pad - 24 * k - sz.w, y + rh / 2 - sz.h / 2, { size: 24 * k, fill: c.accent, color: $.on(c.accent) })); }
-    body += $.g({ op: a, transform: $.tf({ y: (1 - a) * 18 * k }) }, row);
+    answer += $.g({ op: a, transform: $.tf({ y: (1 - a) * 18 * k }) }, row);
   });
+  body += inner("answer", { x: cx0 + pad, y: ay, w: cw - pad * 2, h: cy0 + ch - pad - ay }, answer);
   return s + M.part("card", { at: tin, in: "rise", distance: 30, dur: 0.6, out: "fade", box: { x: cx0, y: cy0, w: cw, h: ch } }, body);
 }

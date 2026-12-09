@@ -9,7 +9,8 @@ import { type Aspect, ASPECT_NAMES, type BuildOptions, type MotionItem } from ".
 import { fontFilesForDocument } from "./fonts.js";
 import { type PlacedCut, scenesText, soloOf } from "../cuts.js";
 import { type LayoutFinding, auditProgram, contentBox, describeFindings } from "./layout.js";
-import { frameDocument, openSession, resvgOptions } from "./render.js";
+import { frameDocument, openSession, resvgOptions, sessionFrame } from "./render.js";
+import { withoutAudioMarks } from "../media.js";
 
 export interface AspectReport {
   aspect: string;
@@ -64,7 +65,8 @@ export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects
         // Parse a handful of frames the way a render would (catches unescaped text, broken tags).
         if (i % Math.max(1, Math.floor(n / 4)) === 0 || i === n - 1) {
           try {
-            const doc = frameDocument(s.built.program, f, 480, Math.round((480 * s.built.program.height) / s.built.program.width));
+            // With its pictures and footage filled in, as a render would draw it.
+            const doc = frameDocument(s.built.program, s.media ? sessionFrame(s, t) : f, 480, Math.round((480 * s.built.program.height) / s.built.program.width));
             new Resvg(doc, { font: { fontFiles: fontFilesForDocument(doc), loadSystemFonts: false } });
           } catch (err) {
             r.errors.push(`at ${t.toFixed(2)} s the frame's SVG does not parse: ${String((err as Error).message).slice(0, 160)}`);
@@ -78,7 +80,8 @@ export async function checkItem(item: MotionItem, opts: BuildOptions & { aspects
       if (opts.layout !== false && !r.errors.length && !r.blank) {
         try {
           const p = s.built.program;
-          const document = (f: { svg: string; defs: string }, w: number, h: number) => frameDocument(p, f, w, h, { background: null });
+          // Frames are read bare (footage stays a placeholder); pictures are filled in only where pixels are measured.
+          const document = (f: { svg: string; defs: string }, w: number, h: number) => frameDocument(p, s.media ? s.media.resolve({ svg: f.svg, defs: withoutAudioMarks(f.defs) }) : f, w, h, { background: null });
           // Anything not full-frame is drawn over video: its bare text has to read on bright and on dark footage.
           const how = { allow: item.audit?.allow, video: item.placement !== "full" };
           if (s.scenes.length) {
@@ -176,7 +179,7 @@ export async function captionFrameCost(item: MotionItem, opts: BuildOptions & { 
   for (let i = 0; i < n; i++) {
     const t = from + ((to - from) * (i + 0.5)) / n;
     const a = performance.now();
-    const f = s.runner.frame(t);
+    const f = sessionFrame(s, t);
     const doc = frameDocument(s.built.program, f, s.width, s.height, { background: null });
     new Resvg(doc, resvgOptions(fontFilesForDocument(doc), s.width)).render();
     times.push(performance.now() - a);

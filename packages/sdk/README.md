@@ -35,14 +35,16 @@ const json = g.serialize(); // save it, render it with volito, or hand it to a p
 ```
 
 A Graphic spec is one JSON document that says everything about one graphic: a pack item or your own program,
-its words, brand, shape, timing, motion, pictures and sound. A long piece (a launch video written as one program
-of scenes) is a spec too: `{ "volito": 1, "program": "launch.js", "placement": "full", "images": { … } }`.
+its words, brand, shape, timing, motion, and the media it draws (footage, pictures, audio, LUTs) with the
+soundtracks under it. A long piece (a launch video written as one program of scenes) is a spec too:
+`{ "volito": 1, "program": "launch.js", "placement": "full", "media": { … }, "audio": [ … ] }`.
 
 ## Edits
 
 | Edit | What it does |
 | --- | --- |
-| `set({ aspect, duration, fps, width, background, words, beats, mood, seed, speed, sound, images, render … })` | spec fields; `null` removes one |
+| `set({ aspect, duration, fps, width, background, words, beats, mood, seed, speed, mute, render … })` | spec fields; `null` removes one (`duration` also takes a media name: as long as that footage) |
+| `setMedia({ talk: "talk.mp4" }, { replace? })` · `setAudio([{ src: "music.mp3", volume: 0.5, fadeOut: 2 }])` | the media a program draws by name (`null` removes one) · the soundtracks under it (`null` none) |
 | `setItem(item, props?)` · `setCode(code, placement?)` | what it shows: a pack item, or your own `frame(t, $)` program |
 | `setProps(props, { replace? })` | merges props; `null` removes one |
 | `setMotion(part, motion, { replace? })` | how one part moves (`"*"` for every part); `null` clears it |

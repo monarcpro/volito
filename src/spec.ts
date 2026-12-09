@@ -1,6 +1,7 @@
 /**
  * The Graphic spec: one JSON document that says everything about one graphic — which item (or program),
- * its words, brand, shape, timing, motion and sound. The CLI, the Node API and the MCP server read it, and
+ * its words, brand, shape, timing, motion, and the media it uses (footage, pictures, audio, LUTs) and the
+ * soundtracks under it. The CLI, the Node API and the MCP server read it, and
  * the same spec renders the same frames anywhere. A recipe you can keep in a repo, diff, review and hand
  * to an agent or a teammate.
  *
@@ -35,6 +36,23 @@ export const SpecColorsSchema = z
 
 export const SpecWordSchema = z.object({ w: z.string(), s: z.number(), e: z.number() }).strict();
 
+/** A soundtrack under the graphic. Times in seconds. */
+export const SpecAudioTrackSchema = z
+  .object({
+    src: z.string().describe("An audio file (or footage with sound) relative to this file, a URL, or the name of a piece of media"),
+    volume: z.number().min(0).max(4).optional().describe("Level, 1 as it is"),
+    from: z.number().min(0).optional().describe("When it starts in the graphic"),
+    start: z.number().min(0).optional().describe("Where it starts in the source"),
+    end: z.number().positive().optional().describe("Where it stops in the source"),
+    until: z.number().positive().optional().describe("When it stops in the graphic"),
+    rate: z.number().min(0.0625).max(16).optional().describe("Speed (the pitch kept)"),
+    pitch: z.number().min(-24).max(24).optional().describe("Semitones up (down when negative)"),
+    loop: z.boolean().optional().describe("Go round from start to end until the graphic (or until) ends"),
+    fadeIn: z.number().min(0).optional(),
+    fadeOut: z.number().min(0).optional(),
+  })
+  .strict();
+
 export const GraphicSpecSchema = z
   .object({
     $schema: z.string().optional(),
@@ -46,10 +64,23 @@ export const GraphicSpecSchema = z
     placement: z.enum(["overlay", "full"]).optional().describe("For a program: overlay (transparent) or full (draws its own ground)"),
     props: z.record(z.string(), z.unknown()).optional().describe("The item's props; image props are paths relative to this file or URLs"),
     images: z.record(z.string(), z.string()).optional().describe("For a program: the pictures it draws by name ($.image, D.image, threeImage), each a path relative to this file or a URL"),
+    media: z
+      .record(z.string(), z.string())
+      .optional()
+      .describe("Footage, pictures, audio and .cube LUTs by name, for $.video, $.image, $.audio and lut: \"name\" — each a path relative to this file or a URL"),
+    audio: z
+      .array(z.union([z.string(), SpecAudioTrackSchema]))
+      .max(16)
+      .optional()
+      .describe("Soundtracks under the graphic: a file, URL or media name, or { src, volume, from, start, loop, fadeIn, fadeOut, … }"),
+    mute: z.boolean().optional().describe("No sound at all: not the footage's own, not $.audio, not the soundtracks"),
     style: z.string().optional().describe("A built-in style name, or a DESIGN.md path relative to this file"),
     colors: SpecColorsSchema.optional().describe("Overrides on the style"),
     aspect: z.string().optional().describe('"16:9", "9:16", "1:1", "4:5" or "WIDTHxHEIGHT"'),
-    duration: z.number().positive().max(600).optional().describe("Seconds; the item's default when omitted"),
+    duration: z
+      .union([z.number().positive().max(600), z.string().min(1)])
+      .optional()
+      .describe("Seconds, or the name of a piece of media: as long as that footage or audio. The item's default when omitted"),
     fps: z.number().int().min(1).max(120).optional(),
     width: z.number().int().min(16).max(8192).optional().describe("Output width in px; the height follows"),
     background: z.string().optional().describe('"transparent" (default where the format has alpha) or a colour drawn under the graphic'),
@@ -60,12 +91,13 @@ export const GraphicSpecSchema = z
     mood: z.enum(MOODS).optional(),
     seed: z.number().optional(),
     speed: z.number().positive().max(10).optional(),
-    sound: z
-      .union([z.boolean(), z.object({ bed: z.string().optional(), level: z.number().min(0).max(2).optional() }).strict()])
-      .optional()
-      .describe("true, or { bed: \"Dm\", level: 1 }: a track Volito synthesises, muxed into video"),
+    sound: z.unknown().optional().describe("Removed in 0.10 (Volito no longer synthesises sound) and ignored: give real audio in media and audio"),
     render: z
-      .object({ format: z.enum(SPEC_FORMATS).optional(), out: z.string().optional().describe("Output path, relative to where you run it") })
+      .object({
+        format: z.enum(SPEC_FORMATS).optional(),
+        out: z.string().optional().describe("Output path, relative to where you run it"),
+        audioOut: z.string().optional().describe("Also write the sound alone as a WAV, relative to where you run it"),
+      })
       .strict()
       .optional()
       .describe("Defaults for volito render; command-line flags win"),
@@ -107,7 +139,7 @@ export function parseSpec(input: unknown): { spec: GraphicSpec | null; errors: S
   };
 }
 
-const FIELDS = ["$schema", "volito", "name", "item", "program", "code", "placement", "props", "style", "colors", "aspect", "duration", "fps", "width", "background", "words", "offset", "beats", "motion", "mood", "seed", "speed", "sound", "render"];
+const FIELDS = ["$schema", "volito", "name", "item", "program", "code", "placement", "props", "images", "media", "audio", "mute", "style", "colors", "aspect", "duration", "fps", "width", "background", "words", "offset", "beats", "motion", "mood", "seed", "speed", "render"];
 
 /** " — did you mean "x"?" for a field name that is a typo of a real one. */
 function suggest(key: string): string {
@@ -140,5 +172,5 @@ function editDistance(a: string, b: string): number {
 /** The spec format as a JSON Schema (draft 2020-12), for editors and other languages. */
 export function specJsonSchema(): Record<string, unknown> {
   const schema = z.toJSONSchema(GraphicSpecSchema, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
-  return { $id: SPEC_SCHEMA_URL, title: "Volito Graphic spec", description: "One motion graphic: the item or program, its props, brand, shape, timing, motion and sound.", ...schema };
+  return { $id: SPEC_SCHEMA_URL, title: "Volito Graphic spec", description: "One motion graphic: the item or program, its props, brand, shape, timing and motion, the media it uses (footage, pictures, audio, LUTs) and the soundtracks under it.", ...schema };
 }

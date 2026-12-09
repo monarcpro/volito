@@ -1,9 +1,9 @@
 {
   "name": "volito",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "mcpName": "io.github.monarcpro/volito",
   "type": "module",
-  "description": "Volito by MONARC STUDIOS: make videos with code. The fast motion graphics engine for AI agents and developers, brand-aware and voice-synced. You write the graphic as a small program, from a four-second overlay to a whole launch video in scenes: a director's kit (a lit stage, layout boxes, a camera, keyed motion, 38 transitions), packs of ready-made overlays (interactive UI states and filter effects among them), a layout audit, 3D scenes with three.js, Graphic specs, a CLI, a Node API, an MCP server and a <volito-player> web component that render them to ProRes 4444, WebM, MP4, GIF, PNG or SVG, with sound Volito synthesises itself.",
+  "description": "Volito by MONARC STUDIOS: make videos with code. The fast motion graphics engine for AI agents and developers, brand-aware and voice-synced. You write the graphic as a small program, from a four-second overlay to a whole launch video in scenes: a director's kit (a lit stage, layout boxes, a camera, keyed motion, 38 transitions), packs of ready-made overlays (interactive UI states and filter effects among them), a layout audit, a linter, 3D scenes with three.js, Graphic specs, a CLI, a Node API, an MCP server and a <volito-player> web component that render them to ProRes 4444, WebM, MP4, GIF, PNG or SVG. A graphic can hold footage, pictures and audio: frame-exact, graded (looks, curves, .cube LUTs), with effects, cut out from their background or keyed, and mixed sample-exact.",
   "license": "(MIT AND LicenseRef-MONARC-Packs-1.0)",
   "author": "MONARC STUDIOS <hello@monarcpro.app>",
   "homepage": "https://volito.dev",
@@ -26,11 +26,16 @@
     "ai agents",
     "prores",
     "render",
-    "sound design",
+    "footage",
+    "audio",
+    "color grading",
+    "lut",
+    "background removal",
     "web component",
     "3d",
     "three.js",
-    "captions"
+    "captions",
+    "lint"
   ],
   "bin": {
     "volito": "dist/cli.js"
@@ -47,6 +52,14 @@
     "./player": {
       "types": "./dist/player.d.ts",
       "import": "./dist/player.js"
+    },
+    "./lint": {
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js"
+    },
+    "./lint/browser": {
+      "types": "./dist/lint-browser.d.ts",
+      "import": "./dist/lint-browser.js"
     },
     "./package.json": "./package.json"
   },

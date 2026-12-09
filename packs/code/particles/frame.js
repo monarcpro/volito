@@ -23,4 +23,3 @@ function frame(t, $) {
   if (t >= t0 + dur) $.pop(t, t0 + dur);
   return s + M.part("code", { "in": "none", out: "none", vary: false, box: win.body }, pts + text);
 }
-function sound($) { var tin = $.beat("in", 0.2), d = $.data.assembleFor; return { cues: [{ at: tin + 0.6, kind: "riser", dur: d, level: 0.7 }, { at: tin + 0.6, kind: "shimmer", dur: d, level: 0.5 }, { at: tin + 0.6 + d, kind: "hit", level: 0.8 }] }; }

@@ -8,8 +8,20 @@ import type { Library } from "./library.js";
 import { type PatchOp, PatchError, applyPatch, freezeJson } from "./patch.js";
 import { type PersistAdapter, PersistQueue } from "./persist.js";
 
-/** Who made a change: an edit here, undo, redo, patches from elsewhere, or a name of your own. */
+/** Who made a change: an edit here, undo, redo, patches from elsewhere, or a name of your own ("ui:color-picker"). */
 export type Origin = "local" | "undo" | "redo" | "remote" | (string & {});
+
+/** An edit made here: a method, dispatch or batch with no origin of its own. */
+export const ORIGIN_LOCAL = "local";
+/** The document's own undo. */
+export const ORIGIN_UNDO = "undo";
+/** The document's own redo. */
+export const ORIGIN_REDO = "redo";
+/** Patches from elsewhere (applyPatches with no origin of its own): a teammate, a server, your own history replayed. */
+export const ORIGIN_REMOTE = "remote";
+
+/** The version of the patch event's format: a host storing patches checks it. */
+export const PATCH_FORMAT_VERSION = 1;
 
 export interface ChangeEvent<T> {
   /** The document after the change (frozen; read it, keep it, never change it). */
@@ -27,12 +39,16 @@ export interface ValidationReport {
 }
 
 export interface PatchEvent {
-  /** What changed, as JSON Patch against the document before the change. */
+  /** The format of this event, 1: check it before you store patches to replay later. */
+  formatVersion: typeof PATCH_FORMAT_VERSION;
+  /** What changed, as JSON Patch (RFC 6902) against the document before the change. */
   patches: PatchOp[];
   /** What turns it back, in order. */
   inversePatches: PatchOp[];
   origin: Origin;
   label?: string;
+  /** The edits that made it ("setProps", "setMotion" …, once each, in order); undo and redo carry the edit's own; [] for applyPatches. */
+  opTypes: string[];
 }
 
 export interface HistoryEvent {
@@ -41,6 +57,9 @@ export interface HistoryEvent {
   /** The labels of the edits undo and redo would act on. */
   undoLabel?: string;
   redoLabel?: string;
+  /** How many steps undo and redo can go. */
+  undoDepth: number;
+  redoDepth: number;
 }
 
 export interface DocumentEvents<T> {
@@ -51,15 +70,36 @@ export interface DocumentEvents<T> {
   "persist:error": { path: string; error: Error };
 }
 
-/** Somewhere to show the document as it changes, such as a <volito-player> (see playerPreview). */
+/** What a preview may use of the document it shows: read it, and make an edit (a drag on the canvas, say). */
+export interface PreviewDocument<T = unknown> {
+  readonly doc: T;
+  dispatch(op: { type: string }, opts?: { origin?: Origin; label?: string }): PatchOp[];
+  /** End a run of quick edits: the next one is an undo step of its own. */
+  checkpoint(): void;
+}
+
+/** Somewhere to show the document as it changes, such as a <volito-player> (see playerPreview and canvasPreview). */
 export interface PreviewAdapter<T = unknown> {
   update(doc: T, change: { origin: Origin }): void;
+  /** Called with the document once the preview is given to it (before the first update). */
+  attach?(document: PreviewDocument<T>): void;
   dispose?(): void;
 }
 
 export interface DocumentOptions<T = unknown> {
   /** Keep an undo stack (true; or { limit } entries, 200 by default). Off when the host keeps history itself. */
   history?: boolean | { limit?: number };
+  /**
+   * Quick edits of the same kind are one undo step: the same edits on the same fields, with the same label and
+   * origin, each within this many ms of the last (300). A slider drag is then one step, not hundreds. 0: every edit
+   * is its own step. checkpoint() ends a run early.
+   */
+  coalesceMs?: number;
+  /**
+   * The origins whose edits go on the undo stack. By default every edit made here does (whatever its origin), and
+   * applyPatches only when asked (history: true); given a list, only edits and patches with those origins do.
+   */
+  trackedOrigins?: readonly Origin[];
   /** Save after every change through this adapter. */
   persist?: PersistAdapter;
   /** Where to save (graphic.json). */
@@ -83,6 +123,11 @@ interface Entry {
   patches: PatchOp[];
   inverse: PatchOp[];
   label?: string;
+  opTypes: string[];
+  /** What a quick edit after it must match to join it (none: it never takes another). */
+  key?: string;
+  /** When it last changed, ms. */
+  at: number;
 }
 
 type Listener = (e: never) => void;
@@ -98,9 +143,13 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
   private readonly overridesMode: boolean;
   private readonly strict: boolean;
   private readonly historyLimit: number;
+  private readonly coalesceMs: number;
+  private readonly tracked: ReadonlySet<Origin> | null;
   private undoStack: Entry[] = [];
   private redoStack: Entry[] = [];
-  private batching: { depth: number; start: T; patches: PatchOp[]; inverse: PatchOp[]; label?: string; origin: Origin } | null = null;
+  /** Set by undo, redo and checkpoint(): the next edit starts a step of its own. */
+  private sealed = false;
+  private batching: { depth: number; start: T; patches: PatchOp[]; inverse: PatchOp[]; label?: string; origin: Origin; opTypes: string[] } | null = null;
   private readonly listeners = new Map<string, Set<Listener>>();
   private readonly persistQueue: PersistQueue | null;
   private preview: PreviewAdapter<T> | null;
@@ -111,6 +160,8 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     this.library = options.library;
     this.strict = options.strict !== false;
     this.historyLimit = options.history === false ? 0 : typeof options.history === "object" ? Math.max(1, Math.floor(options.history.limit ?? 200)) : 200;
+    this.coalesceMs = Math.max(0, Number(options.coalesceMs ?? 300) || 0);
+    this.tracked = options.trackedOrigins ? new Set(options.trackedOrigins) : null;
     this.base = freezeJson(initial, "the document");
     this.state = this.base;
     this.overridesMode = options.overrides !== undefined;
@@ -128,6 +179,7 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
       ? new PersistQueue(options.persist, options.persistPath ?? defaultPath, Math.max(0, options.persistDelay ?? 250), () => this.serialize(), (r) => (r.ok ? this.emit("persist:saved", { path: r.path }) : this.emit("persist:error", { path: r.path, error: r.error })))
       : null;
     this.preview = options.preview ?? null;
+    this.preview?.attach?.(this);
     this.preview?.update(this.state, { origin: "local" });
   }
 
@@ -182,7 +234,8 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     this.alive();
     const { doc, patches, inverse } = this.prepare(op, this.state);
     if (!patches.length) return [];
-    this.commit(doc, patches, inverse, opts.origin ?? "local", opts.label, true);
+    const origin = opts.origin ?? ORIGIN_LOCAL;
+    this.commit(doc, patches, inverse, origin, opts.label, this.tracks(origin), [op.type]);
     return patches;
   }
 
@@ -213,7 +266,7 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
         this.batching.depth--;
       }
     }
-    this.batching = { depth: 1, start: this.state, patches: [], inverse: [], label: opts.label, origin: opts.origin ?? "local" };
+    this.batching = { depth: 1, start: this.state, patches: [], inverse: [], label: opts.label, origin: opts.origin ?? ORIGIN_LOCAL, opTypes: [] };
     let result: R;
     try {
       result = fn();
@@ -224,7 +277,7 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     }
     const b = this.batching;
     this.batching = null;
-    if (b.patches.length) this.commit(this.state, b.patches, b.inverse, b.origin, b.label, true, true);
+    if (b.patches.length) this.commit(this.state, b.patches, b.inverse, b.origin, b.label, this.tracks(b.origin), b.opTypes, true);
     return result;
   }
 
@@ -252,6 +305,11 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     this.emitHistory();
   }
 
+  /** End a run of quick edits (see coalesceMs): the next edit is an undo step of its own, however soon it comes. Call it when a gesture ends. */
+  checkpoint(): void {
+    this.sealed = true;
+  }
+
   /**
    * Apply patches made elsewhere: a collaborator's edits, or your own history replayed. They are not checked
    * against the document's rules and, unless `history` is true, not added to the undo stack. The change event
@@ -261,7 +319,8 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     this.alive();
     if (this.batching) throw new EditError("applyPatches cannot run inside a batch");
     const { doc, inverse } = applyPatch(this.state, patches);
-    this.commit(doc, [...patches], inverse, opts.origin ?? "remote", opts.label, !!opts.history);
+    const origin = opts.origin ?? ORIGIN_REMOTE;
+    this.commit(doc, [...patches], inverse, origin, opts.label, opts.history ?? (this.tracked ? this.tracked.has(origin) : false), []);
   }
 
   // ------------------------------------------------------------------------------------------
@@ -285,7 +344,8 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
   setPreview(preview: PreviewAdapter<T> | null): void {
     this.preview?.dispose?.();
     this.preview = preview;
-    preview?.update(this.state, { origin: "local" });
+    preview?.attach?.(this);
+    preview?.update(this.state, { origin: ORIGIN_LOCAL });
   }
 
   /**
@@ -340,19 +400,36 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     return errors;
   }
 
-  private commit(doc: T, patches: PatchOp[], inverse: PatchOp[], origin: Origin, label: string | undefined, record: boolean, closingBatch = false): void {
+  /** Whether an edit with this origin goes on the undo stack. */
+  private tracks(origin: Origin): boolean {
+    return this.tracked ? this.tracked.has(origin) : true;
+  }
+
+  private commit(doc: T, patches: PatchOp[], inverse: PatchOp[], origin: Origin, label: string | undefined, record: boolean, opTypes: string[], closingBatch = false): void {
     this.state = doc;
     if (this.batching && !closingBatch) {
       this.batching.patches.push(...patches);
       this.batching.inverse.unshift(...inverse);
+      for (const t of opTypes) if (!this.batching.opTypes.includes(t)) this.batching.opTypes.push(t);
       return;
     }
     if (record && this.historyLimit > 0) {
-      this.undoStack.push({ patches, inverse, label });
-      if (this.undoStack.length > this.historyLimit) this.undoStack.shift();
+      const now = Date.now();
+      const key = opTypes.length ? `${origin}\u0000${label ?? ""}\u0000${opTypes.join(",")}\u0000${[...new Set(patches.map((p) => p.path))].sort().join("\u0001")}` : undefined;
+      const top = this.undoStack[this.undoStack.length - 1];
+      if (key && top && top.key === key && !this.sealed && !this.redoStack.length && this.coalesceMs > 0 && now - top.at <= this.coalesceMs) {
+        // A quick edit of the same kind: one step with the last (undo turns both back).
+        top.patches = [...top.patches, ...patches];
+        top.inverse = [...inverse, ...top.inverse];
+        top.at = now;
+      } else {
+        this.undoStack.push({ patches, inverse, ...(label ? { label } : {}), opTypes, ...(key ? { key } : {}), at: now });
+        if (this.undoStack.length > this.historyLimit) this.undoStack.shift();
+      }
       this.redoStack = [];
+      this.sealed = false;
     }
-    this.announce(patches, inverse, origin, label);
+    this.announce(patches, inverse, origin, label, opTypes);
     if (record) this.emitHistory();
   }
 
@@ -375,13 +452,14 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
     }
     this.state = doc;
     to.push(entry);
-    this.announce(patches, inverse, origin, entry.label);
+    this.sealed = true;
+    this.announce(patches, inverse, origin, entry.label, entry.opTypes);
     this.emitHistory();
     return true;
   }
 
-  private announce(patches: PatchOp[], inverse: PatchOp[], origin: Origin, label: string | undefined): void {
-    this.emit("patch", { patches, inversePatches: inverse, origin, ...(label ? { label } : {}) });
+  private announce(patches: PatchOp[], inverse: PatchOp[], origin: Origin, label: string | undefined, opTypes: string[]): void {
+    this.emit("patch", { formatVersion: PATCH_FORMAT_VERSION, patches, inversePatches: inverse, origin, ...(label ? { label } : {}), opTypes: [...opTypes] });
     this.emit("change", { doc: this.state, origin, ...(label ? { label } : {}) });
     this.persistQueue?.schedule();
     if (this.preview) {
@@ -397,7 +475,7 @@ export abstract class VolitoDocument<T extends object, Op extends { type: string
 
   private emitHistory(): void {
     const u = this.undoStack[this.undoStack.length - 1], r = this.redoStack[this.redoStack.length - 1];
-    this.emit("history", { canUndo: !!u, canRedo: !!r, ...(u?.label ? { undoLabel: u.label } : {}), ...(r?.label ? { redoLabel: r.label } : {}) });
+    this.emit("history", { canUndo: !!u, canRedo: !!r, ...(u?.label ? { undoLabel: u.label } : {}), ...(r?.label ? { redoLabel: r.label } : {}), undoDepth: this.undoStack.length, redoDepth: this.redoStack.length });
   }
 
   private emit<K extends keyof DocumentEvents<T>>(type: K, event: DocumentEvents<T>[K]): void {

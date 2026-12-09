@@ -81,6 +81,8 @@ export function searchWords(text: string): string[] {
 
 interface Field {
   words: Set<string>;
+  /** Compound forms: two of its words joined ("count down" → countdown), and its compound words split. */
+  joined: Set<string>;
   weight: number;
 }
 
@@ -92,7 +94,13 @@ interface Indexed<T> {
 
 /** What an item says about itself, heaviest first. */
 function fieldsOf(item: MotionItem): Field[] {
-  const f = (text: string | undefined, weight: number): Field => ({ words: new Set(searchWords(text ?? "")), weight });
+  const f = (text: string | undefined, weight: number): Field => {
+    const list = searchWords(text ?? "");
+    const joined = new Set<string>();
+    // Neighbours joined: an item that says "count down" answers "countdown", one that says "lower third" answers "lowerthird".
+    for (let i = 0; i + 1 < list.length; i++) if (list[i]!.length >= 2 && list[i + 1]!.length >= 2) joined.add(stem(`${list[i]}${list[i + 1]}`));
+    return { words: new Set(list), joined, weight };
+  };
   return [
     f(item.id, 5),
     f(item.name, 4),
@@ -114,6 +122,7 @@ export interface SearchHit<T = MotionItem> {
 /** How well one word is found in one field: the word itself, a word that starts with it, or one it is part of. */
 function wordInField(word: string, field: Field): number {
   if (field.words.has(word)) return 1;
+  if (field.joined.has(word)) return 0.9;
   if (word.length < 3) return 0;
   let best = 0;
   for (const w of field.words) {
@@ -124,19 +133,51 @@ function wordInField(word: string, field: Field): number {
 }
 
 /**
+ * The query's words with compounds worked out both ways, against the words the catalog uses: two neighbours the
+ * catalog writes as one ("count down" → countdown) become that word, and a word the catalog does not have that
+ * splits into two it does ("lowerthird" → lower third) becomes those two.
+ */
+function compounds(words: string[], vocabulary: Set<string>): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]!;
+    const next = words[i + 1];
+    const joined = next ? stem(`${w}${next}`) : "";
+    if (joined && vocabulary.has(joined)) {
+      out.push(joined);
+      i++;
+      continue;
+    }
+    let split: [string, string] | undefined;
+    if (!vocabulary.has(w) && w.length >= 6)
+      for (let k = 3; k <= w.length - 3 && !split; k++) {
+        const a = stem(w.slice(0, k));
+        const b = stem(w.slice(k));
+        if (vocabulary.has(a) && vocabulary.has(b)) split = [a, b];
+      }
+    out.push(...(split ?? [w]));
+  }
+  return out;
+}
+
+/**
  * The items closest to a query, best first. An item is a hit when it answers at least one of the query's
  * words (itself or through a related word); items answering more of them, in heavier fields, with rarer
  * words, rank higher. An empty query returns nothing.
  */
 export function rankItems<T extends MotionItem>(items: readonly T[], query: string, opts: { limit?: number } = {}): SearchHit<T>[] {
-  const words = [...new Set(searchWords(query))];
-  if (!words.length) return [];
+  const asked = searchWords(query);
+  if (!asked.length) return [];
   const index: Indexed<T>[] = items.map((item) => {
     const fields = fieldsOf(item);
     const all = new Set<string>();
     for (const f of fields) for (const w of f.words) all.add(w);
     return { item, fields, all };
   });
+  // The words items use, each as one word (not neighbours joined: "number count" in a description is two words).
+  const vocabulary = new Set<string>();
+  for (const e of index) for (const w of e.all) vocabulary.add(w);
+  const words = [...new Set(compounds(asked, vocabulary))];
   // Rare words tell items apart: weigh each query word by how few items say it.
   const idf = new Map<string, number>();
   for (const w of words) {

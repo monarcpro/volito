@@ -184,18 +184,10 @@ function direct($, t) {
     if (!D._defs[id]) { D._defs[id] = 1; $.def('<filter id="' + id + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + q + '"/></filter>'); }
     return id;
   };
-  /** The first change in a track: when it starts and by how much. */
-  var firstMove = function (x) {
-    if (!Array.isArray(x)) return null;
-    var list = keyList(x);
-    for (var i = 1; i < list.length; i++) if (typeof list[i].v === "number" && typeof list[i - 1].v === "number" && Math.abs(list[i].v - list[i - 1].v) > 1e-6) return { at: list[i - 1].t, by: list[i].v - list[i - 1].v };
-    return null;
-  };
   /**
    * Any markup, posed: x, y (px), s, sx, sy (scale), r (degrees), skx, op (opacity), blur (px) — each a number or
    * keys [[time, value, ease], …]. It turns and scales about ox, oy, or about its box (origin "center" | "top-left"
    * …), or the middle of the frame. clip is a box (or keys of boxes) it is seen through, clipR its corner radius.
-   * The sound design hears its first move (sound: false for silence, or "pop" | "whoosh" | "fade").
    */
   D.pose = function (o) {
     o = o || {};
@@ -203,12 +195,6 @@ function direct($, t) {
     if (!kids) return "";
     var e = o.ease;
     var x = val(o.x, 0, e), y = val(o.y, 0, e), s = val(o.s, 1, e), sx = val(o.sx, 1, e) * s, sy = val(o.sy, 1, e) * s, r = val(o.r, 0, e), skx = val(o.skx, 0, e), op = clamp(val(o.op, 1, e), 0, 1), bl = Math.max(0, val(o.blur, 0, e));
-    if (o.sound !== false) {
-      var mx = firstMove(o.x), my = firstMove(o.y), ms = firstMove(o.s), mo = firstMove(o.op), kind = o.sound;
-      if ((mx || my) && kind !== "pop" && kind !== "fade") $.enter(t, Math.min(mx ? mx.at : Infinity, my ? my.at : Infinity), { dx: mx ? Math.abs(mx.by) : 0, dy: my ? Math.abs(my.by) : 0 });
-      else if ((ms && kind !== "fade") || kind === "pop") $.pop(t, ms ? ms.at : mo ? mo.at : 0);
-      else if (mo && mo.by > 0) $.fadeIn(t, mo.at);
-    }
     if (op <= 0.002 || Math.abs(sx) < 1e-4 || Math.abs(sy) < 1e-4) return "";
     var pv = pivotOf(o), tf = "";
     if (x || y) tf += "translate(" + n5(x) + " " + n5(y) + ") ";
@@ -318,11 +304,6 @@ function direct($, t) {
     var cur = 0;
     for (var i = 1; i < views.length; i++) if (t >= views[i].at) cur = i;
     var v = viewAt(cur, t);
-    // Every move is heard as it starts: further and closer are both travel.
-    if (o.sound !== false) for (var j = 1; j < views.length; j++) {
-      var a = viewAt(j - 1, views[j].at), b = views[j], travel = Math.hypot((b.cx - a.cx) * a.z, (b.cy - a.cy) * a.z) + Math.abs(Math.log(b.z / a.z)) * 400 * k;
-      if (travel > 30 * k) $.enter(t, b.at, { dx: Math.min(700, travel), dy: 0 });
-    }
     var tfOf = function (q) { return "translate(" + n5(W / 2) + " " + n5(H / 2) + ") " + (q.roll ? "rotate(" + n5(q.roll) + ") " : "") + "scale(" + n5(q.z) + ") translate(" + n5(-q.cx) + " " + n5(-q.cy) + ")"; };
     var still = Math.abs(v.z - 1) < 1e-6 && Math.abs(v.cx - W / 2) < 1e-4 && Math.abs(v.cy - H / 2) < 1e-4 && !v.roll;
     var cam = { z: v.z, cx: v.cx, cy: v.cy, roll: v.roll };
@@ -552,11 +533,34 @@ function direct($, t) {
   /** Markup seen only inside a box (r rounds its corners). */
   D.clip = function (b, r) { return $.clip(b.x, b.y, b.w, b.h, r || 0, join(arguments, 2)); };
 
-  /** A picture the scene was given (an image prop, or --image name=path), covering box b. o: r, fit "cover" | "contain". */
+  /**
+   * A picture the scene was given (an image prop, or media by name), covering box b. o: what $.image takes — r,
+   * fit "cover" | "contain" | "fill", focus, zoom, flip, op, blend, grade, fx, lut, key, matte, cutout.
+   */
   D.image = function (name, b, o) {
     o = o || {};
     if (!($.media && $.media[name])) return "";
-    return $.image(name, b.x, b.y, b.w, b.h, { r: o.r || 0, fit: o.fit || "cover" });
+    return $.image(name, b.x, b.y, b.w, b.h, Object.assign({ fit: "cover" }, o));
+  };
+
+  /**
+   * Footage the scene was given (media by name) in box b, playing on the scene's clock, with its sound. o: what
+   * $.video takes — from, start, end, rate, loop, reverse, until, time, volume, fadeIn, fadeOut, muted, and
+   * everything D.image takes.
+   */
+  D.video = function (name, b, o) {
+    o = o || {};
+    if (!($.media && $.media[name]) || typeof $.video !== "function") return "";
+    return $.video(name, b.x, b.y, b.w, b.h, Object.assign({ fit: "cover" }, o));
+  };
+
+  /** Sound the scene was given (media by name), on the scene's clock: o as $.audio. A fadeOut ends by the scene's end. */
+  D.audio = function (name, o) {
+    o = o || {};
+    if (!($.media && $.media[name]) || typeof $.audio !== "function") return "";
+    if (o.fadeOut && o.until == null && isFinite(D.dur)) o = Object.assign({}, o, { until: D.dur });
+    $.audio(name, o);
+    return "";
   };
 
   /** A tick that draws itself from `at`, centred on (cx, cy), `size` px across. */
@@ -1032,7 +1036,6 @@ function direct($, t) {
 
   /** How long each kind takes when a scene does not say. */
   var mixLength = function (kind) { return kind === "cut" ? 0 : kind === "flash" ? 0.4 : kind === "through" || kind === "whip" ? 0.6 : 0.5; };
-  var soft = { fade: 1, through: 1, dissolve: 1, blur: 1, "light-leak": 1 };
 
   /**
    * A long piece as ONE program: its scenes in order on the program's time, each a frame function of its own.
@@ -1055,7 +1058,7 @@ function direct($, t) {
    *
    * Inside a scene everything is on the scene's clock: t starts at 0, $.dur is its length, negative times count
    * back from its end, parts hold to the cut (no exits) unless the scene says exit: true, $.beat("type") reads
-   * the beat "ask.type" first, and what its motion sounds like is heard at the right moment of the piece.
+   * the beat "ask.type" first, and pictures, footage and audio play on the scene's clock.
    * $.scene is { id, index, count, start, dur, coming (0–1 while it comes in), going (true while it is held under
    * the next one) }. What you draw outside D.scenes stays through every cut: a ground, a mark in a corner.
    */
@@ -1105,14 +1108,6 @@ function direct($, t) {
     var cur = 0;
     for (var i = 1; i < plan.length; i++) if (t >= plan[i].start - 1e-9) cur = i;
     var sc = plan[cur], local = clamp(t - sc.start, 0, sc.dur);
-    // Every cut is heard as it starts: a move for the ones that travel, a breath for the ones that fade.
-    if (o.sound !== false) for (var j = 1; j < plan.length; j++) {
-      var q = plan[j];
-      if (q.mix <= 0) continue;
-      if (soft[q.kind]) $.fadeIn(t, q.start, q.mix);
-      else if (q.kind === "flash") $.pop(t, q.start);
-      else $.enter(t, q.start, { dx: Math.min(700, W * 0.5), dy: 0 });
-    }
     if (cur === 0 || sc.mix <= 0 || local >= sc.mix) return mark + drawn(sc, local, 1, false);
     var p = clamp(local / sc.mix, 0, 1), prev = plan[cur - 1];
     var going = drawn(prev, prev.dur, 1, true), coming = drawn(sc, local, p, false);

@@ -15,4 +15,3 @@ function frame(t, $) {
   if (t >= tR) $.fadeIn(t, tR);
   return s;
 }
-function sound($) { var tR = $.beat("rack", $.data.rackAt); return { cues: [{ at: tR, kind: "swell", dur: 0.9, level: 0.6 }, { at: tR + 0.85, kind: "tick" }] }; }

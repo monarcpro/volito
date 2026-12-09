@@ -24,7 +24,3 @@ function frame(t, $) {
   if (note) s += M.text("note", Object.assign({ at: tN + 0.45, "in": "fade", dur: 0.6, out: "fade" }, nf, { x: W / 2, y: capTopY($, nf, y), anchor: "middle", fill: c.mute }), note);
   return s;
 }
-function sound($) {
-  const tin = $.beat("in", 0.3), tS = $.beat("strike", tin + 1.1);
-  return { cues: [{ at: tS, kind: "scratch", dur: 0.35, level: 0.8 }, { at: tS + 0.45, kind: "hit", level: 0.8 }, { at: tS + 0.5, kind: "shimmer", dur: 1, level: 0.4 }] };
-}

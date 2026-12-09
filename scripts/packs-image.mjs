@@ -104,7 +104,7 @@ for (const [i, pack] of packs.entries()) {
 }
 // One command.
 const cmd = { family: "Space Mono", size: 32, fill: PAPER };
-const line = "npx volito render launch.js --sound --out launch.mp4";
+const line = "npx volito render launch.js --audio music.mp3 --out launch.mp4";
 const cy = 1160;
 const cw = 92 + width(line, cmd) + 46;
 body += `<rect x="112" y="${cy}" width="${cw}" height="104" rx="52" fill="${INK}"/>` + text("$", 160, cy + 64, { ...cmd, weight: 700, fill: LIME }) + text(line, 204, cy + 64, cmd);

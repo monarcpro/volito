@@ -1,5 +1,116 @@
 # Changelog
 
+## 0.10.0 — 2026-12-09
+
+Volito draws real media: footage, pictures and audio, graded, given effects and cut out from their background,
+the same in a render and in the browser. The sound Volito synthesised itself is gone: a graphic's sound is now
+the media it is given. And it gets tools for whoever builds on it: lint, search by meaning, a tool context for
+agent harnesses, and editing on the player's canvas through the SDK.
+
+- **Sound design is removed.** Gone: `--sound`, `--bed`, `--sound-level`, `--sound-out`, `volito sound`, the MCP
+  tool `motion_sound` and `motion_render`'s `sound` and `bed`, a program's `function sound($)` (a program that
+  still defines one is told it is not called), the `ticks` prop of 21 caption items, and from the Node API
+  `designSound`, `renderSoundFile`, `renderSound`, `soundHookAvailable`, `SOUND_GUIDE`, `SOUND_KINDS`,
+  `SOUND_NOTES`, `TraceMark` and the other `Sound…` names (`wavEncode` stays). Each old flag and command says what
+  to use instead, and a spec's `sound` field is ignored with a warning (`validate`, the CLI, the MCP server, the
+  SDK). A render's sound is its media's: footage's own, `$.audio`, and soundtracks.
+- **Footage, pictures and audio by name.** `--media talk=talk.mp4` (repeat it; files, URLs or `data:` URLs),
+  `"media"` in a spec, `media` in the Node API and the MCP tools; `--image` still works. `$.video(name, x, y, w,
+  h, o)` draws footage at exactly the frame asked for (decoded by FFmpeg; ProRes 4444 and WebM keep their alpha),
+  `$.image` a picture, `$.audio(name, o)` plays sound alone, `$.layer(o, …markup)` grades any markup and
+  `$.mediaInfo(name)` measures a piece. The director's kit places them in a box on a scene's clock (`D.video`,
+  `D.image`, `D.audio`), and footage keeps moving through a transition. Up to 64 pieces a graphic.
+- **Timing like an editor's.** `from`, `start`, `end` (the frame before it is held), `loop`, `rate` (0.0625–16,
+  pitch kept), `reverse`, `until`, and `time` for a frame outright; `volume` (a number or a function of the
+  seconds played), `fadeIn`, `fadeOut`, `pitch`, `muted`. `--duration talk`, `"duration": "talk"` in a spec and
+  `durationFrom` in the APIs make a graphic as long as a piece of media.
+- **One mix, sample-exact.** Every sound the frames ask for and the soundtracks under the graphic (`--audio
+  music.mp3` with `--audio-volume`, `--audio-fade`, `--audio-start` and `--audio-loop`, or JSON; `"audio"` in a
+  spec) are mixed sample-exact: a loop joins without a click, and a limiter acts only when the sum would clip.
+  MOV carries PCM, MP4 and HEVC AAC, WebM Opus. `--audio-out mix.wav` writes the mix alone; `--mute` renders
+  silent.
+- **Colour.** `grade` on a picture, footage or a layer: 15 looks (`teal-orange`, `warm`, `cool`, `film`,
+  `vintage`, `noir`, `mono`, `sepia`, `bleach`, `vivid`, `matte`, `night`, `sunset`, `neon`, `brand`), and
+  exposure, temperature, tint, contrast, saturation, vibrance, hue, shadows, highlights, blacks, whites, fade,
+  levels, curves, lift / gamma / gain, a channel mixer, one colour kept (`keep`), duotone and `amount`, all in
+  one filter. `.cube` LUTs come as media (`lut: "name"`, `lutMix`).
+- **Effects.** `fx`, applied in order: blur, sharpen, bloom, grain, rgbSplit, glitch, halftone, dither, posterize,
+  pixelate, vignette, scanlines, wash. `EFFECTS`, `GRADE_PRESETS` and `GRADE_NOTES` name them from Node and the
+  browser.
+- **Cutting out.** `cutout: true` lifts the subject off its background (Apple Vision, macOS 14+; `"background"`
+  keeps the rest; `feather`, `choke`), `key: "green"` keys a coloured screen on any machine, and `matte: "name"`
+  lets another picture or footage say what shows. `volito cutout` (MCP `motion_cutout`, Node `cutout`) writes the
+  subject or a keyed screen as ProRes 4444 with alpha (its sound kept), WebM or PNG, or with `--matte` the matte
+  alone, which `matte:` then uses anywhere.
+- **`volito probe`** (MCP `motion_probe`, Node `probeMedia`): what a file or URL is: size, length, frame rate,
+  sound and its channels, alpha.
+- **The browser player plays media.** `createPlayer(canvas, item, { media, audio, mute, volume, durationFrom })`
+  takes URLs, Files and Blobs, and `<volito-player>` takes them in its spec, with `muted` and `volume`
+  attributes. Pictures and paused footage are the frame a render draws; playing footage runs with the player's
+  clock and its sound plays live. `BrowserMedia` is the host underneath, for a page that composes frames itself
+  (`FrameMarkup.audio`, `draw(t, { playing, rate })`). A page cannot find the subject (give a matte), and sound
+  played backwards or pitched plays silent or at its own pitch.
+- **Specs, bundles and the SDK carry media.** A spec's `media`, `audio` and `mute`, and `duration` as a media
+  name; `validate` reports a missing file; `volito bundle` packs media and soundtracks (up to 200 MB a file); the
+  SDK's `setMedia` and `setAudio`.
+- **The check sees the footage.** `volito check` draws pictures and footage into the frames it measures, so
+  contrast is measured against them, and footage playing behind still text is not taken for motion.
+- **`volito api` prints the media reference** (`MEDIA_GUIDE`), and the skill has `references/media.md`.
+- **Colours in MP4, WebM, ProRes and HEVC are what the graphic drew.** Frames were converted to YUV with FFmpeg's
+  BT.601 default and left untagged, and browsers and most players read an untagged HD file as BT.709: in Chrome
+  pure green came out `0,216,0`, red `255,24,0` and #2a6fdb `#226ee1`. Every YUV file is now converted with the
+  BT.709 matrix to limited range and tagged BT.709 (primaries, transfer, matrix, range); a patch of each colour
+  now comes back within one level in Chrome. Cutouts are written the same way. Greys never moved.
+- **Footage keeps its colours.** Footage is read with the matrix and range it is tagged with (an untagged file as
+  players read it: BT.709 from 720 lines up, BT.601 below), and its frames are written as JPEG the way JFIF
+  readers expect; a BT.709 clip drawn by `$.video` came back up to 24 levels off before, and within 4 now.
+- **`volito lint`** finds mistakes before anything renders, in programs, specs, item folders and packs: 42 rules
+  (`Math.random` and `Date`, names the sandbox takes away, state kept between frames, `$` helpers and motion
+  names that do not exist, media a spec does not give, a spec's fields, item, props, motion, style and files …),
+  each finding with its file, line, column, a stable code and the fix. It exits 1 on an error; `--strict` fails on
+  warnings too, `--json` prints the result, `--rules` every rule. The MCP server has `motion_lint`, and its
+  instructions and the skill lint before looking. `volito/lint` lints from Node (`lintProject`, `lintFile`,
+  `lintPaths`) and `volito/lint/browser` runs the same rules with no Node in it (`lintProgram`, `lintSpec`,
+  `lintItem`).
+- **Search by meaning, on your machine.** `volito search` matches words as before, compounds now both ways
+  ("count down" finds countdown), and once a person agrees to a one-time 31 MB download (potion-base-8M, MIT,
+  from Hugging Face at a pinned revision, each file checked by SHA-256) it ranks by meaning: "ask viewers to
+  follow" finds the follow card and the subscribe button. It asks once, in a terminal; never from an agent, in CI
+  or with `--json`. `--on-device`, `--yes`, `--tier words`. **`search --json` now prints an object**, `{ query,
+  tier, top_score?, note?, results }`, where it printed a list. The MCP tool `motion_search` and Node's
+  `searchCatalog` search by meaning when the model is there and never download it; `volito doctor` says whether
+  it is.
+- **`VOLITO_TOOL_CONTEXT`**, for agent harnesses that run the CLI: `artifact.created` events naming every file a
+  command wrote (its role and media type) and `progress` events, appended to an NDJSON file the harness names, and
+  a project lock (`.volito/project.lock`) so `render`, `still`, `sheet`, `review`, `check` and `cutout` take turns.
+  Versioned and data only; without it nothing changes.
+- **A part can be moved: `offset`.** A part's motion takes `offset: { x, y }` (or `[x, y]`, `"x,y"`; `--motion
+  name.offset=40,-20`): pixels at 1080, the whole time and on top of its own motion. Every part the motion kit
+  draws is now a group named after it (`<g data-part="name">`) in the frame; no item's pixels changed.
+- **The player is a canvas.** `<volito-player>` finds the part under the pointer (`partAt`, `partsShown`,
+  `partRect`), outlines a selection (`setSelection`, styled with `::part(selection)`), shows a part moved without
+  changing the graphic (`setDraft`), and says where nothing is drawn (`isProvablyEmptyAt`), with `graphicSize` and
+  `toGraphicPoint`. Parts are found in an inert copy of the frame, with no scripts, handlers, styles, links or
+  pictures. A click the page handled (`preventDefault()` in a capture listener) no longer plays or pauses it.
+- **A field taken out of a player's spec is gone.** Setting `<volito-player>`'s `spec` merged it into the options
+  before, so a field the new spec left out stayed (an undo that removed a part's motion did not show).
+  `MotionPlayer.update(options, { replace: true })` sets the options outright, and the element uses it.
+- **The SDK: history, reading, the canvas.** Quick edits of the same kind are now one undo step (the same edits on
+  the same fields, with the same label and origin, each within `coalesceMs` of the last: 300 ms by default;
+  `checkpoint()` ends a run; `coalesceMs: 0` keeps one step an edit). Patch events carry `formatVersion: 1` and
+  `opTypes`, history events `undoDepth` and `redoDepth`; `trackedOrigins` chooses which origins can be undone;
+  `ORIGIN_LOCAL`, `ORIGIN_UNDO`, `ORIGIN_REDO`, `ORIGIN_REMOTE` and `PATCH_FORMAT_VERSION` are exported. A document
+  reads the way an inspector needs: `get(path)`, `source`, `props()`, `parts()`, `motionOf(part)`, `media()`, and
+  `partsInCode(code)`. `canvasPreview(player)` picks, selects, drags and nudges parts on the player, and a drop is
+  one `setMotion` edit setting the part's `offset`, one undo step. A preview adapter can `attach` to its document.
+- **Every part an item lists is drawn as that part.** Twelve parts in nine items were in item.json but never drawn
+  by name, so motion for them did nothing and an editor could not pick them: `labels` (3d/bars-3d), `routes`
+  (3d/globe), `edge` (broadcast/lt-color-block), `ask` and `answer` (product/answer-rank), `selection`
+  (type/caret-swap), `headline` (type/headline-slam), `block`, `word` and `sub` (type/invert), `word`
+  (type/shutter-slam) and `ticker` (type/ticker-takeover). They look as they did; the globe's routes now draw over
+  it whole, a few pixels at their ends. `item-part-unused` now counts a part only when the code draws it by name:
+  a variable or a prop with the same name hid four of these.
+
 ## 0.9.0 — 2026-12-08
 
 Volito goes back to what it was for: you write the graphic. Films and Moments, added in 0.6, made it easy to

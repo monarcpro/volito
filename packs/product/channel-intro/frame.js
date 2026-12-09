@@ -18,4 +18,3 @@ function frame(t, $) {
   if (chip) { var cw = $.measure(chip, cf) + cf.size * 0.1 * chip.length + 96 * k, cx0 = wide ? tx : W / 2 - cw / 2, cy0 = ty + th + 30 * k; s += M.part("title", { at: tSwap + 0.55, "in": "pop", dur: 0.45, out: "none", box: { x: cx0, y: cy0, w: cw, h: chH } }, $.rect(cx0, cy0, cw, chH, { r: chH / 2, fill: c.accent }) + $.text(chip, Object.assign({}, cf, { x: cx0 + 30 * k, y: midY($, cf, cy0 + chH / 2), fill: $.on(c.accent) })) + $.icon("arrowRight", cx0 + cw - 30 * k - 30 * k, cy0 + chH / 2 - 15 * k, 30 * k, { color: $.on(c.accent), sw: 2.8 })); }
   return s;
 }
-function sound($) { var tin = $.beat("in", 0.2); return { cues: [{ at: tin + 0.5, kind: "stamp", level: 1 }, { at: tin + 0.85, kind: "tick" }, { at: tin + 1.9, kind: "whoosh", dur: 0.4 }, { at: tin + 2.5, kind: "pop", level: 0.7 }], bed: true }; }

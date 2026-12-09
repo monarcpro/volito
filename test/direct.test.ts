@@ -14,7 +14,6 @@ import { packsDir } from "../src/node/paths.js";
 import { closeSession, frameDocument, openSession, sceneSheetTimes } from "../src/node/render.js";
 import { loadSpecFile, specToOptions, validateSpec } from "../src/node/spec.js";
 import { parseSpec } from "../src/spec.js";
-import type { TraceMark } from "../src/sound.js";
 import { customItem, librariesUsed } from "../src/pack.js";
 
 const lib = library();
@@ -215,21 +214,6 @@ describe("elements in motion", () => {
     expect(r[1]).toEqual([50, 0, 0]);
     expect(r[2]).toEqual([100, 50, 90]);
     expect(r[3]).toEqual([100, 100, 90]);
-  });
-
-  it("leaves a mark for the sound design where a pose starts to move", async () => {
-    const s = await openSession(customItem("function frame(t, $) { const D = direct($, t); return D.pose({ x: [[1, 400], [1.8, 0, 'expo']] }, '<rect width=\"50\" height=\"50\" fill=\"#fff\"/>') + D.pose({ s: [[2.5, 0.5], [3, 1, 'bouncy']], sound: false }, '<circle r=\"9\" fill=\"#fff\"/>'); }", { placement: "full", duration: 4 }), { aspect: "16:9" });
-    try {
-      const marks = s.runner.trace(30).marks as Array<[string, number, number | null]>;
-      const enter = marks.filter((m) => m[0] === "enter");
-      expect(enter.length).toBeGreaterThan(0);
-      expect(enter[0]![1]).toBe(1);
-      expect(enter[0]![2]).toBe(400);
-      // sound: false is silent: nothing is heard where the second pose starts.
-      expect(marks.some((m) => Math.abs(m[1] - 2.5) < 1e-6)).toBe(false);
-    } finally {
-      await closeSession(s);
-    }
   });
 });
 
@@ -453,23 +437,6 @@ function frame(t, $) {
     expect(odd.svg).toBe('<rect/><g opacity="0.5"><circle/></g>');
   }, 120_000);
 
-  it("is heard on the piece's clock: a scene's moves at their second of the piece, and every transition as it starts", async () => {
-    const s = await pieceOf(PIECE);
-    try {
-      const marks = s.runner.trace(30).marks as TraceMark[];
-      const at = (kind: string) => marks.filter((m) => m[0] === kind).map((m) => Math.round(m[1] * 100) / 100);
-      // "two" starts at 3 s: its pop at 1.5 s of its own time is at 4.5 s, its pose that starts moving at 0.5 s at 3.5 s.
-      expect(at("pop")).toContain(4.5);
-      expect(at("enter")).toEqual(expect.arrayContaining([3, 3.5]));
-      // The fade through black into "three" is a breath at 7 s.
-      expect(at("fade")).toContain(7);
-      // Nothing is left on the scene's own clock.
-      expect(at("pop")).not.toContain(1.5);
-    } finally {
-      await closeSession(s);
-    }
-  });
-
   it("holds a scene's parts to the cut unless the scene plays its exits, and moves one scene's named moment", async () => {
     const part = (extra: string) => `
 function a(t, $) { const D = direct($, t); const T = D.seq({ wait: 1, show: 1 }, 0); return D.part("card", { at: T.show, in: "fade" }, $.rect(100, 100, 400, 300, { fill: "#fff" })) + "<desc>" + T.show + "</desc>"; }
@@ -608,7 +575,7 @@ describe("a long program", () => {
   it("is allowed: a piece of many scenes is far past one graphic's size", async () => {
     // Forty scene functions of real code, about 80 000 characters together.
     let code = "";
-    for (let i = 0; i < 40; i++) code += `function s${i}(t, $) { const D = direct($, t), k = D.k; const boxes = D.grid(D.safe, 4, 3, 20 * k); let m = D.stage({ light: [${(i % 10) / 10}, 0.4] }); for (let j = 0; j < boxes.length; j++) { const b = boxes[j]; m += D.pose({ y: [[0.1 + j * 0.05, 60 * k], [0.6 + j * 0.05, 0, "expo"]], op: [[0.1 + j * 0.05, 0], [0.4 + j * 0.05, 1]], box: b, sound: false }, $.rect(b.x, b.y, b.w, b.h, { fill: j % 2 ? $.c.surface : $.c.accent, r: 18 * k })); } /* ${"scene ".repeat(240)} */ return m + D.headline("Scene ${i} of *forty*", { box: D.inset(D.safe, 80 * k), size: 150 * k }).draw({ at: 0.3 }); }\n`;
+    for (let i = 0; i < 40; i++) code += `function s${i}(t, $) { const D = direct($, t), k = D.k; const boxes = D.grid(D.safe, 4, 3, 20 * k); let m = D.stage({ light: [${(i % 10) / 10}, 0.4] }); for (let j = 0; j < boxes.length; j++) { const b = boxes[j]; m += D.pose({ y: [[0.1 + j * 0.05, 60 * k], [0.6 + j * 0.05, 0, "expo"]], op: [[0.1 + j * 0.05, 0], [0.4 + j * 0.05, 1]], box: b }, $.rect(b.x, b.y, b.w, b.h, { fill: j % 2 ? $.c.surface : $.c.accent, r: 18 * k })); } /* ${"scene ".repeat(240)} */ return m + D.headline("Scene ${i} of *forty*", { box: D.inset(D.safe, 80 * k), size: 150 * k }).draw({ at: 0.3 }); }\n`;
     code += `function frame(t, $) { const D = direct($, t); return D.scenes([${Array.from({ length: 40 }, (_, i) => `{ id: "s${i}", dur: 2, draw: s${i}${i ? ', in: "fade"' : ""} }`).join(", ")}]); }`;
     expect(code.length).toBeGreaterThan(80_000);
     const s = await pieceOf(code);
@@ -620,18 +587,5 @@ describe("a long program", () => {
       await closeSession(s);
     }
     expect(() => customItem(`function frame(t, $) { return "${"x".repeat(400_001)}"; }`)).toThrow(/keep it under 400000/);
-  });
-});
-
-describe("the sound of a long piece", () => {
-  it("keeps its cues: the ceiling is a graphic's for a graphic, and grows with the length of a piece", async () => {
-    const { cuesFromMarks } = await import("../src/sound.js");
-    // A pop every 0.4 s: 150 of them over a minute, none close enough to be a run of ticks.
-    const marks = Array.from({ length: 150 }, (_, i) => ["pop", i * 0.4, null, null, 1] as unknown as TraceMark);
-    expect(cuesFromMarks(marks, 60)).toHaveLength(150);
-    // Ticks are what is thinned when there are too many: 300 letters over 12 s come down to the ceiling of 60.
-    const letters = Array.from({ length: 300 }, (_, i) => ["letter", i * 0.04, null, null, 1] as unknown as TraceMark);
-    expect(cuesFromMarks(letters, 12).length).toBeLessThanOrEqual(61);
-    expect(cuesFromMarks(letters, 60).length).toBeGreaterThan(100);
   });
 });

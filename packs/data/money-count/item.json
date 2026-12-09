@@ -7,7 +7,7 @@
   ],
   "id": "money-count",
   "name": "Money count",
-  "description": "A figure of money climbing: the counter runs up from nothing to its total, slowing as it gets there, and the instant it lands it flashes green and throws up a burst of notes and coins that tumble away. It comes with its own sound — ticks on the way up and a chime at the top.",
+  "description": "A figure of money climbing: the counter runs up from nothing to its total, slowing as it gets there, and the instant it lands it flashes green and throws up a burst of notes and coins that tumble away.",
   "category": "chart",
   "tags": [
     "money",
@@ -17,8 +17,7 @@
     "earnings",
     "cash",
     "finance",
-    "celebrate",
-    "sound"
+    "celebrate"
   ],
   "placement": "full",
   "duration": {

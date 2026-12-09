@@ -1,5 +1,5 @@
 // A piece written as one program: three scenes, put in order by the director's kit.
-//   volito check examples/piece.js · volito sheet examples/piece.js · volito render examples/piece.js --sound --out piece.mp4
+//   volito check examples/piece.js · volito sheet examples/piece.js · volito render examples/piece.js --audio music.mp3 --out piece.mp4
 // Nobody passes a length: it is as long as its scenes together (10.5 s).
 function frame(t, $) {
   const D = direct($, t);

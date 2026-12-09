@@ -28,4 +28,3 @@ function frame(t, $) {
   s += M.part("line1", { in: "none", out: "none", box: lay.box }, '<g opacity="' + $.fx(1 - fall) + '">' + head + "</g>");
   return s + M.part("ring", { at: tin, in: "fade", dur: 0.4, out: "none", vary: false }, front);
 }
-function sound($) { const tin = $.beat("in", 0.1), tC = Math.max(tin + 1.5, $.beat("cut", $.data.cutAt)); return { cues: [{ at: tin, kind: "whoosh", dur: 0.9 }, { at: tC - 0.5, kind: "riser", dur: 0.5, level: 0.8 }, { at: tC, kind: "stamp", level: 1 }, { at: tC + 0.02, kind: "sub", level: 0.8 }], auto: true }; }

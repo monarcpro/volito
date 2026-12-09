@@ -33,10 +33,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
-
-function sound($) {
-  const p = $.data, ws = captionWords($, p, $.beat("in", 0.05));
-  const out = [];
-  ws.forEach(function (w, i) { if (i === 0 || w.s - ws[i - 1].end > 0.45 || /[.!?]$/.test(ws[i - 1].w)) out.push({ at: w.s - 0.05, kind: "pop", level: 0.55 }); });
-  return out;
-}

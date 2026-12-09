@@ -1,7 +1,7 @@
 /**
  * Graphic specs on disk: load one, find the item or program it names, turn it into render options, and
  * validate it against that item (props, parts, aspects, length) and the files it points at. Paths inside
- * a spec (a program, a DESIGN.md, a transcript, image props) are relative to the spec file.
+ * a spec (a program, a DESIGN.md, a transcript, image props, media, soundtracks) are relative to the spec file.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
@@ -58,12 +58,12 @@ const isUrl = (s: string) => /^(https?:|data:)/i.test(s);
 /** The item a spec draws: a pack item, a program file or inline code. */
 export function itemOfSpec(loaded: LoadedSpec, lib: Library = library()): MotionItem {
   const { spec, dir } = loaded;
-  if (spec.code?.trim()) return customItem(spec.code, { placement: spec.placement, duration: spec.duration, id: idFrom(spec.name ?? "graphic") });
+  if (spec.code?.trim()) return customItem(spec.code, { placement: spec.placement, duration: secondsOf(spec.duration), id: idFrom(spec.name ?? "graphic") });
   if (spec.program) {
     const p = at(dir, spec.program);
     if (!existsSync(p)) throw new MotionError(`program ${spec.program} not found (looked in ${p})`);
     if (statSync(p).isDirectory()) return findItem(p, lib);
-    return customItem(readFileSync(p, "utf8"), { placement: spec.placement, duration: spec.duration, id: idFrom(basename(p).replace(/\.[^.]+$/, "")) });
+    return customItem(readFileSync(p, "utf8"), { placement: spec.placement, duration: secondsOf(spec.duration), id: idFrom(basename(p).replace(/\.[^.]+$/, "")) });
   }
   // An item folder (or a program file) named by path sits beside the spec, not where the command runs.
   const ref = spec.item!;
@@ -73,6 +73,9 @@ export function itemOfSpec(loaded: LoadedSpec, lib: Library = library()): Motion
   }
   return findItem(ref, lib);
 }
+
+/** A spec's length in seconds (a media name is resolved when the media is read). */
+const secondsOf = (d: GraphicSpec["duration"]) => (typeof d === "number" ? d : undefined);
 
 const idFrom = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "graphic";
 
@@ -86,15 +89,26 @@ export function specToOptions(loaded: LoadedSpec, item: MotionItem): RenderOptio
   }
   const style = spec.style ? (/\.(md|markdown|txt)$/i.test(spec.style) ? readFileSync(at(dir, spec.style), "utf8") : spec.style) : undefined;
   const words = spec.words === undefined ? undefined : typeof spec.words === "string" ? readWords(at(dir, spec.words), spec.offset ?? 0) : normalizeWords(spec.words, spec.offset ?? 0);
-  const sound = spec.sound;
-  const images = Object.fromEntries(Object.entries(spec.images ?? {}).map(([name, src]) => [name, isUrl(src) ? src : at(dir, src.trim())]));
+  const place = (src: string) => (isUrl(src) ? src : at(dir, src.trim()));
+  const images = Object.fromEntries(Object.entries(spec.images ?? {}).map(([name, src]) => [name, place(src)]));
+  const media = Object.fromEntries(Object.entries(spec.media ?? {}).map(([name, src]) => [name, place(src)]));
+  // A soundtrack names a piece of media, or is a file beside the spec (or a URL).
+  const audio = (spec.audio ?? []).map((t) => {
+    const track = typeof t === "string" ? { src: t } : t;
+    return { ...track, src: media[track.src] !== undefined || images[track.src] !== undefined ? track.src : place(track.src) };
+  });
+  const duration = typeof spec.duration === "number" ? { duration: spec.duration } : typeof spec.duration === "string" ? { durationFrom: spec.duration } : {};
   return {
     props,
     ...(Object.keys(images).length ? { images } : {}),
+    ...(Object.keys(media).length ? { media } : {}),
+    ...(audio.length ? { audio } : {}),
+    ...(spec.mute ? { mute: true } : {}),
+    ...(spec.render?.audioOut ? { audioOut: spec.render.audioOut } : {}),
     ...(spec.colors ? { colors: spec.colors } : {}),
     ...(style ? { style } : {}),
     ...(spec.aspect ? { aspect: parseAspect(spec.aspect) } : {}),
-    ...(spec.duration ? { duration: spec.duration } : {}),
+    ...duration,
     ...(spec.fps ? { fps: spec.fps } : {}),
     ...(spec.width ? { width: spec.width } : {}),
     ...(spec.background ? { background: spec.background } : {}),
@@ -104,10 +118,12 @@ export function specToOptions(loaded: LoadedSpec, item: MotionItem): RenderOptio
     ...(spec.mood ? { mood: spec.mood } : {}),
     ...(spec.seed !== undefined ? { seed: spec.seed } : {}),
     ...(spec.speed ? { speed: spec.speed } : {}),
-    ...(sound ? { sound: typeof sound === "object" && sound.level !== undefined ? { level: sound.level } : true } : {}),
-    ...(typeof sound === "object" && sound.bed ? { bed: sound.bed } : {}),
   };
 }
+
+/** What a spec that still asks for synthesised sound is told. */
+export const SOUND_REMOVED =
+  "Volito no longer synthesises sound (removed in 0.10). Give the graphic real audio: footage plays its own sound, $.audio(name) plays a file from media, and soundtracks go under it all (--audio file, or \"audio\" in a spec).";
 
 export interface SpecReport {
   ok: boolean;
@@ -149,12 +165,23 @@ export function validateSpec(input: unknown, opts: { dir?: string; lib?: Library
       errs.push({ path: "aspect", message: (e as Error).message });
     }
   }
-  if (spec.duration && item.duration) {
+  if (typeof spec.duration === "number" && item.duration) {
     const { min, max } = item.duration;
     if ((min !== undefined && spec.duration < min) || (max !== undefined && spec.duration > max)) warnings.push({ path: "duration", message: `${item.ref} is designed for ${min ?? 0}–${max ?? "∞"} s; ${spec.duration} s will be clamped or look rushed` });
   }
+  if (typeof spec.duration === "string" && spec.media?.[spec.duration] === undefined) errs.push({ path: "duration", message: `"${spec.duration}" is not one of the spec's media (${Object.keys(spec.media ?? {}).join(", ") || "it has none"}): give seconds, or the name of footage or audio in media` });
+  if (spec.sound !== undefined && spec.sound !== false) warnings.push({ path: "sound", message: `ignored — ${SOUND_REMOVED}` });
 
   for (const [name, src] of Object.entries(spec.images ?? {})) if (!isUrl(src) && !existsSync(at(dir, src))) errs.push({ path: `images.${name}`, message: `no picture at ${src} (relative to the spec)` });
+  const names = new Set([...Object.keys(spec.images ?? {}), ...Object.keys(spec.media ?? {})]);
+  for (const [name, src] of Object.entries(spec.media ?? {})) {
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,79}$/.test(name)) errs.push({ path: `media.${name}`, message: "a media name is letters, digits, - _ . : (up to 80)" });
+    if (!isUrl(src) && !existsSync(at(dir, src))) errs.push({ path: `media.${name}`, message: `no file at ${src} (relative to the spec)` });
+  }
+  (spec.audio ?? []).forEach((t, i) => {
+    const src = typeof t === "string" ? t : t.src;
+    if (!names.has(src) && !isUrl(src) && !existsSync(at(dir, src))) errs.push({ path: `audio.${i}`, message: `no audio at ${src} (relative to the spec), and no media by that name` });
+  });
   const props = { ...(spec.props ?? {}) };
   for (const [name, p] of Object.entries(item.props)) {
     const v = props[name];

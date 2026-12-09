@@ -101,7 +101,9 @@ describe("editGraphic", () => {
     expect(g.doc.item).toBeUndefined();
     expect(g.doc.placement).toBe("full");
     g.set({ images: { shot: "assets/shot.png" }, sound: { bed: "Dm" } });
+    // The sound field of older specs is ignored, with a warning that says what to use instead.
     expect(g.validate().errors).toEqual([]);
+    expect(g.validate().warnings.map((w) => `${w.path}: ${w.message}`).join(" ")).toMatch(/^sound: ignored: Volito no longer synthesises sound/);
     g.setItem("essentials/headline");
     expect(g.doc.code).toBeUndefined();
     // Pictures by name are a program's; an item takes its own as props.
@@ -134,7 +136,7 @@ describe("history and batches", () => {
     g.on("history", (h) => history.push(h));
     expect(g.undo()).toBe(true);
     expect(g.doc).toEqual(states[1]);
-    expect(history.at(-1)).toEqual({ canUndo: true, canRedo: true, redoLabel: "restyle" });
+    expect(history.at(-1)).toEqual({ canUndo: true, canRedo: true, redoLabel: "restyle", undoDepth: 1, redoDepth: 1 });
     g.undo();
     expect(g.doc).toEqual(states[0]);
     expect(g.undo()).toBe(false);
@@ -170,7 +172,8 @@ describe("history and batches", () => {
   });
 
   it("keeps a bounded history, or none", () => {
-    const g = editGraphic(SPEC, { history: { limit: 2 } });
+    // Every edit its own step (quick edits of one field would otherwise be one).
+    const g = editGraphic(SPEC, { history: { limit: 2 }, coalesceMs: 0 });
     for (const q of ["1", "2", "3"]) g.setProps({ name: q });
     expect(g.undo() && g.undo()).toBe(true);
     expect(g.undo()).toBe(false);

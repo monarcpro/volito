@@ -43,8 +43,8 @@ volito check ./motion/launch-badge          # every aspect: errors, warnings and
 - **Compose a scene.** A full-frame item is not words on a flat ground: give the ground light (a radial
   glow of the accent at low strength), one thing bigger than everything else, and at most three sizes of
   type. Sibling figures (tiles in a row) share one size.
-- **Sound.** A `function sound($)` beside `frame` designs its cues off the same beats as the picture; with
-  none, Volito reads the motion.
+- **Media.** An `image` prop is drawn with `$.image(propName, x, y, w, h)`; a program can also play footage
+  and audio given by name (`$.video`, `$.audio`; `references/media.md`). An item makes no sound of its own.
 
 ## Test like a pack item
 

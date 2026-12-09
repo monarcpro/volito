@@ -31,7 +31,7 @@
     "code": {
       "type": "longtext",
       "label": "Code",
-      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  sound: true,\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
+      "default": "import { render } from \"volito\";\n\nconst film = await render(\"launch.json\", {\n  audio: [\"music.mp3\"],\n  aspect: \"9:16\",\n});\n\nconsole.log(film.duration); // 19.2",
       "maxLength": 2400
     },
     "file": {

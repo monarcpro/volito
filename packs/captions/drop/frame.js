@@ -38,7 +38,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
-
-function sound($) {
-  return $.data.ticks ? captionWords($, $.data, $.beat("in", 0.05)).map(function (w) { return { at: w.s + 0.08, kind: "pop", level: 0.45 }; }) : [];
-}

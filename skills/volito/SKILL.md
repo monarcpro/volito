@@ -1,6 +1,6 @@
 ---
 name: volito
-description: Write motion graphics as code with Volito (npx volito), by MONARC STUDIOS, and render them to video — a product or launch video, an ad, an explainer, a title sequence, any animated scene, written scene by scene in the creator's brand with a camera, a lit stage, measured type and the product's own screen; and the standard overlays a video needs (lower thirds, captions, titles, stats, charts, maps, calls to action, transitions) from its packs. Renders ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames, with sound. Use when someone asks for a video or an animation made with code, a product or launch video, an animated overlay or title for their footage, animated text, or a render of one.
+description: Write motion graphics as code with Volito (npx volito), by MONARC STUDIOS, and render them to video — a product or launch video, an ad, an explainer, a title sequence, any animated scene, written scene by scene in the creator's brand with a camera, a lit stage, measured type and the product's own screen; and the standard overlays a video needs (lower thirds, captions, titles, stats, charts, maps, calls to action, transitions) from its packs. Draws the creator's own footage, pictures and audio in the graphic: trimmed, timed, colour-graded (looks, curves, LUTs), with effects, the subject cut out from its background or a green screen keyed. Renders ProRes 4444 / HEVC with alpha, WebM, MP4, GIF or PNG frames, with sound. Use when someone asks for a video or an animation made with code, a product or launch video, an animated overlay or title for their footage, text behind a speaker, a graded or cut-out clip in code, animated text, or a render of one.
 ---
 
 # Volito
@@ -10,9 +10,10 @@ Volito runs it, checks it and renders it to video with alpha and sound. **You wr
 hold the standard overlays every video needs, ready to fill; everything that is about a subject is written.
 
 Everything below runs through the CLI (`npx -y volito …`, or just `volito …` once installed). If the
-`volito` MCP server is connected, its tools do the same: `motion_api`, `motion_preview`, `motion_check`,
-`motion_review`, `motion_render`, `motion_sound`, `motion_list`, `motion_search`, `motion_info`,
-`motion_moves` — the drawing tools take your own `code`, an `item` or a `spec`.
+`volito` MCP server is connected, its tools do the same: `motion_api`, `motion_lint`, `motion_preview`,
+`motion_check`, `motion_review`, `motion_render`, `motion_probe`, `motion_cutout`, `motion_list`,
+`motion_search`, `motion_info`, `motion_moves` — the drawing tools take your own `code`, an `item` or a `spec`, and `media`,
+`audio` and `mute`.
 
 ## Which job is this?
 
@@ -41,22 +42,25 @@ The references in `references/` are the craft behind the commands. Load only wha
 | Real 3D with the three.js API (any geometry, materials, lights, a camera move) | `references/three.md` |
 | Choosing a pack item, style or mood for someone | `references/art-direction.md` |
 | A reusable item with props, for a pack of your own | `references/writing-items.md` |
+| Their footage, photos, screenshots, music or voice in the graphic: placing, timing, sound, grading, effects, cutting out | `references/media.md` |
 | Picking formats, alpha, sound, batches from data | `references/delivery.md` |
 
 ## Write it
 
 1. **Read the subject first.** Its real screen, its real words, its real numbers: read its site or its repo,
-   ask for screenshots (`--image screen=shot.png`, drawn with `D.image("screen", box)`). The site's headline is
+   ask for screenshots (`--media screen=shot.png`, drawn with `D.image("screen", box)`). The site's headline is
    usually the piece's last line; its hero example is usually the demo. Never invent a number, a customer, a
    quote or a logo.
 2. **Write the storyboard before any code**, one line a scene: what is on screen, where it sits, what moves,
    how it hands over to the next. Show it to the person when the piece is long.
 3. **Write one program.** Each scene is a function of its own time; the director's kit puts them in order.
    `volito api` prints everything a program can call.
-4. **Check, then look.** `volito check piece.js` audits every scene and says how the piece is staged;
+4. **Lint, check, then look.** `volito lint piece.js` reads it in milliseconds and names each mistake with its
+   line and fix (`Math.random`, a misspelt move or helper, a media name the spec does not give): fix every
+   error first. `volito check piece.js` audits every scene and says how the piece is staged;
    `volito sheet piece.js --out sheet.png` shows every scene and every transition — **open it and look**.
    Fix, and look again.
-5. **Render.** `volito render piece.js --sound --out piece.mp4`.
+5. **Render.** `volito render piece.js --out piece.mp4` (with their music: `--audio music.mp3`).
 
 ```js
 // piece.js — one program, three scenes. Its length is its scenes' together: nobody passes --duration.
@@ -188,7 +192,8 @@ npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product
 When a graphic is right, save it as a spec so it can be rendered again, reviewed and changed later:
 `volito spec <item or piece.js> [the same options] --out name.volito.json`, then `volito render
 name.volito.json` (options you add on the command line win). A piece's spec holds its program, its brand, its
-pictures (`"images": { "screen": "assets/shot.png" }`) and its sound (`"sound": { "bed": "Dm" }`).
+media (`"media": { "screen": "assets/shot.png", "music": "assets/music.mp3" }`) and its soundtracks
+(`"audio": [{ "src": "music", "volume": 0.4, "fadeOut": 2 }]`).
 `volito validate name.volito.json` checks it. With MCP, pass `spec: "name.volito.json"` to any tool and
 `motion_validate` checks one.
 
@@ -198,18 +203,19 @@ Give a transcript and items land their text on the spoken words: `--words transc
 or Whisper JSON; `--offset 12.5` when the graphic starts 12.5 s into it). Without one, `--beat in=0.4`
 and `--beat out=-0.6` move the entrance and exit.
 
-## Sound
+## Footage, pictures and sound
 
-Any render can carry a sound track Volito synthesises itself (no sample library): `--sound` reads the
-graphic's motion and gives every move its sound — a spring pops, a move across the frame whooshes, letters
-tick, a typewriter types, a slam hits, a glitch zaps. `--bed Dm` lays a pad under it in a key (it ducks under
-hits on its own); `--sound-level 1.2` sets the level; `--sound-out track.wav` also writes the track alone for
-an editor's timeline (ProRes overlays carry PCM, MP4 AAC, WebM Opus; PNG and GIF none). `volito sound <item>
---out track.wav` renders the track by itself and prints the cue list. A program you write designs its own:
-define `function sound($)` beside `frame` and return `{ cues: [{ at, kind, dur, level, pitch, pan, note }],
-bed, auto }` — `volito api` lists the kinds (whoosh, hit, stamp, pop, tick, click, riser, fall, sub, shimmer,
-ding, swell, zap, type, scratch, tone, chord). Time cues off the same beats the picture uses; one riser into
-the biggest moment, a hit when it lands, ticks for small things, silence between.
+What the person gives you is drawn by name: `--media talk=talk.mp4` (repeat it; pictures, footage, audio and
+`.cube` LUTs, files or URLs), then `$.video("talk", x, y, w, h, o)`, `$.image(…)`, `$.audio("vo", o)` in the
+program, or `D.video` / `D.image` / `D.audio` in a box of the director's kit. `volito probe talk.mp4` first: its
+size, length, frame rate, sound and alpha; `--duration talk` makes the graphic as long as it. Footage is
+frame-exact and takes `from`, `start`, `end`, `loop`, `rate`, `reverse` and `time`; sound takes `volume`,
+`fadeIn`, `fadeOut`, `pitch` and `muted`. Colour: `grade: "teal-orange"` (15 looks) or exposure, temperature,
+levels, curves and more, `lut: "name"`. Effects: `fx: ["grain", "vignette"]`. Cutting out: `cutout: true` (the
+subject, on macOS), `key: "green"`, `matte: "name"`. `--audio music.mp3` lays a soundtrack under the whole
+graphic; the render mixes every sound sample-exact (`--audio-out mix.wav` writes it alone, `--mute` none).
+Read `references/media.md` before writing with media. Volito makes no sound of its own: a graphic's sound is the
+media it was given.
 
 ## Good to know
 
@@ -217,5 +223,7 @@ the biggest moment, a hit when it lands, ticks for small things, silence between
   `volito doctor` says what is ready, including which video formats this machine's FFmpeg can write.
 - Overlays render transparent; `full` items draw their own ground. MP4 has no alpha.
 - Hindi (Devanagari), Cyrillic, Greek, Vietnamese and Latin-extended text are supported.
-- Video needs ffmpeg on PATH (or `VOLITO_FFMPEG`); stills, sheets and PNG frames do not.
+- Video needs ffmpeg on PATH (or `VOLITO_FFMPEG`); stills, sheets and PNG frames do not. Footage and audio in a
+  graphic need it too.
+- Finding a subject to cut out uses Apple Vision (macOS 14+); keys and mattes work anywhere.
 - Packs are free to use in any video; they may not be resold as templates.

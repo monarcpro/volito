@@ -1,16 +1,72 @@
 /**
- * Editing one Graphic spec: the item (or your own program), its props, brand, shape, timing and motion.
+ * Editing one Graphic spec: the item (or your own program), its props, brand, shape, timing and motion, and
+ * the media it uses (footage, pictures, audio, LUTs by name) with the soundtracks under it.
  *
  *   const g = editGraphic({ volito: 1, item: "essentials/lower-third", props: { name: "Priya Sharma" } });
  *   g.setProps({ role: "Product designer" }).setStyle("cobalt").set({ aspect: "9:16" });
+ *   g.setMedia({ talk: "talk.mp4" }).setAudio([{ src: "music.mp3", volume: 0.5, fadeOut: 2 }]);
  */
 import { type GraphicSpec, GraphicSpecSchema, SPEC_SCHEMA_URL, parseSpec } from "../spec.js";
+
+/** A soundtrack as a spec holds it: a file, URL or media name, or the track with its level and timing. */
+export type SpecAudioTrack = NonNullable<GraphicSpec["audio"]>[number];
+import { kindOf } from "../media.js";
 import { checkItemUse, checkStyleName } from "./checks.js";
 import { type DocumentOptions, type ValidationReport, VolitoDocument } from "./document.js";
 import { type Issue, EditError, isPlainObject, mergeField, nextMotion, setDeep, setField } from "./fields.js";
-import type { PatchOp } from "./patch.js";
+import type { ItemFacts, PropFacts } from "./library.js";
+import { type PatchOp, parsePointer } from "./patch.js";
 
 export type { GraphicSpec };
+
+/** What a spec draws: a library item (with its facts when the document has the library), its own code, a program file, or nothing yet. */
+export type GraphicSource =
+  | { kind: "item"; item: string; facts?: ItemFacts }
+  | { kind: "code"; code: string; placement?: "overlay" | "full" }
+  | { kind: "program"; program: string }
+  | { kind: "none" };
+
+/** One prop as an inspector shows it: its value now (the default when unset) and, with the library, what it takes. */
+export interface PropView extends Partial<PropFacts> {
+  name: string;
+  value: unknown;
+  /** The spec sets it (otherwise the value is the item's default). */
+  set: boolean;
+  /** The item has it; absent when the document has no library to ask. */
+  known?: boolean;
+}
+
+/** One part whose motion can be set: what it is, and the motion the spec gives it. */
+export interface PartView {
+  name: string;
+  description?: string;
+  /** The spec's motion for this part alone (not "*"). */
+  motion?: Readonly<Record<string, unknown>>;
+  /** The item (or your code) has it; false for motion the spec gives a part that is not there; absent when unknown. */
+  known?: boolean;
+}
+
+/** One piece of the spec's media. */
+export interface MediaView {
+  name: string;
+  src: string;
+  kind: "image" | "video" | "audio" | "lut" | "unknown";
+}
+
+/** The part names a program gives its motion kit (const M = motion($, t); M.part("name", …), M.text("name", …)), in order. */
+export function partsInCode(code: string): string[] {
+  const kits = new Set<string>();
+  const decl = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:\$\.)?motion\s*\(/g;
+  let d: RegExpExecArray | null;
+  while ((d = decl.exec(code))) kits.add(d[1]!);
+  if (!kits.size) kits.add("M");
+  const names = [...kits].map((k) => k.replace(/\$/g, "\\$")).join("|");
+  const re = new RegExp(`(?:^|[^\\w$.])(?:${names})\\.(?:part|text|progress)\\(\\s*(["'])([^"'\\\\\\n]{1,80})\\1`, "g");
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(code))) if (!out.includes(m[2]!)) out.push(m[2]!);
+  return out;
+}
 
 /** The spec's fields an edit can set. */
 export const GRAPHIC_FIELDS = Object.keys(GraphicSpecSchema.shape).filter((k) => k !== "volito") as Array<Exclude<keyof GraphicSpec, "volito">>;
@@ -24,7 +80,9 @@ export type GraphicEditOp =
   | { type: "setProps"; props: Record<string, unknown>; replace?: boolean }
   | { type: "setMotion"; part: string; motion: Record<string, unknown> | null; replace?: boolean }
   | { type: "setStyle"; style: string | null }
-  | { type: "setColors"; colors: Record<string, string | null>; replace?: boolean };
+  | { type: "setColors"; colors: Record<string, string | null>; replace?: boolean }
+  | { type: "setMedia"; media: Record<string, string | null>; replace?: boolean }
+  | { type: "setAudio"; audio: SpecAudioTrack[] | null };
 
 const SOURCES = ["item", "program", "code"] as const;
 
@@ -44,7 +102,90 @@ export class GraphicDocument extends VolitoDocument<GraphicSpec, GraphicEditOp> 
     return { ok: !r.errors.length, ...r };
   }
 
-  /** Set spec fields (aspect, duration, fps, width, background, words, beats, mood, seed, speed, sound, render…); null removes one. */
+  // ------------------------------------------------------------------------------------------
+  // Reading
+  // ------------------------------------------------------------------------------------------
+
+  /** A value in the spec by JSON Pointer ("/props/name"), dot path ("props.name") or segments; undefined when there is none. */
+  get(path: string | ReadonlyArray<string | number>): unknown {
+    const segs = Array.isArray(path) ? path.map(String) : typeof path === "string" && (path === "" || path.startsWith("/")) ? parsePointer(path) : String(path).split(".").filter(Boolean);
+    let cur: unknown = this.state;
+    for (const k of segs) {
+      if (Array.isArray(cur)) cur = /^(0|[1-9]\d*)$/.test(k) ? cur[Number(k)] : undefined;
+      else if (isPlainObject(cur)) cur = Object.prototype.hasOwnProperty.call(cur, k) ? cur[k] : undefined;
+      else return undefined;
+      if (cur === undefined) return undefined;
+    }
+    return cur;
+  }
+
+  /** What the spec draws: the item (and its library facts), its own code, a program file, or nothing yet. */
+  get source(): GraphicSource {
+    const d = this.state;
+    if (typeof d.item === "string" && d.item) {
+      const facts = this.library?.item(d.item);
+      return { kind: "item", item: d.item, ...(facts ? { facts } : {}) };
+    }
+    if (typeof d.code === "string" && d.code) return { kind: "code", code: d.code, ...(d.placement ? { placement: d.placement } : {}) };
+    if (typeof d.program === "string" && d.program) return { kind: "program", program: d.program };
+    return { kind: "none" };
+  }
+
+  /** The props as an inspector lists them: the item's own (with the library, in its order, defaults filled in), then any other the spec sets. */
+  props(): PropView[] {
+    const given = isPlainObject(this.state.props) ? this.state.props : {};
+    const src = this.source;
+    const facts = src.kind === "item" ? src.facts : undefined;
+    const out: PropView[] = [];
+    if (facts)
+      for (const [name, f] of Object.entries(facts.props)) {
+        const set = Object.prototype.hasOwnProperty.call(given, name);
+        out.push({ ...f, name, value: set ? given[name] : f.default, set, known: true });
+      }
+    for (const [name, value] of Object.entries(given)) {
+      if (facts && Object.prototype.hasOwnProperty.call(facts.props, name)) continue;
+      out.push({ name, value, set: true, ...(facts ? { known: false } : {}) });
+    }
+    return out;
+  }
+
+  /**
+   * The parts whose motion can be set (setMotion's names): an item's from the library, your code's from the names it
+   * gives its kit, then any other the spec gives motion to. "*" (every part) is not listed: read get("motion.*").
+   */
+  parts(): PartView[] {
+    const motion = isPlainObject(this.state.motion) ? (this.state.motion as Record<string, Record<string, unknown>>) : {};
+    const src = this.source;
+    const described: Record<string, string> | null = src.kind === "item" ? (src.facts ? (src.facts.parts ?? {}) : null) : src.kind === "code" ? Object.fromEntries(partsInCode(src.code).map((n) => [n, ""])) : null;
+    const out: PartView[] = [];
+    for (const [name, description] of Object.entries(described ?? {})) out.push({ name, ...(description ? { description } : {}), ...(motion[name] ? { motion: motion[name] } : {}), known: true });
+    for (const [name, m] of Object.entries(motion)) {
+      if (name === "*" || (described && Object.prototype.hasOwnProperty.call(described, name))) continue;
+      out.push({ name, motion: m, ...(described ? { known: false } : {}) });
+    }
+    return out;
+  }
+
+  /** The motion a part gets from the spec: "*" with the part's own on top, field by field (as the kit reads it). */
+  motionOf(part: string): Record<string, unknown> {
+    const motion = isPlainObject(this.state.motion) ? (this.state.motion as Record<string, unknown>) : {};
+    const all = isPlainObject(motion["*"]) ? motion["*"] : {};
+    const mine = part !== "*" && isPlainObject(motion[part]) ? motion[part] : {};
+    return { ...all, ...mine };
+  }
+
+  /** The spec's media by name (and the pictures of older specs), with what each one is. */
+  media(): MediaView[] {
+    const out: MediaView[] = [];
+    for (const field of ["media", "images"] as const) {
+      const m = this.state[field];
+      if (!isPlainObject(m)) continue;
+      for (const [name, src] of Object.entries(m)) if (typeof src === "string" && !out.some((x) => x.name === name)) out.push({ name, src, kind: kindOf(src) ?? "unknown" });
+    }
+    return out;
+  }
+
+  /** Set spec fields (aspect, duration, fps, width, background, words, beats, mood, seed, speed, mute, render…); null removes one. */
   set(fields: Nullable<Omit<GraphicSpec, "volito">>): this {
     this.dispatch({ type: "setGraphic", set: fields });
     return this;
@@ -81,6 +222,18 @@ export class GraphicDocument extends VolitoDocument<GraphicSpec, GraphicEditOp> 
 
   setColors(colors: Record<string, string | null>, opts: { replace?: boolean } = {}): this {
     this.dispatch({ type: "setColors", colors, ...(opts.replace ? { replace: true } : {}) });
+    return this;
+  }
+
+  /** Footage, pictures, audio and LUTs by name (paths relative to the spec, or URLs); null removes one, `replace` sets exactly these. */
+  setMedia(media: Record<string, string | null>, opts: { replace?: boolean } = {}): this {
+    this.dispatch({ type: "setMedia", media, ...(opts.replace ? { replace: true } : {}) });
+    return this;
+  }
+
+  /** The soundtracks under the graphic (files, URLs or media names, or tracks with their level and timing); null or [] removes them. */
+  setAudio(audio: SpecAudioTrack[] | null): this {
+    this.dispatch({ type: "setAudio", audio });
     return this;
   }
 
@@ -133,6 +286,16 @@ export class GraphicDocument extends VolitoDocument<GraphicSpec, GraphicEditOp> 
         return setField(doc, [], "style", op.style === null ? null : op.style.trim());
       case "setColors":
         return mergeField(doc, [], "colors", op.colors as Record<string, unknown>, op.replace);
+      case "setMedia":
+        if (!isPlainObject(op.media)) throw new EditError('setMedia takes { name: "path or URL" } (null removes one)', op);
+        for (const [k, v] of Object.entries(op.media)) {
+          if (!/^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,79}$/.test(k)) throw new EditError(`media name "${k}": use letters, digits, - _ . : (up to 80)`, op);
+          if (v !== null && (typeof v !== "string" || !v.trim())) throw new EditError(`media "${k}" is a path or URL (or null to remove it)`, op);
+        }
+        return mergeField(doc, [], "media", op.media as Record<string, unknown>, op.replace);
+      case "setAudio":
+        if (op.audio !== null && !Array.isArray(op.audio)) throw new EditError('setAudio takes a list of tracks ("music.mp3" or { src, volume, … }) or null', op);
+        return setField(doc, [], "audio", op.audio?.length ? op.audio : null);
       default:
         throw new EditError(`unknown edit "${(op as { type: string }).type}"`, op);
     }
@@ -168,6 +331,8 @@ export function checkGraphic(spec: GraphicSpec, library: DocumentOptions["librar
     if (typeof spec.item === "string" && spec.item) checkItemUse(library, spec.item, spec.props, spec.aspect, "", errors, warnings);
     if (typeof spec.style === "string") checkStyleName(library, spec.style, "style", warnings);
   }
+  if (typeof spec.duration === "string" && spec.media?.[spec.duration] === undefined) errors.push({ path: "duration", message: `"${spec.duration}" is not one of the spec's media: give seconds, or the name of footage or audio in media` });
+  if (spec.sound !== undefined && spec.sound !== false) warnings.push({ path: "sound", message: "ignored: Volito no longer synthesises sound (removed in 0.10) — give real audio in media and audio" });
   // A top-level path has no leading dot.
   for (const i of [...errors, ...warnings]) if (i.path.startsWith(".")) i.path = i.path.slice(1);
   return { errors, warnings };

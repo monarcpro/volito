@@ -20,7 +20,7 @@ function frame(t, $) {
   const leave = { out: "slide", outFrom: side, distance: 90, outDur: 0.3 };
   const ys = role ? stackY($, [nf, rf], gap, y + h / 2) : [midY($, nf, y + h / 2)];
   let s = M.part("block", Object.assign({ at: tin, in: "slide", from: side, distance: 420, dur: 0.6, ease: "back", box: { x: x, y: y, w: w, h: h } }, leave),
-    $.rect(x, y, w, h, { fill: c.accent, shadow: "lg" }), $.rect(ex, y, edgeW, h, { fill: edge }));
+    $.rect(x, y, w, h, { fill: c.accent, shadow: "lg" }), M.part("edge", { "in": "none", out: "none", vary: false, box: { x: ex, y: y, w: edgeW, h: h } }, $.rect(ex, y, edgeW, h, { fill: edge })));
   s += M.text("name", Object.assign({ at: tin + 0.24, in: "slide", from: side, distance: 60, dur: 0.45, ease: "expo" }, leave, nf, { x: tx, y: ys[0], anchor: anchor, fill: on }), name);
   if (role) s += M.text("role", Object.assign({ at: tin + 0.38, in: "fade", dur: 0.4 }, leave, rf, { x: tx, y: ys[1], anchor: anchor, fill: on, op: 0.86 }), role);
   return s;

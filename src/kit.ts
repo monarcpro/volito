@@ -259,7 +259,7 @@ var MM_MOODS = {
   kinetic: { "in": ["slide", "stretch", "skew", "slam", "spin", "roll"], out: ["slide", "skew", "smear"], ease: ["punchy", "expo"], idle: ["none"], split: ["words", "letters", "none"] }
 };
 var MM_MOOD_NAMES = ["energetic", "elegant", "playful", "cinematic", "glitchy", "minimal", "retro", "kinetic"];
-var MM_FIELDS = ["in", "out", "dur", "outDur", "ease", "outEase", "from", "outFrom", "distance", "blur", "idle", "emphasis", "keys", "delay", "at", "outAt", "intensity", "origin", "split", "order", "stagger", "outStagger"];
+var MM_FIELDS = ["in", "out", "dur", "outDur", "ease", "outEase", "from", "outFrom", "distance", "blur", "idle", "emphasis", "keys", "delay", "at", "outAt", "intensity", "origin", "split", "order", "stagger", "outStagger", "offset"];
 var MM_SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?";
 
 /**
@@ -425,8 +425,14 @@ function motion($, t) {
     if (idle) { var w = mmClamp((tt - tm.at - tm.dur) / 0.4) * (1 - leaving); if (w > 0) merge(P, idle(tt, c), w); }
     hits(s).forEach(function (h) { var at = hitTime(h.at, tm.at); if (isFinite(at)) merge(P, MM_HITS[h.fx](tt, at, c)); });
     if (s.keys && s.keys.length) merge(P, keyed(s.keys, tt));
+    // A part moved by hand (an editor's drag): where it sits, the whole time, px at 1080.
+    var off = s.offset;
+    if (off && typeof off === "object") { if (isFinite(off.x)) P.x += Number(off.x) * K; if (isFinite(off.y)) P.y += Number(off.y) * K; }
     return P;
   }
+
+  /** A part's markup, named so an editor can find it on screen (a group with no attributes but its name draws nothing extra). */
+  function tag(name, markup) { return markup ? '<g data-part="' + $.esc(name) + '">' + markup + "</g>" : ""; }
 
   function clipMarkup(cl, b) {
     var p = cl.p;
@@ -502,36 +508,6 @@ function motion($, t) {
     return [x, y];
   }
 
-  /** Moves that read as a spring (a pop in the sound design) rather than travel across the frame. */
-  var MM_SPRINGY = { pop: 1, zoom: 1, push: 1, grow: 1, spin: 1, swing: 1, elastic: 1, bounce: 1, squash: 1, stretch: 1, flip: 1, turn: 1, unfold: 1, "grow-x": 1, "grow-y": 1 };
-  /**
-   * Tells the sound trace what a part does, through the runtime's timing helpers (they leave the marks a
-   * sound design reads): a slam shakes, a spring pops, a move across the frame enters from a distance, a
-   * fade fades, a typewriter types, a glitch flashes, and every emphasis hit bumps. One cheap call a frame;
-   * nothing is drawn.
-   */
-  function note(s, tm, c, text) {
-    if (tm.mv.always || typeof $.enter !== "function") return;
-    var mv = s["in"];
-    if (mv === "slam") $.shake(t, tm.at + tm.dur * 0.55, 24);
-    else if (mv === "typewriter") $.typed(t, tm.at, text || "", speed / (s.stagger > 0 ? Number(s.stagger) : 0.055));
-    else if (mv === "scramble") $.typed(t, tm.at, text || "", (text ? Array.from(text).length : 8) / Math.max(0.1, tm.dur));
-    else if (mv === "glitch" || mv === "flicker") $.flash(t, tm.at, { a: 0 });
-    else if (mv === "fade" || mv === "blur" || mv === "appear" || mv === "float") $.fadeIn(t, tm.at);
-    else if (MM_SPRINGY[mv]) $.pop(t, tm.at);
-    else {
-      var p0 = tm.mv.pose(0, 0, c) || {};
-      var dx = p0.x || 0, dy = p0.y || 0;
-      if (!dx && !dy && tm.mv.box && c.box) dx = c.box.w * 0.5;
-      if (dx || dy) $.enter(t, tm.at, { dx: dx, dy: dy }); else $.pop(t, tm.at);
-    }
-    hits(s).forEach(function (h) {
-      var at = hitTime(h.at, tm.at);
-      if (!isFinite(at)) return;
-      if (h.fx === "shake") $.shake(t, at, 16); else if (h.fx === "flash") $.flash(t, at, { a: 0 }); else $.bump(t, at);
-    });
-  }
-
   var api = {};
   api.mood = mood;
   api.seed = seed;
@@ -546,8 +522,7 @@ function motion($, t) {
     var tm = timing(s);
     var pv = pivot(o.box, s.origin, o, tm.mv.origin);
     var c = context(s, tm, o.box, pv[0], pv[1], salt(name) % 97);
-    note(s, tm, c);
-    return render(kids, poseAt(s, tm, c, t), c);
+    return tag(name, render(kids, poseAt(s, tm, c, t), c));
   };
 
   /** Eased progress of a part's entrance and exit at t (for things an item draws itself: a line's length, a counter). */
@@ -613,8 +588,7 @@ function motion($, t) {
     if (!lay.units.length || lay.mode === "none") {
       var pv = pivot(lay.box, s.origin, o, tm.mv.origin);
       var c = context(s, tm, lay.box, pv[0], pv[1], salt(name) % 97);
-      note(s, tm, c, lay.text);
-      return render($.text(lay.text, font), poseAt(s, tm, c, t), c);
+      return tag(name, render($.text(lay.text, font), poseAt(s, tm, c, t), c));
     }
     var n = lay.units.length;
     var st = (s.stagger > 0 ? Number(s.stagger) : lay.mode === "letters" ? Math.min(0.045, 0.6 / n) : lay.mode === "words" ? Math.min(0.1, 0.9 / n) : 0.14) / speed;
@@ -638,9 +612,6 @@ function motion($, t) {
         shown = pool.charAt(Math.floor(mmHash(i * 7.7 + Math.floor(t * 18) * 1.9 + vseed) * pool.length));
       }
       if (t >= ut.at) lastShown = u;
-      // The sound trace: typing and scrambles once for the whole text, else the first unit with its move and every other one a tick.
-      if (behave === "type" || behave === "scramble") { if (i === 0) note(s, tm, c2, lay.text); }
-      else if (rk === 0) note(s, ut, c2, u.text); else if (typeof $.bump === "function") $.bump(t, ut.at);
       out += render(draw(shown, u.x, u), poseAt(s, ut, c2, t), c2);
     });
     var typed = tm.at + n * (s.stagger > 0 ? Number(s.stagger) : 0.055) / speed;
@@ -648,7 +619,7 @@ function motion($, t) {
       var blink = Math.floor(t * 2.2) % 2 === 0 || t < typed + 0.2;
       if (blink) out += '<rect x="' + mmNum(lastShown.x + lastShown.w + 4 * K, 2) + '" y="' + mmNum(lastShown.y + lastShown.h * 0.06, 2) + '" width="' + mmNum(Math.max(2, lastShown.h * 0.07), 2) + '" height="' + mmNum(lastShown.h * 0.9, 2) + '" fill="' + (font.fill || $.c.fg) + '"/>';
     }
-    return out;
+    return tag(name, out);
   };
 
   return api;
@@ -749,6 +720,8 @@ export interface MotionSpec {
   /** Seconds between units. */
   stagger?: number;
   outStagger?: number;
+  /** Where the part sits, moved from where the item puts it: px at 1080, the whole time (what dragging a part in an editor sets). */
+  offset?: { x?: number; y?: number };
 }
 
 /** Per part, and "*" for every part. */
@@ -822,6 +795,11 @@ export function normalizeMotion(cfg: { parts?: MotionInput; mood?: unknown; seed
         if ((ORDERS as readonly string[]).includes(String(v))) s.order = String(v);
         else warnings.push(`${part}.order: "${String(v)}" is not one of ${ORDERS.join(", ")}`);
       } else if (k === "blur") s.blur = v === true || /^(1|true|yes|on)$/i.test(String(v));
+      else if (k === "offset") {
+        const o = readOffset(v);
+        if (o) s.offset = o;
+        else warnings.push(`${part}.offset: give { x, y } in px at 1080 (or "x,y")`);
+      }
       else if ((NUMBER_FIELDS as readonly string[]).includes(k)) {
         const n = Number(v);
         if (Number.isFinite(n)) (s as Record<string, number>)[k] = n;
@@ -851,6 +829,17 @@ export function normalizeMotion(cfg: { parts?: MotionInput; mood?: unknown; seed
   }
   if (Object.keys(partsOut).length) out.parts = partsOut;
   return { motion: out, warnings };
+}
+
+/** An offset as { x, y }, [x, y] or "x,y" (px at 1080) → { x, y }, or null when it is none of those. */
+function readOffset(v: unknown): { x: number; y: number } | null {
+  let x: unknown, y: unknown;
+  if (typeof v === "string") [x, y] = v.split(/\s*[, ]\s*/).filter(Boolean);
+  else if (Array.isArray(v)) [x, y] = v;
+  else if (v && typeof v === "object") ({ x, y } = v as { x?: unknown; y?: unknown });
+  else return null;
+  const nx = x === undefined || x === null || x === "" ? 0 : Number(x), ny = y === undefined || y === null || y === "" ? 0 : Number(y);
+  return Number.isFinite(nx) && Number.isFinite(ny) ? { x: Math.round(nx * 100) / 100, y: Math.round(ny * 100) / 100 } : null;
 }
 
 /** "name.in=pop", "in=pop" (every part), "*.ease=bouncy", or a JSON object → overrides. */

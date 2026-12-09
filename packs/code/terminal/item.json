@@ -49,7 +49,7 @@
           "out": "added 1 package in 2s"
         },
         {
-          "cmd": "volito render launch.json --sound",
+          "cmd": "volito render launch.json --audio music.mp3",
           "out": "4 scenes, 19.2 s; done: launch.mp4 written"
         },
         {

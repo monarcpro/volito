@@ -23,8 +23,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
-
-function sound($) {
-  const ws = captionWords($, $.data, $.beat("in", 0.05));
-  return $.data.ticks ? ws.map(function (w) { return { at: w.s, kind: "stamp", level: 0.5 }; }) : [];
-}

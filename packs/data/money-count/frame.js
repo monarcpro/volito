@@ -21,9 +21,3 @@ function frame(t, $) {
   if (p.label) s += M.text("label", Object.assign({ at: tin, in: "fade", dur: 0.4 }, lf, { x: W / 2, y: cy - f.size * 0.62 - lf.size, anchor: "middle", fill: c.mute }), String(p.label).toUpperCase());
   return s + M.part("figure", { at: tin + 0.15, in: "rise", distance: 30, out: "fade", box: { x: W / 2 - $.measure(full, f) / 2, y: cy - f.size / 2, w: $.measure(full, f), h: f.size } }, $.g({ transform: $.tf({ s: 1 + 0.07 * hit, ox: W / 2, oy: cy }) }, $.text(fmt(v), Object.assign({}, f, { x: W / 2 - $.measure(full, f) / 2, y: midY($, f, cy), fill: col }))));
 }
-function sound($) {
-  const tin = $.beat("in", 0.15), t0 = tin + 0.4, t1 = t0 + Number($.data.seconds), cues = [];
-  for (let i = 0; i < 14; i++) cues.push({ at: t0 + (1 - Math.pow(1 - i / 14, 2)) * (t1 - t0), kind: "tick", level: 0.5 + i * 0.03, pitch: i });
-  cues.push({ at: t1, kind: "ding", note: "E6", level: 0.9 }, { at: t1 + 0.02, kind: "shimmer", dur: 1.1, level: 0.6 }, { at: t1, kind: "sub", level: 0.5 });
-  return { cues: cues, auto: false };
-}

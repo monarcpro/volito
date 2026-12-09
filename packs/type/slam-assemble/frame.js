@@ -27,7 +27,3 @@ function frame(t, $) {
   if (sub) s += M.text("sub", Object.assign({ at: land + 0.25, "in": "rise", distance: 18, dur: 0.6, out: "fade" }, sf, { x: W / 2, y: y0 + bh + g, anchor: "middle", fill: c.mute }), sub);
   return s;
 }
-function sound($) {
-  const tin = $.beat("in", 0.3), tS = Math.max(tin + 0.3, $.beat("slam", $.data.slamAt));
-  return { cues: [{ at: tS - 0.5, kind: "riser", dur: 0.75, level: 0.7 }, { at: tS + 0.3, kind: "stamp", level: 1 }, { at: tS + 0.34, kind: "sub", level: 0.7 }] };
-}

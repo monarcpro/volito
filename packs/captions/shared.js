@@ -206,13 +206,6 @@ function settle(x) {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
-/** A tick on every word as it is said, a pop on an accent. */
-function wordCues(ws) {
-  return ws.map(function (w, i) {
-    return w.accent ? { at: w.s, kind: "pop", level: 0.75 } : { at: w.s, kind: "tick", level: 0.6, pitch: (i % 3) - 1 };
-  });
-}
-
 /** The size multiplier for a `size` prop. */
 function sizeOf(size) {
   return { small: 0.82, medium: 1, large: 1.22, huge: 1.45 }[size] || 1;

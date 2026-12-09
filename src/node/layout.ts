@@ -902,14 +902,16 @@ export function auditProgram(src: FrameSource, opts: { frames?: number; allow?: 
   const want = Math.max(2, opts.frames ?? 3);
   const picked: Array<{ t: number; f: ProgramFrame; still: boolean }> = [];
   const seen = new Set<string>();
+  // Footage playing behind still text leaves the frame still: its source time is not what moves on the page.
+  const calm = (svg: string) => (svg.includes("data-volito-t") ? svg.replace(/ data-volito-t="[^"]*"/g, "") : svg);
   // Late first: what a viewer is left looking at matters most (just before an exit would start).
   for (const t0 of [d - 0.7, d * 0.72, d * 0.55, d * 0.4, d * 0.28]) {
     if (picked.length >= want) break;
     const t = Math.max(0, Math.min(d - 0.05, t0));
     const f = src.frame(t);
-    if (!f.svg.replace(/\s+/g, "") || seen.has(f.svg)) continue;
-    seen.add(f.svg);
-    picked.push({ t, f, still: src.frame(Math.min(d, t + 0.045)).svg === f.svg });
+    if (!f.svg.replace(/\s+/g, "") || seen.has(calm(f.svg))) continue;
+    seen.add(calm(f.svg));
+    picked.push({ t, f, still: calm(src.frame(Math.min(d, t + 0.045)).svg) === calm(f.svg) });
   }
   const per: LayoutFinding[][] = [];
   for (const p of picked) {

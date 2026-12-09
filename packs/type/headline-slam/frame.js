@@ -20,12 +20,9 @@ function frame(t, $) {
   lay.units.forEach(function (u, i) { m += $.text(u.text, Object.assign({}, f, { x: u.x, y: u.y, fill: ws[i] && ws[i].marked ? ink : c.fg })); });
   let g1 = '<g opacity="' + $.fx(op) + '" transform="translate(' + $.fx(jolt[0] * k) + " " + $.fx(jolt[1] * k - up * H * 0.7) + ") " + $.tf({ s: sc, ox: W / 2, oy: cy }) + '">' + m + "</g>";
   if (t < land && e < 0.98) { const id = $.uid("hs"); $.def('<filter id="' + id + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><feGaussianBlur stdDeviation="' + $.fx(22 * k * (1 - e)) + '"/></filter>'); g1 = '<g filter="url(#' + id + ')">' + g1 + "</g>"; }
-  s += g1 + $.flash(t, land, { color: c.fg, a: 0.22 });
+  // The headline's slam is drawn here, so its part adds no motion of its own until a spec gives it some.
+  s += M.part("headline", { "in": "none", out: "none", vary: false, box: lay.box }, g1) + $.flash(t, land, { color: c.fg, a: 0.22 });
   $.shake(t, land, 22);
   if (sub) s += M.text("sub", Object.assign({ at: land + 0.35, "in": "rise", distance: 18, dur: 0.55, out: "fade", outDur: 0.2 }, sf, { x: W / 2, y: y0 + bh + g, anchor: "middle", fill: c.mute }), sub);
   return s;
-}
-function sound($) {
-  const tin = $.beat("in", 0.25);
-  return { cues: [{ at: tin - 0.2, kind: "whoosh", dur: 0.4, level: 0.8 }, { at: tin + 0.2, kind: "stamp", level: 1.1 }, { at: tin + 0.22, kind: "sub", level: 0.8 }, { at: $.beat("out", -0.4), kind: "whoosh", dur: 0.35, level: 0.7 }] };
 }

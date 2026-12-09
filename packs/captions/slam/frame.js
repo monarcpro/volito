@@ -30,8 +30,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.18, outDur: 0.16, vary: false }, s);
 }
-
-function sound($) {
-  const p = $.data, ws = captionWords($, p, $.beat("in", 0.05));
-  return ws.map(function (w, i) { return { at: w.s - 0.06, kind: "whoosh", level: 0.4, pitch: (i % 2) * 3, dur: 0.22 }; });
-}

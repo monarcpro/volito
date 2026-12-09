@@ -44,8 +44,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
-
-function sound($) {
-  const ws = captionWords($, $.data, $.beat("in", 0.05));
-  return phrases(ws, 30, 12).map(function (g, i) { return { at: g[0].s - 0.05, kind: i % 2 ? "ding" : "pop", level: 0.45 }; });
-}

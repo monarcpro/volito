@@ -27,6 +27,7 @@ import { type GlyphTable, GLYPH_CHARS, glyphLibrary, glyphsFor } from "./glyphs.
 import { type MotionInput, MOTION_KIT_CODE, normalizeMotion } from "./kit.js";
 import { type StateDef, parseStates, parseTriggers, resolveState } from "./player/states.js";
 import { MOTION_3D_CODE } from "./three.js";
+import { type MediaInfo, MEDIA_LIMIT, mediaData } from "./media.js";
 
 export const MOTION_FORMAT = 1;
 
@@ -452,8 +453,17 @@ export interface BuildOptions {
   cues?: CaptionCue[];
   /** Named moments, overriding the item's. */
   beats?: Record<string, number>;
-  /** Image props as data: URLs, by prop name (the caller loads the files). */
+  /**
+   * The graphic's media by name: pictures as data: URLs (image props by their prop name). In Node a render also takes
+   * footage, audio and .cube LUTs here, as files or URLs (see RenderOptions.media); the host reads and measures them.
+   */
   media?: Record<string, string>;
+  /**
+   * What each piece of media is (kind, size, length, frame rate, sound, alpha), as the host measured it. With it a
+   * program's $.image draws through the host and $.video / $.audio / $.mediaInfo know the media; without it,
+   * pictures are drawn inline from `media` as before.
+   */
+  mediaInfo?: Record<string, MediaInfo>;
   /** How each part moves: { "*": {…every part}, name: { in: "pop", ease: "bouncy", … } } (see MOVES). */
   motion?: MotionInput;
   /** A choreography mood (energetic, elegant, playful, cinematic, glitchy, minimal, retro, kinetic). */
@@ -570,7 +580,10 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
   }
   // Pictures given by name that are not props (a program someone wrote has none) pass through as they are.
   for (const [name, url] of Object.entries(opts.media ?? {})) if (!(name in item.props) && url) media[name] = url;
-  if (Object.keys(media).length > PROGRAM_LIMITS.media) warnings.push(`${Object.keys(media).length} pictures: a graphic takes ${PROGRAM_LIMITS.media}, the rest are dropped`);
+  if (Object.keys(media).length > MEDIA_LIMIT) warnings.push(`${Object.keys(media).length} pieces of media: a graphic takes ${MEDIA_LIMIT}`);
+  // A program written for 0.9 and before may still design its sound; nothing calls it now.
+  if (/\bfunction\s+sound\s*\(/.test(item.code)) warnings.push("function sound($) is no longer called: Volito stopped synthesising sound in 0.10 — play real audio with $.audio(name) or give the graphic a soundtrack");
+  const info = opts.mediaInfo && Object.keys(opts.mediaInfo).length ? mediaData(opts.mediaInfo) : undefined;
   const program = normalizeProgram(
     {
       code: item.code,
@@ -579,10 +592,10 @@ export function buildProgram(item: MotionItem, opts: BuildOptions = {}): BuiltPr
       fonts: item.fonts ?? [],
       style,
       palette: stylePalette(style),
-      data: { ...props, ...(Object.keys(mo.motion).length ? { __motion: mo.motion } : {}), ...(cues ? { __cues: cues } : {}), ...(opts.bare ? { __bare: true } : {}) },
+      data: { ...props, ...(Object.keys(mo.motion).length ? { __motion: mo.motion } : {}), ...(cues ? { __cues: cues } : {}), ...(opts.bare ? { __bare: true } : {}), ...(info ? { __media: info } : {}) },
       ...(opts.words?.length ? { words: opts.words } : {}),
       ...(Object.keys(beats).length ? { beats } : {}),
-      ...(Object.keys(media).length ? { media: Object.keys(media) } : {}),
+      ...(Object.keys(media).length ? { media: Object.keys(media).slice(0, PROGRAM_LIMITS.media) } : {}),
       ...(item.holdFromEnd !== undefined ? { holdAfter: Math.max(0, duration - item.holdFromEnd) } : {}),
       brief: item.description,
       author: `Volito · ${item.ref}`,

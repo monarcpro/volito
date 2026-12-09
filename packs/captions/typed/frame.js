@@ -34,8 +34,3 @@ function frame(t, $) {
   if (p.ground !== "box") s = $.g({ extra: capShadow($) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
-
-function sound($) {
-  const ws = captionWords($, $.data, $.beat("in", 0.05));
-  return $.data.ticks ? ws.map(function (w) { return { at: w.s, kind: "type", level: 0.55 }; }) : [];
-}

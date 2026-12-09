@@ -12,6 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { delimiter, dirname, join } from "node:path";
 import { probeFfmpeg, ffmpegPath } from "./ffmpeg.js";
 import { packageRoot, packageVersion } from "./paths.js";
+import { MEANING_MODEL, meaningStatus } from "./meaning-model.js";
 
 export const AGENTS = ["claude", "cursor", "vscode", "codex"] as const;
 export type AgentId = (typeof AGENTS)[number];
@@ -187,6 +188,13 @@ export function runDoctor(cwd: string, onPath: (bin: string) => boolean = binOnP
   const fonts = join(packageRoot(), "fonts");
   const faces = existsSync(fonts) ? readdirSync(fonts).filter((f) => f.endsWith(".ttf")).length : 0;
   checks.push({ name: "Fonts", ok: faces > 0, detail: `${faces} bundled faces` });
+  const meaning = meaningStatus();
+  checks.push({
+    name: "Meaning search",
+    ok: meaning.installed,
+    detail: meaning.installed ? `on (${MEANING_MODEL.name}, on this machine)` : meaning.consent === "no" ? "off — you said no to its download; search is by word match" : "off — search is by word match",
+    fix: meaning.installed || meaning.consent === "no" ? undefined : `optional: volito search --on-device (a one-time ${Math.round(meaning.bytes / 1e6)} MB download, asked first)`,
+  });
 
   const agents = detectAgents(cwd, onPath);
   for (const agent of AGENTS) {

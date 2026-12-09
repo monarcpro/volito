@@ -1,9 +1,9 @@
 {
   "id": "volito-intro",
   "name": "Volito intro",
-  "description": "The Volito intro, 1:1, with its own sound design: a sentence lands word by word, the mark assembles out of its three shapes and blows up into a cobalt field, the extruded wordmark swings in under a light sweep, and the lockup types itself onto paper. Every sound is synthesised by Volito from the same beats.",
+  "description": "The Volito intro, 1:1: a sentence lands word by word, the mark assembles out of its three shapes and blows up into a cobalt field, the extruded wordmark swings in under a light sweep, and the lockup types itself onto paper.",
   "category": "logo",
-  "tags": ["volito", "intro", "logo", "sting", "brand", "sound", "3d"],
+  "tags": ["volito", "intro", "logo", "sting", "brand", "3d"],
   "placement": "full",
   "libs": ["3d"],
   "style": "cobalt",

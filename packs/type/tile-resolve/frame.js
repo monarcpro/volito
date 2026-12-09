@@ -26,4 +26,3 @@ function frame(t, $) {
   if (sub) s += M.text("sub", Object.assign({ at: tin + 2.2, "in": "rise", distance: 18, dur: 0.6, out: "fade" }, sf, { x: W / 2, y: capTopY($, sf, y0 + cap + g), anchor: "middle", fill: c.mute }), sub);
   return s;
 }
-function sound($) { const tin = $.beat("in", 0.3); return { cues: [{ at: tin, kind: "zap", dur: 0.6, level: 0.5 }, { at: tin + 0.7, kind: "type", dur: 1.3, level: 0.6 }, { at: tin + 2.05, kind: "hit", level: 0.8 }] }; }

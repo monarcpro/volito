@@ -56,7 +56,8 @@ describe("Graphic spec", () => {
     const dir = folder();
     writeFileSync(join(dir, "DESIGN.md"), "---\nname: acme\ncolors: { accent: \"#FF5A1F\" }\n---\n# Acme\n");
     writeFileSync(join(dir, "words.json"), JSON.stringify([{ w: "Hello", s: 10.2, e: 10.5 }]));
-    const spec = { volito: 1 as const, item: "lower-third", props: { name: "Ada" }, style: "DESIGN.md", words: "words.json", offset: 10, aspect: "1:1", mood: "playful" as const, seed: 3, sound: { bed: "Dm" } };
+    for (const f of ["clip.mp4", "bed.wav"]) writeFileSync(join(dir, f), "");
+    const spec = { volito: 1 as const, item: "lower-third", props: { name: "Ada" }, style: "DESIGN.md", words: "words.json", offset: 10, aspect: "1:1", mood: "playful" as const, seed: 3, media: { clip: "clip.mp4", music: "https://example.com/m.mp3" }, audio: ["music", { src: "bed.wav", volume: 0.4, loop: true }], mute: false, duration: "clip" };
     expect(validateSpec(spec, { dir }).ok).toBe(true);
     const loaded = { spec, dir };
     const opts = specToOptions(loaded, itemOfSpec(loaded));
@@ -64,8 +65,12 @@ describe("Graphic spec", () => {
     expect(String(opts.style)).toMatch(/name: acme/);
     expect(opts.words?.[0]?.s).toBeCloseTo(0.2);
     expect(opts.aspect).toBe("1:1");
-    expect(opts.sound).toBe(true);
-    expect(opts.bed).toBe("Dm");
+    // Media and soundtracks are placed beside the spec (a URL and a media name stay as they are), every soundtrack as
+    // { src, … }; the length is the clip's.
+    expect(opts.media).toEqual({ clip: join(dir, "clip.mp4"), music: "https://example.com/m.mp3" });
+    expect(opts.audio).toEqual([{ src: "music" }, { src: join(dir, "bed.wav"), volume: 0.4, loop: true }]);
+    expect(opts.durationFrom).toBe("clip");
+    expect(opts.duration).toBeUndefined();
   });
 
   it("runs a program from a file next to the spec", () => {

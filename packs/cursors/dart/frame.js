@@ -24,4 +24,3 @@ function frame(t, $) {
   if (t >= tB) $.pop(t, tB);
   return M.part("dart", { "in": "none", out: "fade" }, s);
 }
-function sound($) { const tin = $.beat("in", 0.15); return { cues: [{ at: tin, kind: "whoosh", dur: 0.6, pan: -0.5 }, { at: tin + 0.7, kind: "click" }, { at: tin + 1.1, kind: "whoosh", dur: 0.5 }, { at: tin + 1.75, kind: "click" }, { at: tin + 2.25, kind: "whoosh", dur: 0.45, pan: 0.5 }] }; }

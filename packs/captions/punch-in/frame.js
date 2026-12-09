@@ -27,8 +27,3 @@ function frame(t, $) {
   s = $.g({ extra: capShadow($, 100 * $.k) }, s);
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.2, outDur: 0.18, vary: false }, s);
 }
-
-function sound($) {
-  const groups = phrases(captionWords($, $.data, $.beat("in", 0.05)), 22, 5);
-  return groups.map(function (g) { return { at: g[0].s - 0.08, kind: "whoosh", level: 0.4, pitch: 3, dur: 0.3 }; });
-}

@@ -19,6 +19,8 @@ while it holds, may take emphasis hits, and leaves — and every one of those is
   split         text by lines, words or letters · order forward | reverse | center | edges | random · stagger s
   keys          your own keyframes: [{"t":0,"x":-300,"op":0},{"t":0.8,"x":0,"op":1,"ease":"bouncy"}]
                 (t in clip seconds, x/y px at 1080, s scale, r degrees, skx, op, blur) — any path you like
+  offset        where the part sits, moved from where the item puts it: {"x":40,"y":-20} or "40,-20" (px at 1080,
+                the whole time); what dragging a part in an editor sets
 
 Set them per part, or for every part with "*":
   CLI   --motion name.in=typewriter --motion "*.ease=bouncy" --motion plate.out=wipe --motion role.emphasis=pulse@2
@@ -48,7 +50,7 @@ Direction — the director's kit: what a graphic you write is staged with, and h
   Boxes:   D.frame · D.safe (title-safe) · D.wide / D.tall / D.square · D.box(x, y, w, h) · D.pct(x%, y%, w%, h%) · D.inset(b, mx, my)
            D.cols(b, [5, 7], gap) · D.rows(b, 3, gap) (by weight, or n equal) · D.grid(b, cols, rows, gap) · D.place(b, w, h, ax, ay) · D.fit(b, ratio, "contain" | "cover")
            D.union(a, b, …) · D.center(b) → [x, y] · D.lerpBox(a, b, p)
-  Motion:  D.pose({ x, y, s, sx, sy, r, skx, op, blur — each a number or keys —, box + origin | ox, oy (the pivot), clip (a box or keys of boxes), clipR, sound }, ...markup)
+  Motion:  D.pose({ x, y, s, sx, sy, r, skx, op, blur — each a number or keys —, box + origin | ox, oy (the pivot), clip (a box or keys of boxes), clipR }, ...markup)
            D.morph(fromBox, toBox, p, markup, { stretch }) markup drawn at one box carried to another · D.along(points, p, { smooth }) → [x, y, angle°] on a route
            D.curve(points) → path data · D.part(name, {...}, markup) / D.text(name, {...}, str) = the motion kit's parts (every move, mood and seed; --motion reaches them by name)
   Camera:  const cam = D.camera([{ box, pad } | { zoom, center: [x, y] }, { at, box, pad: 0.05, dur: 1.2, ease: "inOut", drift: 0.006, roll }, …]);
@@ -61,7 +63,8 @@ Direction — the director's kit: what a graphic you write is staged with, and h
            D.label(str, { box | x, y, anchor, size }) → { m, box } · D.copy(str, { box, size, lines, align }) → { m, box, draw({ at }) }
            D.count(to, at, dur, { from, dec, prefix, suffix }) · D.typed(str, at, cps) · D.typedEnd(str, at, cps) · D.caret(x, y, h)
   Screen:  D.window(box, { title | url, r, fill }) → { m, body, bar, box } · D.card(box, { r, fill, stroke, shadow }) · D.clip(box, r, ...markup)
-           D.image(name, box, { r, fit }) (a picture given as --image name=path, or in the spec's "images") · D.logo(name, box) · D.tick(at, cx, cy, size) · D.tickBadge(at, cx, cy, r)
+           D.image(name, box, o) · D.video(name, box, o) · D.audio(name, o) — media given by name (--media name=path, or the spec's "media"),
+             on the scene's clock; o is what $.image / $.video / $.audio take (volito api: Media). D.logo(name, box) · D.tick(at, cx, cy, size) · D.tickBadge(at, cx, cy, r)
            D.cursor([{ at, to: [x, y] }, { at, to: box, press: true, dur }], { scale, hideAt }) → { m, x, y } — it reaches each stop AT its time
            D.ui.field(box, { placeholder, text, typed: at, cps, send, pressAt, focus, wrap }) → { m, button, end }
            D.ui.bubble(str, { x, y, maxW, side: "left" | "right", typed, size }) → { m, box } · D.ui.toast(str, x, y, { detail, tickAt | icon }) → { m, box }
@@ -75,7 +78,7 @@ Direction — the director's kit: what a graphic you write is staged with, and h
              or your own (p, going, coming) => markup. It plays over the scene's first moments while the one before holds its last frame, so
              the piece is as long as its scenes together: leave --duration out and it is read from them.
            Inside a scene everything is on its own clock: negative times count back from its end, parts hold to the cut (exit: true plays
-             their exits), --beat ask.type=2 moves one scene's named moment, and its motion is heard at the right second of the piece.
+             their exits), --beat ask.type=2 moves one scene's named moment, and footage and audio inside it play from the scene's start.
              $.scene → { id, index, count, start, dur, coming, going }. What you draw outside D.scenes stays through every cut.
            D.mix(how, p, going, coming) is the same change between any two pieces of markup inside a scene.
            Transitions: ${CUT_KINDS.join(", ")}
@@ -170,47 +173,82 @@ One country's regions: "us" (50 states and DC, Albers USA, Alaska and Hawaii set
         m.center(region | name) → [x, y] label point · m.project(lon, lat) → [x, y] (cities, routes) · m.box · m.inset · m.credit
   regionFind("us", "CA") → a region · regionTiles() → [{code, name, col, row}] the states as equal tiles (odd rows half a step right)`;
 
-/** Sound design: what a program may return from sound($), and what --sound does to a graphic that returns none. */
-export const SOUND_GUIDE = `Sound: every graphic can carry its own
+/** Footage, pictures and audio in a graphic — what `volito api` and the MCP motion_api tool print after the libraries. */
+export const MEDIA_GUIDE = `Media: footage, pictures and audio — graded, cut out, with effects
 
-A render with --sound (API: sound: true, MCP: sound) gets a stereo track synthesised by Volito itself — no
-samples, no files to find — muxed into the .mp4 / .mov / .webm (PNG frames and GIF carry none; --sound-out
-file.wav writes the track alone, for an editor's timeline). Two sources, both deterministic:
+A graphic draws media it is given by name: --media clip=talk.mp4 (repeat it), "media" in a spec, or media in the
+Node API (render(item, { media: { clip: "talk.mp4" } })). Pictures (PNG, JPEG, WebP, GIF, SVG, and what FFmpeg
+reads), footage (MP4, MOV, WebM, MKV; ProRes 4444 and WebM keep their alpha), audio (WAV, MP3, AAC, M4A, FLAC, OGG,
+Opus) and colour LUTs (.cube). Files, URLs or data: URLs. A frame stays a pure function of t: footage is decoded
+frame-exact for the frame asked for, and a render mixes the sound every frame asked for.
 
-  1. The graphic's own motion. Every part's move leaves a mark the sound design reads: a spring pops, a move
-     across the frame whooshes (louder the further it travels), a slam hits, letters tick, a typewriter types,
-     a glitch zaps, a burst sparkles. Items nobody wrote sound for sound right out of the box.
-  2. A program's sound($). Beside frame(t, $) a program may define
+  $.mediaInfo(name) → { kind: "image" | "video" | "audio" | "lut", width, height, duration, fps, audio, alpha } or null
+  $.image(name, x, y, w, h, o)   a picture in a box
+  $.video(name, x, y, w, h, o)   footage in a box at this frame, and its sound
+  $.audio(name, o)               sound alone (returns ""; it plays in the render)
+  $.layer(o, ...markup)          any markup with a grade, effects or a key (o.box the region, the canvas by default; o.op, o.blend)
+  D.image / D.video / D.audio    the same, placed in a box of the director's kit, on the scene's clock inside D.scenes
 
-       function sound($) {
-         return {
-           cues: [
-             { at: 0.2, kind: "riser", dur: 1.1 },               // seconds into the clip; -1 counts from the end
-             { at: $.beat("in", 1.3), kind: "hit", level: 1.1 },  // lands with the motion: use the same times
-             { at: 1.5, kind: "shimmer", dur: 1.2, pan: 0.3 },
-             { at: 2.0, kind: "ding", note: "A5", level: 0.6 },
-           ],
-           bed: { key: "D", mode: "minor", from: 0.8, to: -0.4, level: 0.5, tone: 0.4 },  // a pad under it all (true, "Dm", or none)
-           auto: false,      // true adds the cues read from the motion on top (the default only when no cues are given)
-           level: 1,         // master, 0–2
-           room: 0.25,       // the reverb, 0 dry … 1 wet
-         };
-       }
+Time (video and audio; on the scene's clock inside D.scenes, else the graphic's)
+  from: 2         starts playing 2 s in. Before that a video shows its first frame, silent: draw it when it should be seen
+  start: 1.5      from 1.5 s into the source · end: 6 stops there (a video holds the frame before 6 s) · loop: true goes round
+  rate: 2         twice as fast (0.0625–16; sound keeps its pitch) · reverse: true · until: 8 stops at 8 s on the clock
+  time: 3.2       the source's frame at 3.2 s outright: a still, or a remap of your own (time: 1 + t * 0.25); silent
+  Footage plays on through a D.scenes transition: the going scene's video keeps moving while the next one comes in.
+Sound (video and audio)
+  volume: 0.8 (0–4), or a function of the seconds it has played: volume: (s) => Math.min(1, s / 2) · muted: true
+  fadeIn: 0.5 · fadeOut: 1 (before its end, or its until) · pitch: -3 (semitones)
+  A render mixes it all sample-exact (a loop joins seamlessly) into MP4, MOV and WebM (not GIF or PNG frames), held
+  under full scale by a limiter only when it would clip. Soundtracks under the whole graphic: --audio music.mp3
+  (--audio-volume, --audio-fade, --audio-start, --audio-loop) or "audio": [{ "src": "music.mp3", "volume": 0.6,
+  "fadeOut": 2, "loop": true }] in a spec. --audio-out mix.wav writes the mix alone · --mute renders silent.
+  --duration clip (a media name) makes the graphic as long as that footage or audio.
+Placing (image, video)
+  fit: "cover" (default) | "contain" | "fill" · focus: [0.5, 0.3] (what stays in view when cropped) · zoom: 1.2 (in
+  from the focus — animate it for a push-in) · flip: "x" | "y" · r: 24 (corners) · op · blend: "multiply" | "screen"
+  | "overlay" | … · quality: 2 (decoded sharper than its box, for a close zoom)
+Colour (image, video, layer): grade: "teal-orange", or { preset, ...any of these } — one filter, no extra pass
+  presets: teal-orange, warm, cool, film, vintage, noir, mono, sepia, bleach, vivid, matte, night, sunset, neon, brand
+  exposure (stops) · temperature, tint (−1…1) · contrast, saturation, vibrance (−1…1) · hue (degrees) · brightness
+  shadows, highlights, blacks, whites, fade · levels: { in: [0.04, 0.96], gamma: 1.1, out: [0, 1] }
+  lift / gamma / gain: [r, g, b] · curves: { master: [[0, 0], [0.25, 0.2], [0.75, 0.82], [1, 1]], r, g, b }
+  mixer: 3×3 · sepia, mono, invert (0–1) · keep: "red" or { hue: "red" | 0 | "#d02b2b", range: 30, softness: 1 } greys
+  every colour but those within range degrees of that hue
+  duotone: [shadowHex, lightHex] · amount: 0.6 (how much of the grade; 1 is all of it)
+  lut: "name" (a .cube given as media; lutMix: 0.7) — pictures and footage
+Effects (image, video, layer): fx: "grain", or a list in order: ["blur(6)", "vignette"], [{ type: "bloom", amount: 0.8 }]
+  blur (px) · sharpen · bloom / glow · grain / noise (moves every frame) · rgbSplit / chroma (px) · glitch · halftone
+  (dot px) · dither · posterize (levels) · pixelate (block px) · vignette · scanlines · wash
+Cutting out (image, video)
+  cutout: true         the subject lifted off its background (Apple Vision, on macOS: people, animals, things;
+                       VOLITO_CUTOUT=person for people only) · cutout: "background" everything but the subject
+                       feather: 2 (px) · choke: 0.3 (pulls the edge in; negative spreads it)
+  key: "green" | "blue" | "#2bd14a" | { color, threshold: 0.08, softness: 0.16, spill: 1 }   a coloured screen
+  matte: "name"        another picture's or footage's light says what shows (its alpha, when it has one);
+                       { src: "name", invert, choke, feather }
+  Anywhere: volito cutout talk.mp4 → talk-cutout.mov (ProRes 4444 with alpha, its sound kept) · --matte writes the
+  matte (.mp4) · --key green keys a screen. The matte is then matte: "name" on any machine.
+In the browser (volito/browser, <volito-player>)
+  The same program plays with the same media: new MotionPlayer(item, { media: { clip: "talk.mp4" | aFile }, audio,
+  durationFrom: "clip" }), or a spec's media and audio on the element. Pictures and paused footage are the frame a
+  render draws; playing footage runs along with the clock, and the sound plays live (muted, volume). Grades, LUTs,
+  effects, key and matte are the render's. A media URL on another site needs CORS (Access-Control-Allow-Origin).
+  What a page cannot do: find the subject (cutout: true shows what is under it, so cut it out once with volito
+  cutout and give the matte), play sound backwards or pitched (silent / at its own pitch).
 
-     It runs once with $ at t = 0, so $.dur, $.beat(name), $.at(word), $.data and $.words are all there — time
-     the sound off the same beats the picture uses. Returning just an array of cues is fine too.
-
-Cues: { at, kind, dur, level (0–2, 1 = the kind's own), pitch (semitones), note ("A4", tone/chord/ding), pan (-1…1), seed }
-Kinds: whoosh (air past, dur .45) · hit (impact) · stamp (heavy slam) · pop (bubble) · tick (tiny click) · click (UI)
-       riser (climbs into a moment, dur 1) · fall (downlifter, dur .8) · sub (low drop) · shimmer (sparkle, dur 1.2)
-       ding (bell) · swell (soft air, dur .8) · zap (glitch, dur .28) · type (keys for dur) · scratch (pencil for dur)
-       tone (a note for dur) · chord (the bed's chord for dur)
-The bed steps back under every hit, stamp, sub and pop and comes back on its own. Keep a graphic's sound honest:
-one riser into its biggest moment, a hit or a sub when it lands, ticks for the small things, silence between.
-
-CLI   volito render <item> --sound [--bed Dm] [--sound-level 1.2] [--sound-out track.wav]
-      volito sound <item> --out track.wav     the track alone, with its cue list
-API   renderVideo(item, { sound: true, bed: "Dm" })  ·  renderSoundFile(item, { out: "track.wav" })`;
+Examples
+  // A title behind the speaker: the footage, the words, then the same footage cut out over them.
+  function frame(t, $) {
+    const v = { grade: "teal-orange", zoom: 1 + t * 0.01, focus: [0.5, 0.35] };
+    return $.video("talk", 0, 0, $.W, $.H, v)
+      + $.text("BUILD", { x: $.W / 2, y: $.H * 0.3, size: 360, weight: 900, anchor: "middle", fill: $.c.accent })
+      + $.video("talk", 0, 0, $.W, $.H, { ...v, cutout: true, muted: true });
+  }
+  // A picture in a card with a look, and a soundtrack that fades out with the graphic.
+  function frame(t, $) {
+    $.audio("music", { volume: 0.5, fadeIn: 1, fadeOut: 2, until: $.dur });
+    return $.image("photo", 120, 120, 840, 1180, { r: 32, grade: "film", fx: ["grain", "vignette"], zoom: 1.05 + 0.03 * t });
+  }`;
 
 /** How Volito items and packs are written — what `volito guide` and the MCP motion_api tool print after the API. */
 export const AUTHORING_GUIDE = `Writing Volito graphics

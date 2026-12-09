@@ -80,11 +80,6 @@
       "max": 2,
       "step": 0.01
     },
-    "ticks": {
-      "type": "boolean",
-      "label": "Sound on every word",
-      "default": false
-    },
     "stripes": {
       "type": "choice",
       "label": "Stripes",

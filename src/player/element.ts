@@ -9,7 +9,8 @@
  * It starts when it comes near the screen (loading="eager" to start at once), pauses off screen
  * and in a hidden tab, and does not autoplay for readers who prefer reduced motion.
  */
-import { CDN_BASE, type MotionPlayer, type PlayerOptions, createPlayer, customItem, findItem, loadRegistry } from "../browser/index.js";
+import { CDN_BASE, type AudioTrack, type MediaInput, type MotionPlayer, type PartDraft, type PlayerBuildOptions, type PlayerOptions, createPlayer, customItem, findItem, loadRegistry } from "../browser/index.js";
+import { hiddenIn, hitFontName, hitFonts, inertFrame } from "./hits.js";
 import { normalizeWords } from "../words.js";
 import { type BuildOptions, type MotionItem, type StyleInput, type StyleOverrides, parseAspect } from "../pack.js";
 import { advance, aspectSize, canvasSize, formatTime, groundOf, numberAttr, parseAspects, parseBeats, parseJsonObject, parseMotionAttr, playRange } from "./attrs.js";
@@ -30,7 +31,8 @@ export interface PlayerSpec {
   style?: string;
   colors?: StyleOverrides;
   aspect?: string;
-  duration?: number;
+  /** Seconds, or the name of a piece of media to be as long as. */
+  duration?: number | string;
   fps?: number;
   background?: string;
   words?: Array<{ w: string; s: number; e: number }> | string;
@@ -40,7 +42,22 @@ export interface PlayerSpec {
   mood?: string;
   seed?: number;
   speed?: number;
+  /** The graphic's media by name: pictures, footage, audio, .cube LUTs (URLs, relative to the page; or Files). */
+  media?: Record<string, MediaInput>;
+  /** Pictures by name (older specs): the same as media. */
+  images?: Record<string, string>;
+  /** Sound under the whole graphic: URLs or media names, or tracks with their level and timing. */
+  audio?: Array<string | AudioTrack>;
+  /** Play no sound. */
+  mute?: boolean;
   [field: string]: unknown;
+}
+
+/** A named part found at a point (partAt): its name, and the point in the graphic's own pixels. */
+export interface PartHit {
+  part: string;
+  x: number;
+  y: number;
 }
 
 /** Events a <volito-player> fires. None bubbles, like a media element's. */
@@ -66,7 +83,7 @@ export interface VolitoPlayerEventMap {
 
 // Attributes that change what is built (a reload of the program) and those that only change the UI.
 const BUILD_ATTRS = ["props", "brand", "accent", "accent2", "ink", "paper", "mode", "duration", "fps", "speed", "mood", "seed", "motion", "beats", "background"];
-const UI_ATTRS = ["aspects", "controls", "loop", "playback-rate", "range-start", "range-end", "poster", "posters", "ground", "resolution", "autoplay"];
+const UI_ATTRS = ["aspects", "controls", "loop", "playback-rate", "range-start", "range-end", "poster", "posters", "ground", "resolution", "autoplay", "muted", "volume"];
 
 const Base = (typeof HTMLElement === "undefined" ? class {} : HTMLElement) as typeof HTMLElement;
 
@@ -84,6 +101,8 @@ export class VolitoPlayer extends Base {
     frame: HTMLElement;
     poster: HTMLImageElement;
     canvas: HTMLCanvasElement;
+    hits: HTMLElement;
+    picks: HTMLElement;
     status: HTMLElement;
     controls: HTMLElement;
     play: HTMLButtonElement;
@@ -100,7 +119,7 @@ export class VolitoPlayer extends Base {
   private jsProps: Record<string, unknown> | undefined;
   private jsBrand: StyleInput = undefined;
   private jsProgram: string | null = null;
-  private extra: Partial<BuildOptions> = {};
+  private extra: Partial<PlayerBuildOptions> = {};
   private warn: string[] = [];
 
   // The clock: `t` is the time shown; while playing it runs from `anchorT` at `anchorWall`.
@@ -129,6 +148,11 @@ export class VolitoPlayer extends Base {
   private triggers: StateTrigger[] = [];
   private readonly bound = new Map<string, (e: Event) => void>();
 
+  // Editing on the canvas: the parts outlined, and the frame the hit layer was built from.
+  private picked: string[] = [];
+  private hitFor: { svg: string; width: number; height: number } | null = null;
+  private probe: CanvasRenderingContext2D | null = null;
+
   private io: IntersectionObserver | null = null;
   private ro: ResizeObserver | null = null;
   private resizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,6 +170,8 @@ export class VolitoPlayer extends Base {
   <div class="frame" part="frame" data-ground="footage">
     <img class="poster" part="poster" alt="" decoding="async">
     <canvas class="hide" part="canvas" role="img"></canvas>
+    <div class="hits" aria-hidden="true"></div>
+    <div class="picks" aria-hidden="true"></div>
     <div class="status" part="status" role="status" aria-live="polite"></div>
   </div>
 </div>
@@ -161,6 +187,8 @@ export class VolitoPlayer extends Base {
       frame: q(".frame"),
       poster: q(".poster"),
       canvas: q("canvas"),
+      hits: q(".hits"),
+      picks: q(".picks"),
       status: q(".status"),
       controls: q(".controls"),
       play: q(".play"),
@@ -177,7 +205,9 @@ export class VolitoPlayer extends Base {
       if (this.scrubResume) void this.play();
       this.scrubResume = false;
     });
-    this.el.frame.addEventListener("click", () => {
+    this.el.frame.addEventListener("click", (e) => {
+      // An editor that handles the click itself (selecting a part) calls preventDefault() in a capture listener.
+      if (e.defaultPrevented) return;
       if (this.hasAttribute("controls") && this.mp) this.playing ? this.pause() : void this.play();
     });
     this.el.frame.addEventListener("keydown", (e) => this.onKey(e));
@@ -259,13 +289,33 @@ export class VolitoPlayer extends Base {
     }
   }
 
-  /** Anything else a build takes (words, beats, media, motion…), under the attributes. */
-  get options(): Partial<BuildOptions> {
+  /**
+   * Anything else a build takes (words, beats, motion…), under the attributes — and media: { media: { clip: file },
+   * audio: ["/music.mp3"] } (URLs relative to the page, or Files).
+   */
+  get options(): Partial<PlayerBuildOptions> {
     return this.extra;
   }
-  set options(v: Partial<BuildOptions>) {
+  set options(v: Partial<PlayerBuildOptions>) {
     this.extra = v ?? {};
     this.queue("build");
+  }
+
+  /** Whether sound is off (the muted attribute). Sound plays only after the reader has clicked or tapped the page. */
+  get muted(): boolean {
+    return this.hasAttribute("muted");
+  }
+  set muted(v: boolean) {
+    this.toggleAttribute("muted", !!v);
+  }
+
+  /** How loud, 0–1 (the volume attribute; 1). */
+  get volume(): number {
+    const v = numberAttr(this.getAttribute("volume"));
+    return v == null ? 1 : Math.max(0, Math.min(1, v));
+  }
+  set volume(v: number) {
+    this.setAttribute("volume", String(Math.max(0, Math.min(1, Number(v)))));
   }
 
   /** The aspect shown: 16:9, 9:16, 1:1, 4:5 or WIDTHxHEIGHT. */
@@ -314,6 +364,181 @@ export class VolitoPlayer extends Base {
   /** The underlying volito/browser player, once ready. */
   get player(): MotionPlayer | null {
     return this.mp;
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Editing on the canvas: points, parts, drafts, a selection
+  // ------------------------------------------------------------------------------------------
+
+  /** The graphic's own size in px (what part positions and drafts are measured in); null before it loads. */
+  get graphicSize(): { width: number; height: number } | null {
+    const p = this.mp?.program;
+    return p ? { width: p.width, height: p.height } : null;
+  }
+
+  /**
+   * A point on the page (clientX, clientY) in the graphic's own pixels; null before it loads, and outside the picture
+   * unless `outside` (a drag that leaves the frame still has a point).
+   */
+  toGraphicPoint(clientX: number, clientY: number, opts: { outside?: boolean } = {}): { x: number; y: number } | null {
+    const size = this.graphicSize;
+    const r = this.el.canvas.getBoundingClientRect();
+    if (!size || !r.width || !r.height) return null;
+    const x = ((clientX - r.left) / r.width) * size.width, y = ((clientY - r.top) / r.height) * size.height;
+    return opts.outside || (x >= 0 && y >= 0 && x <= size.width && y <= size.height) ? { x, y } : null;
+  }
+
+  /**
+   * Whether nothing of the graphic is drawn at a point on the page: the canvas is clear there (a 3×3 patch), or the
+   * point is off the picture. False when unsure: before the first frame, with a background, on a canvas the browser
+   * will not read back. An overlay over your own content uses it to let a click through to what is under it.
+   */
+  isProvablyEmptyAt(clientX: number, clientY: number): boolean {
+    const c = this.el.canvas;
+    if (!this.mp || c.classList.contains("hide") || !c.width || !c.height) return false;
+    const r = c.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const px = Math.floor(((clientX - r.left) / r.width) * c.width), py = Math.floor(((clientY - r.top) / r.height) * c.height);
+    if (px < 0 || py < 0 || px >= c.width || py >= c.height) return true;
+    try {
+      // Read through a small canvas of its own, made for reading back, so the frame's canvas stays fast to draw on.
+      const x0 = Math.max(0, px - 1), y0 = Math.max(0, py - 1), w = Math.min(3, c.width - x0), h = Math.min(3, c.height - y0);
+      if (!this.probe) {
+        const pc = this.ownerDocument.createElement("canvas");
+        pc.width = pc.height = 3;
+        this.probe = pc.getContext("2d", { willReadFrequently: true });
+      }
+      const ctx = this.probe;
+      if (!ctx) return false;
+      ctx.clearRect(0, 0, 3, 3);
+      ctx.drawImage(c, x0, y0, w, h, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i]! > 8) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * The named part at a point on the page (clientX, clientY), topmost first, in the frame now shown; null when no
+   * part is drawn there. Parts are what an item names for its motion (the kit's M.part and M.text), the names
+   * setMotion takes. A near miss within `tolerance` css px (4) counts, so a thin line or a small word is easy to hit.
+   */
+  partAt(clientX: number, clientY: number, opts: { tolerance?: number } = {}): PartHit | null {
+    const pt = this.toGraphicPoint(clientX, clientY);
+    const layer = pt ? this.hitLayer() : null;
+    const root = this.shadow as ShadowRoot & { elementsFromPoint?: (x: number, y: number) => Element[] };
+    if (!pt || !layer || typeof root.elementsFromPoint !== "function") return null;
+    const tol = Math.max(0, Number(opts.tolerance ?? 4) || 0);
+    const tries: Array<[number, number]> = [[0, 0]];
+    if (tol)
+      for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]] as const) tries.push([dx * tol, dy * tol]);
+    layer.classList.add("on");
+    try {
+      for (const [dx, dy] of tries) {
+        for (const el of root.elementsFromPoint(clientX + dx, clientY + dy)) {
+          if (!layer.contains(el) || hiddenIn(el, layer)) continue;
+          const g = el.closest("[data-part]");
+          if (g && layer.contains(g)) return { part: g.getAttribute("data-part") ?? "", x: pt.x, y: pt.y };
+        }
+      }
+    } finally {
+      layer.classList.remove("on");
+    }
+    return null;
+  }
+
+  /** The parts drawn in the frame now shown, by name, outermost first. */
+  partsShown(): string[] {
+    const layer = this.hitLayer();
+    if (!layer) return [];
+    return [...new Set(Array.from(layer.querySelectorAll("[data-part]"), (g) => g.getAttribute("data-part") ?? ""))].filter(Boolean);
+  }
+
+  /** Where a part is drawn on the page now (its box in client px, a draft included), or null when it is not in the frame. */
+  partRect(name: string): DOMRect | null {
+    const layer = this.hitLayer();
+    const size = this.graphicSize;
+    if (!layer || !size) return null;
+    const draft = this.mp?.shownDraft ?? null;
+    const scale = this.el.canvas.getBoundingClientRect().width / size.width || 0;
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (const g of Array.from(layer.querySelectorAll("[data-part]"))) {
+      if (g.getAttribute("data-part") !== name) continue;
+      const box = g.getBoundingClientRect();
+      if (!box.width && !box.height) continue;
+      // The layer is the frame as drawn before the draft: a part moved by it (or inside one moved) is moved here too.
+      let mx = 0, my = 0;
+      if (draft) for (let e: Element | null = g; e && e !== layer; e = e.parentElement) if (e.getAttribute("data-part") === draft.part) { mx = draft.dx * scale; my = draft.dy * scale; break; }
+      l = Math.min(l, box.left + mx);
+      t = Math.min(t, box.top + my);
+      r = Math.max(r, box.right + mx);
+      b = Math.max(b, box.bottom + my);
+    }
+    return isFinite(l) ? new DOMRect(l, t, r - l, b - t) : null;
+  }
+
+  /** The parts outlined. */
+  get selection(): string[] {
+    return [...this.picked];
+  }
+
+  /** Outline these parts (names) on the frame, [] for none; the outlines follow the frame. Style them with ::part(selection). */
+  setSelection(parts: readonly string[]): void {
+    this.picked = [...new Set((parts ?? []).filter((p): p is string => typeof p === "string" && !!p))];
+    this.drawSelection();
+  }
+
+  /**
+   * Show a part moved by (dx, dy) graphic px on the frame now shown, without changing the graphic; null shows it as
+   * it is. With `untilRebuild` the move stays until the graphic is rebuilt (set it as you commit the move). The
+   * SDK's canvasPreview drives this; the frame is drawn again at once, without asking the program for it.
+   */
+  async setDraft(d: PartDraft | null, opts: { untilRebuild?: boolean } = {}): Promise<void> {
+    if (!this.mp) return;
+    await this.mp.setDraft(d, opts);
+    if (this.picked.length) this.drawSelection();
+  }
+
+  /** The inert copy of the frame now shown, laid over the canvas (invisible), for finding parts; rebuilt when the frame changes. */
+  private hitLayer(): HTMLElement | null {
+    const f = this.mp?.shownFrame;
+    if (!f) return null;
+    const layer = this.el.hits;
+    const was = this.hitFor;
+    if (!was || was.svg !== f.svg || was.width !== f.width || was.height !== f.height) {
+      // The copy's text is set in the frame's own faces (registered under private names), so words are hit where drawn.
+      const families = new Set(f.fonts.map((x) => x.family.toLowerCase()));
+      const svg = inertFrame(f.svg, f.defs, f.width, f.height, this.ownerDocument, (family) => (families.has(family.toLowerCase()) ? hitFontName(family) : null));
+      layer.replaceChildren(...(svg ? [svg] : []));
+      this.hitFor = { svg: f.svg, width: f.width, height: f.height };
+      void hitFonts(f.fonts, this.ownerDocument).then((fresh) => {
+        if (fresh && this.picked.length) this.drawSelection();
+      });
+    }
+    return layer;
+  }
+
+  private drawSelection(): void {
+    const box = this.el.picks;
+    if (!this.picked.length || !this.mp) {
+      box.replaceChildren();
+      return;
+    }
+    const fr = this.el.frame.getBoundingClientRect();
+    const out: HTMLElement[] = [];
+    for (const name of this.picked) {
+      const r = this.partRect(name);
+      if (!r) continue;
+      const d = this.ownerDocument.createElement("div");
+      d.className = "pick";
+      d.setAttribute("part", "selection");
+      d.dataset.part = name;
+      d.style.cssText = `left:${(r.left - fr.left).toFixed(1)}px;top:${(r.top - fr.top).toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
+      out.push(d);
+    }
+    box.replaceChildren(...out);
   }
 
   // ------------------------------------------------------------------------------------------
@@ -376,6 +601,10 @@ export class VolitoPlayer extends Base {
       if (value === "eager") void this.load();
     } else if (BUILD_ATTRS.includes(name)) this.queue("build");
     else {
+      if ((name === "muted" || name === "volume") && this.mp) {
+        this.mp.muted = this.muted || !!this.jsSpec?.mute;
+        this.mp.volume = this.volume;
+      }
       this.renderUI();
       if (name === "autoplay" && value != null && this.mp) {
         if (!reducedMotion()) void this.play();
@@ -487,6 +716,7 @@ export class VolitoPlayer extends Base {
         if (next) {
           this.playing = false;
           cancelAnimationFrame(this.raf);
+          this.mp?.pause();
           void this.setState(next).catch((e) => this.fail(e));
           return;
         }
@@ -506,6 +736,7 @@ export class VolitoPlayer extends Base {
     if (!this.playing) return;
     this.playing = false;
     cancelAnimationFrame(this.raf);
+    this.mp?.pause();
     this.updatePlay();
     if (announce) this.emit("pause");
   }
@@ -518,7 +749,7 @@ export class VolitoPlayer extends Base {
       await this.inflight;
     }
     if (this.busy && !wait) return;
-    const p = this.mp.draw(t).finally(() => {
+    const p = this.mp.draw(t, { playing: this.playing && !wait, rate: this.playbackRate }).finally(() => {
       if (this.inflight === p) this.inflight = null;
     });
     this.inflight = p;
@@ -570,7 +801,8 @@ export class VolitoPlayer extends Base {
       if (this.inflight) await this.inflight;
       await this.mp.seek(this.t);
       if (resize) this.setSize(this.shownAspect);
-      await this.mp.update(this.playerOptions());
+      // All the options, not changes: a field taken out of the spec (an undo) is unset in the player too.
+      await this.mp.update(this.playerOptions(), { replace: true });
       if (this.mp.duration !== this.dur) {
         this.dur = this.mp.duration;
         this.t = Math.min(this.t, this.dur);
@@ -744,7 +976,7 @@ export class VolitoPlayer extends Base {
   private async resolveItem(): Promise<MotionItem> {
     const spec = this.jsSpec;
     if (spec) {
-      if (typeof spec.code === "string" && spec.code.trim()) return customItem(spec.code, { placement: spec.placement, duration: spec.duration });
+      if (typeof spec.code === "string" && spec.code.trim()) return customItem(spec.code, { placement: spec.placement, duration: typeof spec.duration === "number" ? spec.duration : undefined });
       if (typeof spec.item === "string" && spec.item.trim()) return findItem(await loadRegistry(this.assetBase()), spec.item.trim());
       throw new Error(spec.program ? "the player cannot read a program file: put the program in the spec's code" : "the spec names no item and no code");
     }
@@ -754,7 +986,7 @@ export class VolitoPlayer extends Base {
     return findItem(await loadRegistry(this.assetBase()), name);
   }
 
-  private buildOptions(): BuildOptions {
+  private buildOptions(): PlayerBuildOptions {
     const colors: StyleOverrides = {};
     for (const k of ["accent", "accent2", "ink", "paper"] as const) {
       const v = this.getAttribute(k);
@@ -762,7 +994,7 @@ export class VolitoPlayer extends Base {
     }
     const mode = this.getAttribute("mode");
     if (mode === "dark" || mode === "light") colors.mode = mode;
-    const o: BuildOptions = { ...this.extra };
+    const o: PlayerBuildOptions = { ...this.extra };
     const props = this.jsProps ?? parseJsonObject(this.getAttribute("props"), "props");
     if (props) o.props = props;
     const brand = this.brand;
@@ -786,7 +1018,13 @@ export class VolitoPlayer extends Base {
       if (s.props) o.props = s.props;
       if (s.style) o.style = s.style;
       if (s.colors) o.colors = { ...(o.colors ?? {}), ...(s.colors as StyleOverrides) };
-      if (s.duration) o.duration = s.duration;
+      if (typeof s.duration === "number" && s.duration > 0) o.duration = s.duration;
+      else if (typeof s.duration === "string" && s.duration.trim()) {
+        delete o.duration;
+        o.durationFrom = s.duration.trim();
+      }
+      if (s.images || s.media) o.media = { ...(o.media ?? {}), ...(s.images ?? {}), ...(s.media ?? {}) };
+      if (Array.isArray(s.audio)) o.audio = s.audio;
       if (s.beats) o.beats = { ...(o.beats ?? {}), ...s.beats };
       if (s.motion) o.motion = s.motion as BuildOptions["motion"];
       if (s.mood) o.mood = s.mood;
@@ -803,11 +1041,17 @@ export class VolitoPlayer extends Base {
       base: this.assetBase(),
       fps: this.jsSpec?.fps ?? numberAttr(this.getAttribute("fps")) ?? 30,
       background: (this.jsSpec?.background && this.jsSpec.background !== "transparent" ? this.jsSpec.background : undefined) ?? this.getAttribute("background") ?? undefined,
+      mute: this.muted || !!this.jsSpec?.mute || !!this.extra.mute,
+      volume: this.volume,
       onWarnings: (w) => {
         this.warn = w;
         this.emit("warnings", { warnings: w });
       },
       onError: (err) => this.fail(err),
+      // Outlined parts follow the frame.
+      onFrame: () => {
+        if (this.picked.length) this.drawSelection();
+      },
     };
   }
 

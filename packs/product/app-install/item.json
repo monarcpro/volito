@@ -7,7 +7,7 @@
   ],
   "id": "app-install",
   "name": "App install",
-  "description": "Finding an app and getting it, start to finish, on a phone: the name is typed into a store's search, its page comes up, the pointer taps Get, a ring fills while it downloads, the button turns to Open — and the app opens on its one reassuring screen. With taps and a chime of its own.",
+  "description": "Finding an app and getting it, start to finish, on a phone: the name is typed into a store's search, its page comes up, the pointer taps Get, a ring fills while it downloads, the button turns to Open — and the app opens on its one reassuring screen.",
   "category": "scene",
   "tags": [
     "product",
@@ -20,7 +20,6 @@
     "open",
     "search",
     "tap",
-    "sound",
     "vpn"
   ],
   "placement": "full",

@@ -1,7 +1,7 @@
 /**
  * The player's shadow styles. Theme it from outside with these custom properties, or style any
  * piece through ::part() (root, bar, tabs, tab, stage, frame, poster, canvas, status, controls,
- * play, scrub, time).
+ * play, scrub, time, selection).
  *
  *   --volito-accent         scrubber fill and focus rings (#2433e8)
  *   --volito-ink            text and the selected tab (#15140f)
@@ -35,6 +35,11 @@ button{font:inherit}
 .poster,canvas{position:absolute;inset:0;display:block;width:100%;height:100%;transition:opacity .2s}
 .poster{object-fit:cover}
 .poster:not([src]),.hide{opacity:0}
+.hits{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+.hits.on{pointer-events:auto}
+.hits>svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.picks{position:absolute;inset:0;pointer-events:none}
+.pick{position:absolute;border:1.5px solid var(--volito-accent,#2433e8);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.75)}
 .status{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:8px;background:rgba(21,20,15,.82);color:#fff;font-size:12px;line-height:1.35}
 .status:empty{display:none}
 .controls{display:flex;align-items:center;gap:12px;margin-top:10px}

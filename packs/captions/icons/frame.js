@@ -44,7 +44,3 @@ function frame(t, $) {
   const s = $.g({ extra: capShadow($) }, groupIn($, C.g, t, badges + words));
   return M.part("words", { in: "none", out: "fade", outAt: $.dur - 0.22, outDur: 0.2, vary: false }, s);
 }
-
-function sound($) {
-  return captionWords($, $.data, $.beat("in", 0.05)).filter(function (w) { return AUTO[plainWord(w.w)]; }).map(function (w) { return { at: w.s, kind: "pop", level: 0.5 }; });
-}

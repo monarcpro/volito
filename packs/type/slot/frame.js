@@ -45,10 +45,3 @@ function frame(t, $) {
   s += M.part("reel", { at: tin + 0.2, in: "pop", out: "fade", box: { x: rx, y: ry, w: reelW, h: reelH } }, reel);
   return s;
 }
-function sound($) {
-  const t0 = $.beat("in", 0.15) + 0.4;
-  const cues = [];
-  for (let i = 0; i < 12; i++) cues.push({ at: t0 + 1.6 * (1 - Math.pow(1 - i / 12, 0.45)), kind: "tick", level: 0.5 });
-  cues.push({ at: t0 + 1.6, kind: "pop", level: 0.9 });
-  return cues;
-}

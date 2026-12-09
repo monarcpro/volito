@@ -19,4 +19,3 @@ function frame(t, $) {
   if (t >= p.startAt) $.enter(t, p.startAt, { dy: 400 });
   return s;
 }
-function sound($) { return { cues: [{ at: $.data.startAt, kind: "riser", dur: $.data.length, level: 0.9 }, { at: $.data.startAt + $.data.length, kind: "sub", level: 0.9 }] }; }

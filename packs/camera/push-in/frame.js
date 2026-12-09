@@ -13,4 +13,3 @@ function frame(t, $) {
   if (p.fade) s += $.rect(0, 0, W, H, { fill: "#000000", op: $.seg(t, D - 0.7, D - 0.05) });
   return s;
 }
-function sound($) { return { cues: [{ at: 0.2, kind: "swell", dur: 1.6, level: 0.7 }], bed: true }; }

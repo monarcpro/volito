@@ -21,4 +21,3 @@ function frame(t, $) {
   if (t >= tD) $.enter(t, tD, { dy: 300 });
   return s;
 }
-function sound($) { var tD = $.beat("dive", $.data.diveAt); return { cues: [{ at: tD - 0.1, kind: "riser", dur: 1, level: 0.8 }, { at: tD + 0.2, kind: "whoosh", dur: 0.8 }, { at: tD + 1.05, kind: "sub", level: 0.8 }] }; }

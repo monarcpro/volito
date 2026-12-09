@@ -35,7 +35,7 @@ function frame(t, $) {                  // set EVERY moving property from t (fra
 - Colours come from the brand: `new THREE.Color($.c.accent)`, `$.c.fg`, `$.c.accent2`, `$.c.surface`.
 - Animation clips work: `mixer.setTime(t)` samples an `AnimationMixer` at the frame's time.
 - Text: `threeText($, "WORD", { size, depth, bevel })` (the brand's display face; `face: $.font("text")` for the text one).
-- Pictures: `threeImage($, name)` as `material.map` — an image prop's name, or `--image name=path` / MCP `images`.
+- Pictures: `threeImage($, name)` as `material.map` — an image prop's name, or `--media name=path` / MCP `media`.
 - Labels over the 3D: `threeToScreen($, camera, mesh.position)` → `{x, y, visible}`, then `$.text` / `M.part`.
 - Shadows fall on flat meshes with `receiveShadow` that everything stands in front of (floors, back walls).
 - Units are three.js's: DirectionalLight 2–3, HemisphereLight / AmbientLight 0.4–1, PointLight in candela (20–60 at 2–4 m).
