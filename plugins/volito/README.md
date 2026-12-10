@@ -74,6 +74,8 @@ uploaded anywhere.
 - **Search by meaning** is optional and off until you set it up: `npx -y volito@0.10.0 search --on-device` in a
   terminal asks before a one-time 31 MB model download from huggingface.co. The MCP server never downloads it;
   without it, search matches words.
+- **Claude sees** what the tools answer, including the preview pictures of your frames, as part of your
+  conversation, which Anthropic handles under its own privacy policy. Volito itself sends nothing anywhere.
 
 ## Versions
 
@@ -87,4 +89,4 @@ runs has its engine under MIT, its packs under the MONARC Packs License 1.0 (fre
 resold as templates) and its fonts under each family's SIL Open Font License; see
 [the repository](https://github.com/monarcpro/volito).
 
-Docs: [volito.dev/docs](https://volito.dev/docs) · Issues: [github.com/monarcpro/volito/issues](https://github.com/monarcpro/volito/issues)
+Docs: [volito.dev/docs](https://volito.dev/docs) · Issues: [github.com/monarcpro/volito/issues](https://github.com/monarcpro/volito/issues) · Privacy: [volito.dev/privacy](https://volito.dev/privacy)

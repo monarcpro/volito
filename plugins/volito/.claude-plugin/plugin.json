@@ -34,5 +34,6 @@
   },
   "icon": "./icon.png",
   "documentationUrl": "https://volito.dev/docs",
-  "supportUrl": "https://github.com/monarcpro/volito/issues"
+  "supportUrl": "https://github.com/monarcpro/volito/issues",
+  "privacyPolicyUrl": "https://volito.dev/privacy"
 }
