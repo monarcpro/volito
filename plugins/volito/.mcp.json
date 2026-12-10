@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "volito": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "volito@0.10.0",
+        "mcp"
+      ]
+    }
+  }
+}

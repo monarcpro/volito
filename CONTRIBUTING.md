@@ -71,7 +71,10 @@ by `$.k`, colour from `$.c` and faces from `$.font(role)`, so every brand style 
 
 volito, `@monarcpro/volito-sdk` and `@monarcpro/volito-player` are released together, at one version. A change goes under
 "Unreleased" in [CHANGELOG.md](CHANGELOG.md); a release bumps `package.json` (and `server.json`), builds, publishes
-volito to npm, then the two packages from `packages/sdk` and `packages/player`, then tags and pushes. The Graphic
+volito to npm, then the two packages from `packages/sdk` and `packages/player`, then tags and pushes. The build
+also moves the Claude plugin in `plugins/volito` to the new version (`pnpm plugin` does only that): it runs
+`npx -y volito@<version>`, so the version has to be on npm before the commit reaches main. The skill in
+`skills/volito` is the source; the plugin's copy is written from it, and a test fails when they differ. The Graphic
 spec carries its own version (`"volito": 1`): a minor release only adds optional fields, and a new format version
 comes with a migration.
 

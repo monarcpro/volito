@@ -529,6 +529,16 @@ measurement and the audit has nothing to say: `midY($, font, cy)`, `stackY($, fo
 
 <img src=".github/assets/agents.jpg" alt="An agent adds the Volito MCP server, then calls motion_list, motion_preview, motion_check and motion_render to make a lower third in 16:9 and 9:16" width="100%">
 
+For Claude, install the plugin: it brings the MCP server, pinned to this release, and the skill.
+
+```bash
+claude plugin marketplace add monarcpro/volito
+claude plugin install volito@volito
+```
+
+Or from inside a session: `/plugin install volito --marketplace monarcpro/volito`. The plugin is in
+[`plugins/volito`](plugins/volito). For other agents, or to set up one project:
+
 ```bash
 npx volito init          # adds the server for Claude Code, Cursor and VS Code, and the skill
 npx volito doctor        # what is ready: Node, FFmpeg formats, fonts, each agent's setup

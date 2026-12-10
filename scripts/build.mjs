@@ -168,6 +168,9 @@ for (const name of ["sdk", "player"]) {
   if (next !== text) writeFileSync(file, next);
 }
 
-const size = (m) => Object.values(m.outputs).reduce((a, o) => a + o.bytes, 0);
+// The Claude plugin in plugins/volito runs this version's MCP server and carries this skill.
+execFileSync(process.execPath, [join(root, "scripts", "plugin.mjs")], { stdio: "inherit" });
+
+const size =(m) => Object.values(m.outputs).reduce((a, o) => a + o.bytes, 0);
 const out = (name) => browser.metafile.outputs[`dist/${name}`]?.bytes ?? 0;
 console.log(`build: dist/ — node ${(size(node.metafile) / 1e3).toFixed(0)} KB · browser ${(out("browser.js") / 1e3).toFixed(0)} KB · player ${(out("player.js") / 1e3).toFixed(0)} KB · lint-browser ${(size(lintBrowser.metafile) / 1e3).toFixed(0)} KB · ${lib.items.length} items in ${lib.packs.length} pack(s) · catalog ${(JSON.stringify(catalog).length / 1e3).toFixed(0)} KB · @monarcpro/volito-sdk ${(size(sdk.metafile) / 1e3).toFixed(0)} KB · @monarcpro/volito-player ${pkg.version}`);

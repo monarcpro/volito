@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "volito",
+  "description": "Volito by MONARC STUDIOS: motion graphics as code for Claude.",
+  "owner": {
+    "name": "MONARC STUDIOS",
+    "email": "hello@monarcpro.app",
+    "url": "https://volito.dev"
+  },
+  "plugins": [
+    {
+      "name": "volito",
+      "source": "./plugins/volito",
+      "description": "Motion graphics as code: Claude writes product videos, explainers, titles, lower thirds, captions, charts, maps and 3D as small programs, checks every frame, and renders them to video on your machine.",
+      "category": "design",
+      "homepage": "https://volito.dev",
+      "author": {
+        "name": "MONARC STUDIOS"
+      }
+    }
+  ]
+}

@@ -92,6 +92,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node scripts/build-fonts.mjs && node scripts/build-three.mjs && vitest run",
     "sync-engine": "node scripts/sync-engine.mjs",
+    "plugin": "node scripts/plugin.mjs",
     "prepack": "pnpm run build"
   },
   "dependencies": {

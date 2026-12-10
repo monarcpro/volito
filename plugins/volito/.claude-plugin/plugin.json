@@ -1,0 +1,38 @@
+{
+  "name": "volito",
+  "displayName": "Volito",
+  "version": "0.10.0",
+  "description": "Motion graphics as code. Claude writes product videos, explainers, titles, lower thirds, captions, charts, maps and 3D as small programs, checks every frame, and renders them to ProRes 4444, WebM, MP4, GIF or PNG on your machine with Volito's MCP server and skill.",
+  "author": {
+    "name": "MONARC STUDIOS",
+    "email": "hello@monarcpro.app",
+    "url": "https://volito.dev"
+  },
+  "homepage": "https://volito.dev",
+  "repository": "https://github.com/monarcpro/volito",
+  "license": "MIT",
+  "keywords": [
+    "motion graphics",
+    "video",
+    "animation",
+    "render",
+    "lower third",
+    "captions",
+    "titles",
+    "charts",
+    "3d",
+    "prores",
+    "mcp"
+  ],
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "huggingface.co",
+      "*.huggingface.co",
+      "*.hf.co"
+    ]
+  },
+  "icon": "./icon.png",
+  "documentationUrl": "https://volito.dev/docs",
+  "supportUrl": "https://github.com/monarcpro/volito/issues"
+}

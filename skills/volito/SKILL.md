@@ -183,10 +183,6 @@ aspect, and renders with alpha so it drops straight onto the edit.
 npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
 ```
 
-```bash
-npx -y volito render lower-third --prop name="Priya Sharma" --prop role="Product designer" --style premiere --aspect 16:9 --out priya.mov
-```
-
 ## Keep the recipe
 
 When a graphic is right, save it as a spec so it can be rendered again, reviewed and changed later:

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **A plugin for Claude.** `plugins/volito` holds the Volito skill and the MCP server, pinned to
+  `volito@0.10.0`, and the repository is its marketplace: `claude plugin marketplace add monarcpro/volito`, then
+  `claude plugin install volito@volito`. `pnpm plugin` (and every build) writes it from `skills/volito` and the
+  version; a test fails when the copy and the source differ.
+- The skill showed its render example twice; once now.
+
 ## 0.10.0 — 2026-12-09
 
 Volito draws real media: footage, pictures and audio, graded, given effects and cut out from their background,
