@@ -1,7 +1,5 @@
 # MONARC Packs License 1.0
 
-> **Draft.** Have counsel review this text before the first public release.
-
 Copyright (c) 2026 MONARC STUDIOS
 
 This licence covers the motion graphics packs distributed with Volito (the `packs/` folder of
